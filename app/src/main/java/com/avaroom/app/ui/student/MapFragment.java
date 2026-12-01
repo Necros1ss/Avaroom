@@ -384,6 +384,9 @@ public class MapFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        pointAnnotationManager = null;
+        markerRoomMap.clear();
+        selectedRoom = null;
         binding = null;
     }
 }

@@ -57,3 +57,5 @@ scripts/.env
 # Uncomment below if you also want to ignore other temporary JSON dumps:
 # analyzed_screens.json
 # all_screens.json
+
+AGENTS.md

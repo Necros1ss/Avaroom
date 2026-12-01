@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream"
+    android:background="@color/bg_landlord_ice"
     android:fillViewport="true">
 
     <LinearLayout
@@ -26,13 +26,13 @@
                 android:layout_centerVertical="true"
                 android:background="@drawable/bg_tile_rounded"
                 android:src="@android:drawable/ic_menu_revert"
-                android:contentDescription="Quay lại" />
+                android:contentDescription="Quay láº¡i" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                android:text="Biên bản bàn giao 360°"
+                android:text="BiÃªn báº£n bÃ n giao 360Â°"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -54,7 +54,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="HỢP ĐỒNG: #HD-2024-AVR90412"
+                    android:text="Há»¢P Äá»’NG: #HD-2024-AVR90412"
                     android:textColor="@color/primary_navy"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -64,7 +64,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:background="@drawable/bg_pill_green"
-                    android:text="Đã ký số &amp; Đóng mộc"
+                    android:text="ÄÃ£ kÃ½ sá»‘ &amp; ÄÃ³ng má»™c"
                     android:textColor="@color/accent_green_dark"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -74,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="STUDIO 402 • TẠ QUANG BỬU"
+                android:text="STUDIO 402 â€¢ Táº  QUANG Bá»¬U"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -83,7 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Thời điểm nhận phòng: 15/10/2024 (10:32 GMT+7)"
+                android:text="Thá»i Ä‘iá»ƒm nháº­n phÃ²ng: 15/10/2024 (10:32 GMT+7)"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -96,7 +96,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Cơ chế Bảo chứng Escrow Hoàn Cọc: Mọi hư hại vượt mức hao mòn tự nhiên sẽ căn cứ theo biên bản và ảnh 360° này để giải ngân/bồi thường cọc minh bạch."
+                android:text="CÆ¡ cháº¿ Báº£o chá»©ng Escrow HoÃ n Cá»c: Má»i hÆ° háº¡i vÆ°á»£t má»©c hao mÃ²n tá»± nhiÃªn sáº½ cÄƒn cá»© theo biÃªn báº£n vÃ  áº£nh 360Â° nÃ y Ä‘á»ƒ giáº£i ngÃ¢n/bá»“i thÆ°á»ng cá»c minh báº¡ch."
                 android:textColor="@color/text_muted"
                 android:textSize="11sp"
                 android:lineSpacingExtra="2dp" />
@@ -106,7 +106,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Góc ảnh 360° Đối soát (3 khu vực)"
+            android:text="GÃ³c áº£nh 360Â° Äá»‘i soÃ¡t (3 khu vá»±c)"
             android:textColor="@color/text_title"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -128,7 +128,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Góc 01: Phòng khách &amp; Ban công"
+                    android:text="GÃ³c 01: PhÃ²ng khÃ¡ch &amp; Ban cÃ´ng"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -138,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:background="@drawable/bg_pill_blue"
-                    android:text="Chạm xoay 360°"
+                    android:text="Cháº¡m xoay 360Â°"
                     android:textColor="@color/primary_navy"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -148,7 +148,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Tình trạng: Hoàn hảo, sàn gỗ &amp; tường không trầy xước"
+                android:text="TÃ¬nh tráº¡ng: HoÃ n háº£o, sÃ n gá»— &amp; tÆ°á»ng khÃ´ng tráº§y xÆ°á»›c"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -156,7 +156,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Timestamp: 10:15 • 15/10/2024"
+                android:text="Timestamp: 10:15 â€¢ 15/10/2024"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -177,7 +177,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Góc 02: Khu bếp &amp; Tủ lạnh"
+                    android:text="GÃ³c 02: Khu báº¿p &amp; Tá»§ láº¡nh"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -187,7 +187,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:background="@drawable/bg_pill_blue"
-                    android:text="Chạm xoay 360°"
+                    android:text="Cháº¡m xoay 360Â°"
                     android:textColor="@color/primary_navy"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -197,7 +197,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Tình trạng: Bếp từ hoạt động tốt, tủ lạnh sạch sẽ"
+                android:text="TÃ¬nh tráº¡ng: Báº¿p tá»« hoáº¡t Ä‘á»™ng tá»‘t, tá»§ láº¡nh sáº¡ch sáº½"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -205,7 +205,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Timestamp: 10:18 • 15/10/2024"
+                android:text="Timestamp: 10:18 â€¢ 15/10/2024"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -226,7 +226,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Góc 03: Phòng vệ sinh &amp; Bình nóng"
+                    android:text="GÃ³c 03: PhÃ²ng vá»‡ sinh &amp; BÃ¬nh nÃ³ng"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -236,7 +236,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:background="@drawable/bg_pill_blue"
-                    android:text="Chạm xoay 360°"
+                    android:text="Cháº¡m xoay 360Â°"
                     android:textColor="@color/primary_navy"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -246,7 +246,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Tình trạng: Gương &amp; sen vòi nguyên vẹn, áp lực nước mạnh"
+                android:text="TÃ¬nh tráº¡ng: GÆ°Æ¡ng &amp; sen vÃ²i nguyÃªn váº¹n, Ã¡p lá»±c nÆ°á»›c máº¡nh"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -254,7 +254,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Timestamp: 10:22 • 15/10/2024"
+                android:text="Timestamp: 10:22 â€¢ 15/10/2024"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -265,7 +265,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:background="@drawable/bg_button_primary"
-            android:text="Ký xác nhận Bàn giao 360°"
+            android:text="KÃ½ xÃ¡c nháº­n BÃ n giao 360Â°"
             android:textColor="@color/bg_white"
             android:textSize="14sp"
             android:textStyle="bold" />

@@ -4,38 +4,37 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
 import com.avaroom.app.R;
+import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.RoomResponse;
+import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentSearchResultBinding;
+import com.avaroom.app.utils.RoomActionHelper;
+
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class SearchResultFragment extends Fragment {
 
     private FragmentSearchResultBinding binding;
-
-    private static class RoomCardItem {
-        int id;
-        double price; // in millions
-        int distance; // in meters
-        double rating;
-        View cardView;
-
-        RoomCardItem(int id, double price, int distance, double rating, View cardView) {
-            this.id = id;
-            this.price = price;
-            this.distance = distance;
-            this.rating = rating;
-            this.cardView = cardView;
-        }
-    }
+    private RoomCardAdapter adapter;
+    private final List<RoomResponse> currentRooms = new ArrayList<>();
 
     @Nullable
     @Override
@@ -48,117 +47,115 @@ public class SearchResultFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Back button ==> Navigate up
         binding.btnBackSearch.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
-
-        // Filter button ==> Navigate to FilterFragment
         if (binding.btnFilterResult != null) {
             binding.btnFilterResult.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.filterFragment));
         }
 
-        // Result card clicks ==> Navigate to RoomDetailFragment
-        View.OnClickListener goToDetail = v -> Navigation.findNavController(v).navigate(R.id.action_search_to_roomDetail);
+        setupRecyclerView();
+        setupSortDropdown();
+        loadSearchResults();
+    }
 
-        if (binding.cardResult1 != null) binding.cardResult1.setOnClickListener(goToDetail);
-        if (binding.cardResult2 != null) binding.cardResult2.setOnClickListener(goToDetail);
-        if (binding.cardResult3 != null) binding.cardResult3.setOnClickListener(goToDetail);
-        if (binding.cardResult4 != null) binding.cardResult4.setOnClickListener(goToDetail);
-        if (binding.cardResult5 != null) binding.cardResult5.setOnClickListener(goToDetail);
-        if (binding.cardResult6 != null) binding.cardResult6.setOnClickListener(goToDetail);
-
-        // Heart (tym) toggle click listeners for result cards (no Toast)
-        View.OnClickListener toggleTym = v -> {
-            if (v instanceof ViewGroup) {
-                ViewGroup container = (ViewGroup) v;
-                if (container.getChildCount() > 0 && container.getChildAt(0) instanceof TextView) {
-                    TextView tv = (TextView) container.getChildAt(0);
-                    String currentText = tv.getText().toString();
-                    if (currentText.equals("🤍")) {
-                        tv.setText("❤️");
-                    } else {
-                        tv.setText("🤍");
-                    }
-                }
+    private void setupRecyclerView() {
+        adapter = new RoomCardAdapter(new RoomCardAdapter.OnRoomClickListener() {
+            @Override
+            public void onRoomClick(RoomResponse room) {
+                Bundle args = new Bundle();
+                args.putLong("room_id", room.getId());
+                Navigation.findNavController(requireView()).navigate(R.id.action_search_to_roomDetail, args);
             }
-        };
 
-        if (binding.btnSaveRes1 != null) binding.btnSaveRes1.setOnClickListener(toggleTym);
-        if (binding.btnSaveRes2 != null) binding.btnSaveRes2.setOnClickListener(toggleTym);
-        if (binding.btnSaveRes3 != null) binding.btnSaveRes3.setOnClickListener(toggleTym);
-        if (binding.btnSaveRes4 != null) binding.btnSaveRes4.setOnClickListener(toggleTym);
-        if (binding.btnSaveRes5 != null) binding.btnSaveRes5.setOnClickListener(toggleTym);
-        if (binding.btnSaveRes6 != null) binding.btnSaveRes6.setOnClickListener(toggleTym);
-
-        // Setup room items for sorting
-        List<RoomCardItem> roomItems = new ArrayList<>();
-        if (binding.cardResult1 != null) roomItems.add(new RoomCardItem(1, 3.5, 350, 4.8, binding.cardResult1));
-        if (binding.cardResult2 != null) roomItems.add(new RoomCardItem(2, 4.2, 2000, 4.8, binding.cardResult2));
-        if (binding.cardResult3 != null) roomItems.add(new RoomCardItem(3, 2.8, 800, 4.7, binding.cardResult3));
-        if (binding.cardResult4 != null) roomItems.add(new RoomCardItem(4, 4.2, 250, 5.0, binding.cardResult4));
-        if (binding.cardResult5 != null) roomItems.add(new RoomCardItem(5, 2.5, 1100, 4.6, binding.cardResult5));
-        if (binding.cardResult6 != null) roomItems.add(new RoomCardItem(6, 3.8, 450, 4.9, binding.cardResult6));
-
-        Runnable applySortAndRender = () -> {
-            if (binding.layoutRow1 == null || binding.layoutRow2 == null || binding.layoutRow3 == null) return;
-            binding.layoutRow1.removeAllViews();
-            binding.layoutRow2.removeAllViews();
-            binding.layoutRow3.removeAllViews();
-
-            for (int i = 0; i < roomItems.size(); i++) {
-                View card = roomItems.get(i).cardView;
-                if (card.getParent() != null) {
-                    ((ViewGroup) card.getParent()).removeView(card);
-                }
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f
-                );
-                if (i % 2 == 0) {
-                    params.setMarginEnd(8);
-                } else {
-                    params.setMarginEnd(0);
-                }
-                card.setLayoutParams(params);
-
-                if (i < 2) {
-                    binding.layoutRow1.addView(card);
-                } else if (i < 4) {
-                    binding.layoutRow2.addView(card);
-                } else {
-                    binding.layoutRow3.addView(card);
-                }
+            @Override
+            public void onSaveToggle(RoomResponse room, boolean isSaved) {
+                RoomActionHelper.toggleSaveRoom(SearchResultFragment.this, room.getId(), isSaved, null);
             }
-        };
+        });
+        binding.rvSearchResults.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvSearchResults.setAdapter(adapter);
+    }
 
-        // Sorting dropdown selection (no Toast)
-        if (binding.layoutSortDropdown != null) {
-            binding.layoutSortDropdown.setOnClickListener(v -> {
-                PopupMenu popupMenu = new PopupMenu(requireContext(), v);
-                popupMenu.getMenu().add("Phù hợp nhất");
-                popupMenu.getMenu().add("Giá thấp đến cao");
-                popupMenu.getMenu().add("Giá cao đến thấp");
-                popupMenu.getMenu().add("Đánh giá cao nhất");
+    private void setupSortDropdown() {
+        if (binding.layoutSortDropdown == null) return;
+        binding.layoutSortDropdown.setOnClickListener(v -> {
+            PopupMenu popup = new PopupMenu(requireContext(), v);
+            popup.getMenu().add(0, 1, 0, "Mới nhất");
+            popup.getMenu().add(0, 2, 1, "Giá thấp đến cao");
+            popup.getMenu().add(0, 3, 2, "Giá cao đến thấp");
+            popup.getMenu().add(0, 4, 3, "Đánh giá cao nhất");
 
-                popupMenu.setOnMenuItemClickListener(item -> {
-                    String title = item.getTitle() != null ? item.getTitle().toString() : "";
-                    if (binding.tvSortText != null) {
-                        binding.tvSortText.setText(title + " ⌄");
-                    }
-
-                    if (title.equals("Phù hợp nhất")) {
-                        Collections.sort(roomItems, (a, b) -> Integer.compare(a.id, b.id));
-                    } else if (title.equals("Giá thấp đến cao")) {
-                        Collections.sort(roomItems, (a, b) -> Double.compare(a.price, b.price));
-                    } else if (title.equals("Giá cao đến thấp")) {
-                        Collections.sort(roomItems, (a, b) -> Double.compare(b.price, a.price));
-                    } else if (title.equals("Đánh giá cao nhất")) {
-                        Collections.sort(roomItems, (a, b) -> Double.compare(b.rating, a.rating));
-                    }
-
-                    applySortAndRender.run();
-                    return true;
-                });
-                popupMenu.show();
+            popup.setOnMenuItemClickListener(item -> {
+                if (binding.tvSortText != null) binding.tvSortText.setText(item.getTitle());
+                List<RoomResponse> sorted = new ArrayList<>(currentRooms);
+                switch (item.getItemId()) {
+                    case 2:
+                        Collections.sort(sorted, (a, b) -> Long.compare(a.getPrice(), b.getPrice()));
+                        break;
+                    case 3:
+                        Collections.sort(sorted, (a, b) -> Long.compare(b.getPrice(), a.getPrice()));
+                        break;
+                    case 4:
+                        Collections.sort(sorted, (a, b) -> Float.compare(
+                                b.getAverageRating() != null ? b.getAverageRating() : 0f,
+                                a.getAverageRating() != null ? a.getAverageRating() : 0f));
+                        break;
+                    default:
+                        break;
+                }
+                adapter.setRooms(sorted);
+                return true;
             });
+            popup.show();
+        });
+    }
+
+    private void loadSearchResults() {
+        Map<String, String> filters = new HashMap<>();
+        filters.put("limit", "50");
+        Bundle args = getArguments();
+        if (args != null) {
+            putIfPresent(filters, "keyword", args.getString("keyword"));
+            putIfPresent(filters, "min_price", args.getString("min_price"));
+            putIfPresent(filters, "max_price", args.getString("max_price"));
+            putIfPresent(filters, "room_type", args.getString("room_type"));
+        }
+
+        binding.progressSearch.setVisibility(View.VISIBLE);
+        binding.tvEmptySearch.setVisibility(View.GONE);
+
+        RetrofitClient.getApiService().getRooms(filters).enqueue(new Callback<ApiResponse<RoomResponse.RoomsData>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<RoomResponse.RoomsData>> call,
+                                   @NonNull Response<ApiResponse<RoomResponse.RoomsData>> response) {
+                if (binding == null || !isAdded()) return;
+                binding.progressSearch.setVisibility(View.GONE);
+
+                if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                    List<RoomResponse> rooms = response.body().getData().getRooms();
+                    currentRooms.clear();
+                    if (rooms != null) currentRooms.addAll(rooms);
+                    adapter.setRooms(currentRooms);
+                    binding.tvResultCount.setText(currentRooms.size() + " kết quả");
+                    binding.tvEmptySearch.setVisibility(currentRooms.isEmpty() ? View.VISIBLE : View.GONE);
+                } else {
+                    binding.tvResultCount.setText("0 kết quả");
+                    binding.tvEmptySearch.setVisibility(View.VISIBLE);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<RoomResponse.RoomsData>> call, @NonNull Throwable t) {
+                if (binding == null || !isAdded()) return;
+                binding.progressSearch.setVisibility(View.GONE);
+                binding.tvEmptySearch.setVisibility(View.VISIBLE);
+                Toast.makeText(requireContext(), "Lỗi tải kết quả tìm kiếm", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void putIfPresent(Map<String, String> map, String key, String value) {
+        if (value != null && !value.trim().isEmpty()) {
+            map.put(key, value.trim());
         }
     }
 

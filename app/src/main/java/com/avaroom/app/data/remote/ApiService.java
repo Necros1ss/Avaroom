@@ -54,6 +54,12 @@ public interface ApiService {
     @GET("api/auth/me")
     Call<ApiResponse<Map<String, Object>>> getMe(@Header("Authorization") String token);
 
+    @POST("api/auth/refresh-token")
+    Call<ApiResponse<AuthResponse.TokenData>> refreshToken(@Body Map<String, String> body);
+
+    @POST("api/auth/logout")
+    Call<ApiResponse<Object>> logout(@Header("Authorization") String token, @Body Map<String, String> body);
+
     @GET("api/student/saved-rooms")
     Call<ApiResponse<List<RoomResponse>>> getSavedRooms(
             @Header("Authorization") String token,

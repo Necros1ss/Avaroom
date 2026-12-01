@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream">
+    android:background="@color/bg_landlord_ice">
 
     <!-- Top App Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="←"
+            android:text="â†"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Chỉnh sửa hồ sơ chủ trọ"
+            android:text="Chá»‰nh sá»­a há»“ sÆ¡ chá»§ trá»"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -71,7 +71,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Hoàng Thị Ánh Tuyết"
+                        android:text="HoÃ ng Thá»‹ Ãnh Tuyáº¿t"
                         android:textColor="@color/primary_black"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -80,7 +80,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Mã định danh chủ trọ: #AVR-89240"
+                        android:text="MÃ£ Ä‘á»‹nh danh chá»§ trá»: #AVR-89240"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -91,7 +91,7 @@
                         android:background="@drawable/bg_chip_pill"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="3dp"
-                        android:text="✓ Chủ trọ đã Xác thực CCCD gắn chip"
+                        android:text="âœ“ Chá»§ trá» Ä‘Ã£ XÃ¡c thá»±c CCCD gáº¯n chip"
                         android:textColor="@color/accent_green"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -117,7 +117,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.05"
-                        android:text="THÔNG TIN CÁ NHÂN &amp; LIÊN LẠC"
+                        android:text="THÃ”NG TIN CÃ NHÃ‚N &amp; LIÃŠN Láº C"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -126,7 +126,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Họ và tên chủ hộ (Khóa theo CCCD)"
+                        android:text="Há» vÃ  tÃªn chá»§ há»™ (KhÃ³a theo CCCD)"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
@@ -137,7 +137,7 @@
                         android:background="@drawable/bg_input_field"
                         android:enabled="false"
                         android:paddingHorizontal="14dp"
-                        android:text="Hoàng Thị Ánh Tuyết"
+                        android:text="HoÃ ng Thá»‹ Ãnh Tuyáº¿t"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
@@ -145,7 +145,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Số điện thoại Hotline chính"
+                        android:text="Sá»‘ Ä‘iá»‡n thoáº¡i Hotline chÃ­nh"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
@@ -163,7 +163,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Email liên hệ &amp; Nhận hóa đơn điện tử"
+                        android:text="Email liÃªn há»‡ &amp; Nháº­n hÃ³a Ä‘Æ¡n Ä‘iá»‡n tá»­"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
@@ -197,7 +197,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@drawable/bg_button_primary"
-            android:text="LƯU THAY ĐỔI"
+            android:text="LÆ¯U THAY Äá»”I"
             android:textAllCaps="false"
             android:textColor="@color/bg_white"
             android:textSize="14sp"

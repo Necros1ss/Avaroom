@@ -148,23 +148,30 @@
                 android:layout_weight="1"
                 android:background="@drawable/student_bg_search_bar"
                 android:gravity="center_vertical"
-                android:paddingHorizontal="16dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
+                android:paddingHorizontal="16dp">
 
                 <TextView
+                    android:id="@+id/btn_search_home"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🔍 "
+                    android:paddingEnd="6dp"
+                    android:text="🔍"
                     android:textColor="@color/student_text_muted"
                     android:textSize="14sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tìm phòng trọ, căn hộ gần trường..."
-                    android:textColor="@color/student_text_muted"
+                <EditText
+                    android:id="@+id/et_search_home"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="Tìm phòng trọ, căn hộ gần trường..."
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:textColor="@color/student_text_primary"
+                    android:textColorHint="@color/student_text_muted"
                     android:textSize="13sp" />
             </LinearLayout>
 

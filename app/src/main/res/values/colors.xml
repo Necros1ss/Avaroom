@@ -55,4 +55,10 @@
     <color name="green">#00A47A</color>
     <color name="orange">#FFAB16</color>
     <color name="black_button">#020A18</color>
+
+    <!-- Landlord Figma Palette -->
+    <color name="bg_landlord_ice">#F8F9FF</color>
+    <color name="landlord_ink">#030813</color>
+    <color name="landlord_text_secondary">#45474C</color>
+    <color name="landlord_text_muted">#76777C</color>
 </resources>

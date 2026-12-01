@@ -19,6 +19,7 @@ public class FilterFragment extends Fragment {
 
     private FragmentFilterBinding binding;
     private final int[] radiusProgress = {200, 700, 1700, 2700};
+    private int selectedPriceIndex = 1;
 
     @Nullable
     @Override
@@ -42,8 +43,23 @@ public class FilterFragment extends Fragment {
 
         // Reset filters
         binding.btnResetFilter.setOnClickListener(v -> resetAllFilters());
-        // Figma Prototype Connection: Áp dụng bộ lọc ==> Kết quả tìm kiếm (Search Result)
-        binding.btnApplyFilter.setOnClickListener(v -> {Navigation.findNavController(v).navigate(R.id.action_filter_to_searchResult);
+        // Áp dụng bộ lọc ==> Kết quả tìm kiếm (Search Result)
+        binding.btnApplyFilter.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            if (selectedPriceIndex == 0) {
+                args.putString("min_price", "0");
+                args.putString("max_price", "2500000");
+            } else if (selectedPriceIndex == 1) {
+                args.putString("min_price", "2500000");
+                args.putString("max_price", "4000000");
+            } else if (selectedPriceIndex == 2) {
+                args.putString("min_price", "4000000");
+            }
+
+            String roomType = getSelectedRoomType();
+            if (roomType != null) args.putString("room_type", roomType);
+
+            Navigation.findNavController(v).navigate(R.id.action_filter_to_searchResult, args);
         });
     }
     // Handle filter type selection
@@ -205,6 +221,7 @@ public class FilterFragment extends Fragment {
         selectPricePreset(1);
     }
     private void selectPricePreset(int index) {
+        selectedPriceIndex = index;
         TextView[] priceViews = {binding.priceUnder25, binding.price254, binding.priceOver4};
         String[] minPrices = {"0đ", "2.500.000đ", "4.000.000đ"};
         String[] maxPrices = {"2.500.000đ", "4.000.000đ", "8.000.000đ+"};
@@ -281,6 +298,15 @@ public class FilterFragment extends Fragment {
                 .setNegativeButton("Hủy", null)
                 .show();
     }
+    private String getSelectedRoomType() {
+        if (Boolean.TRUE.equals(binding.btnFilterRoomPrivate.getTag())) return "PRIVATE";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomMini.getTag())) return "MINI_APARTMENT";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomDorm.getTag())) return "DORM";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomApt.getTag())) return "APARTMENT";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomShared.getTag())) return "SHARED";
+        return null;
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();

@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream">
+    android:background="@color/bg_landlord_ice">
 
     <!-- Top App Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="←"
+            android:text="â†"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Xem lại &amp; Hoàn tất"
+            android:text="Xem láº¡i &amp; HoÃ n táº¥t"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -43,7 +43,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="BƯỚC 4 / 4"
+            android:text="BÆ¯á»šC 4 / 4"
             android:textColor="@color/text_muted"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -90,7 +90,7 @@
                             android:background="@drawable/bg_chip_pill"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="3dp"
-                            android:text="Cách ĐH Bách Khoa 350m"
+                            android:text="CÃ¡ch ÄH BÃ¡ch Khoa 350m"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
 
@@ -105,7 +105,7 @@
                             android:background="@drawable/bg_chip_pill"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="3dp"
-                            android:text="6 ảnh • 2 ảnh 360°"
+                            android:text="6 áº£nh â€¢ 2 áº£nh 360Â°"
                             android:textColor="@color/primary_black"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -115,7 +115,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Studio ban công thoáng mát gần ĐH Bách Khoa"
+                        android:text="Studio ban cÃ´ng thoÃ¡ng mÃ¡t gáº§n ÄH BÃ¡ch Khoa"
                         android:textColor="@color/primary_black"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -124,7 +124,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Số 18, Ngõ 40 Tạ Quang Bửu, P. Bách Khoa, Q. Hai Bà Trưng, Hà Nội"
+                        android:text="Sá»‘ 18, NgÃµ 40 Táº¡ Quang Bá»­u, P. BÃ¡ch Khoa, Q. Hai BÃ  TrÆ°ng, HÃ  Ná»™i"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -138,7 +138,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="4.200.000 đ"
+                            android:text="4.200.000 Ä‘"
                             android:textColor="@color/accent_red"
                             android:textSize="20sp"
                             android:textStyle="bold" />
@@ -147,7 +147,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
-                            android:text="/ tháng"
+                            android:text="/ thÃ¡ng"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
 
@@ -158,14 +158,14 @@
                             android:background="@drawable/bg_chip_pill"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="2dp"
-                            android:text="Cọc 1 tháng (4.2tr)"
+                            android:text="Cá»c 1 thÃ¡ng (4.2tr)"
                             android:textColor="@color/primary_black"
                             android:textSize="10sp" />
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Section 1: Thông tin cơ bản & Giá thuê -->
+            <!-- Section 1: ThÃ´ng tin cÆ¡ báº£n & GiÃ¡ thuÃª -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -183,7 +183,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1. Thông tin cơ bản &amp; Giá thuê"
+                        android:text="1. ThÃ´ng tin cÆ¡ báº£n &amp; GiÃ¡ thuÃª"
                         android:textColor="@color/primary_black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -198,14 +198,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Mô hình phòng:"
+                            android:text="MÃ´ hÃ¬nh phÃ²ng:"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Studio tiện nghi"
+                            android:text="Studio tiá»‡n nghi"
                             android:textColor="@color/primary_black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -221,14 +221,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Diện tích sử dụng:"
+                            android:text="Diá»‡n tÃ­ch sá»­ dá»¥ng:"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="28 m²"
+                            android:text="28 mÂ²"
                             android:textColor="@color/primary_black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -244,14 +244,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Vị trí phòng:"
+                            android:text="Vá»‹ trÃ­ phÃ²ng:"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tầng 3 / 5 tầng"
+                            android:text="Táº§ng 3 / 5 táº§ng"
                             android:textColor="@color/primary_black"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -278,7 +278,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@drawable/bg_button_primary"
-            android:text="XÁC NHẬN VÀ ĐĂNG TIN NGAY ✓"
+            android:text="XÃC NHáº¬N VÃ€ ÄÄ‚NG TIN NGAY âœ“"
             android:textAllCaps="false"
             android:textColor="@color/bg_white"
             android:textSize="14sp"

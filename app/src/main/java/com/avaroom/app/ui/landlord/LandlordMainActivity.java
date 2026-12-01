@@ -10,6 +10,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import com.avaroom.app.R;
+import com.avaroom.app.data.remote.RetrofitClient;
 
 public class LandlordMainActivity extends AppCompatActivity {
 
@@ -20,6 +21,7 @@ public class LandlordMainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        RetrofitClient.init(this);
         setContentView(R.layout.activity_landlord_main);
 
         bottomNavLayout = findViewById(R.id.include_bottom_nav_landlord);

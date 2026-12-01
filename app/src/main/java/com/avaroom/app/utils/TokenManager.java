@@ -1,7 +1,19 @@
 package com.avaroom.app.utils;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+
+import com.avaroom.app.MainActivity;
+import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.remote.RetrofitClient;
+
+import java.util.Collections;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class TokenManager {
     // Phải dùng đúng tên pref và key này để tương thích với LoginFragment (origin/main)
@@ -67,9 +79,32 @@ public class TokenManager {
         editor.apply();
     }
 
+    /** Cập nhật access token sau khi refresh thành công. */
+    public static void updateAccessToken(Context context, String accessToken) {
+        getPrefs(context).edit().putString(KEY_ACCESS_TOKEN, accessToken).apply();
+    }
+
     /** Xóa toàn bộ session khi đăng xuất. */
     public static void clearSession(Context context) {
         getPrefs(context).edit().clear().apply();
+    }
+
+    /** Gọi API đăng xuất, xóa session cục bộ và quay về màn hình đăng nhập. */
+    public static void logout(Activity activity) {
+        String token = getToken(activity);
+        String refreshToken = getRefreshToken(activity);
+        if (token != null) {
+            RetrofitClient.getApiService()
+                    .logout(token, Collections.singletonMap("refresh_token", refreshToken != null ? refreshToken : ""))
+                    .enqueue(new Callback<ApiResponse<Object>>() {
+                        @Override public void onResponse(Call<ApiResponse<Object>> call, Response<ApiResponse<Object>> response) {}
+                        @Override public void onFailure(Call<ApiResponse<Object>> call, Throwable t) {}
+                    });
+        }
+        clearSession(activity);
+        Intent intent = new Intent(activity, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        activity.startActivity(intent);
     }
 
     /** Kiểm tra user đã đăng nhập chưa (access token tồn tại và không rỗng). */

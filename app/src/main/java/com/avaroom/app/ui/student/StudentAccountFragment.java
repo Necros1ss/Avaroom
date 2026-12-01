@@ -56,6 +56,18 @@ public class StudentAccountFragment extends Fragment {
             });
         }
 
+        // Click Đang thuê
+        if (binding.cardStatRenting != null) {
+            binding.cardStatRenting.setOnClickListener(v ->
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Phòng đang thuê")
+                            .setMessage("Bạn chưa có phòng đang thuê nào.")
+                            .setPositiveButton("Tìm phòng", (d, w) ->
+                                    Navigation.findNavController(v).navigate(R.id.studentHomeFragment))
+                            .setNegativeButton("Đóng", null)
+                            .show());
+        }
+
         // Click eKYC Menu
         if (binding.menuEkyc != null) {
             binding.menuEkyc.setOnClickListener(v -> {
@@ -93,11 +105,7 @@ public class StudentAccountFragment extends Fragment {
 
         // Click Đăng xuất
         if (binding.menuLogout != null) {
-            binding.menuLogout.setOnClickListener(v -> {
-                Intent intent = new Intent(requireActivity(), MainActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-            });
+            binding.menuLogout.setOnClickListener(v -> com.avaroom.app.utils.TokenManager.logout(requireActivity()));
         }
 
         // Notification bell ==> Notifications Fragment
@@ -115,6 +123,44 @@ public class StudentAccountFragment extends Fragment {
         }
 
         loadUserProfile();
+        loadAccountStats();
+    }
+
+    private void loadAccountStats() {
+        String token = com.avaroom.app.utils.TokenManager.getToken(requireContext());
+        if (token == null) return;
+
+        RetrofitClient.getApiService().getSavedRooms(token, 1, 50)
+                .enqueue(new Callback<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> call,
+                                           @NonNull Response<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> response) {
+                        if (binding == null || !isAdded()) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                            int count = response.body().getData().size();
+                            binding.tvStatSavedCount.setText(String.format(java.util.Locale.getDefault(), "%02d", count));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> call, @NonNull Throwable t) {}
+                });
+
+        RetrofitClient.getApiService().getStudentAppointments(token, null, 1, 50)
+                .enqueue(new Callback<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData>() {
+                    @Override
+                    public void onResponse(@NonNull Call<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData> call,
+                                           @NonNull Response<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData> response) {
+                        if (binding == null || !isAdded()) return;
+                        if (response.isSuccessful() && response.body() != null) {
+                            int count = response.body().getData() != null ? response.body().getData().size() : 0;
+                            binding.tvStatAppointmentsCount.setText(String.format(java.util.Locale.getDefault(), "%02d", count));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData> call, @NonNull Throwable t) {}
+                });
     }
 
     private void loadUserProfile() {

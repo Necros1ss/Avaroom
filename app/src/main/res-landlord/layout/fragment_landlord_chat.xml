@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream">
+    android:background="@color/bg_landlord_ice">
 
     <!-- Top App Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="←"
+            android:text="â†"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -40,7 +40,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nguyễn Thanh Tùng"
+                android:text="Nguyá»…n Thanh TÃ¹ng"
                 android:textColor="@color/primary_black"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -48,7 +48,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sinh viên ĐH Bách Khoa • Cọc 0đ Escrow"
+                android:text="Sinh viÃªn ÄH BÃ¡ch Khoa â€¢ Cá»c 0Ä‘ Escrow"
                 android:textColor="@color/accent_green"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -68,7 +68,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🛡️ Bảo chứng Quỹ Avaroom Escrow"
+            android:text="ðŸ›¡ï¸ Báº£o chá»©ng Quá»¹ Avaroom Escrow"
             android:textColor="#92400E"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -77,7 +77,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Tiền cọc của khách sẽ được giữ an toàn tại Quỹ Avaroom Escrow và chuyển về tài khoản của bạn ngay khi bàn giao chìa khóa."
+            android:text="Tiá»n cá»c cá»§a khÃ¡ch sáº½ Ä‘Æ°á»£c giá»¯ an toÃ n táº¡i Quá»¹ Avaroom Escrow vÃ  chuyá»ƒn vá» tÃ i khoáº£n cá»§a báº¡n ngay khi bÃ n giao chÃ¬a khÃ³a."
             android:textColor="#78350F"
             android:textSize="11sp" />
     </LinearLayout>
@@ -108,7 +108,7 @@
                     android:layout_height="32dp"
                     android:background="@drawable/bg_chip_pill"
                     android:gravity="center"
-                    android:text="🎓"
+                    android:text="ðŸŽ“"
                     android:textSize="16sp" />
 
                 <LinearLayout
@@ -120,7 +120,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nguyễn Thanh Tùng • 14:28"
+                        android:text="Nguyá»…n Thanh TÃ¹ng â€¢ 14:28"
                         android:textColor="@color/text_muted"
                         android:textSize="10sp" />
 
@@ -138,7 +138,7 @@
                             android:maxWidth="260dp"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="10dp"
-                            android:text="Dạ cháu chào cô, tiền điện nước tính thế nào ạ? Cháu có thể qua xem phòng chiều mai lúc 16h được không cô?"
+                            android:text="Dáº¡ chÃ¡u chÃ o cÃ´, tiá»n Ä‘iá»‡n nÆ°á»›c tÃ­nh tháº¿ nÃ o áº¡? ChÃ¡u cÃ³ thá»ƒ qua xem phÃ²ng chiá»u mai lÃºc 16h Ä‘Æ°á»£c khÃ´ng cÃ´?"
                             android:textColor="@color/text_primary"
                             android:textSize="13sp" />
                     </androidx.cardview.widget.CardView>
@@ -163,7 +163,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Bạn (Chủ trọ) • 14:30"
+                        android:text="Báº¡n (Chá»§ trá») â€¢ 14:30"
                         android:textColor="@color/text_muted"
                         android:textSize="10sp" />
 
@@ -181,7 +181,7 @@
                             android:maxWidth="260dp"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="10dp"
-                            android:text="Điện 3.5k/số, nước 100k/người. Chiều mai 16h cháu cứ qua số 15 gọi cô nhé. Cháu đặt lịch hẹn trên app để cô giữ lịch nha."
+                            android:text="Äiá»‡n 3.5k/sá»‘, nÆ°á»›c 100k/ngÆ°á»i. Chiá»u mai 16h chÃ¡u cá»© qua sá»‘ 15 gá»i cÃ´ nhÃ©. ChÃ¡u Ä‘áº·t lá»‹ch háº¹n trÃªn app Ä‘á»ƒ cÃ´ giá»¯ lá»‹ch nha."
                             android:textColor="@color/bg_white"
                             android:textSize="13sp" />
                     </androidx.cardview.widget.CardView>
@@ -192,7 +192,7 @@
                     android:layout_height="32dp"
                     android:background="@drawable/bg_chip_pill"
                     android:gravity="center"
-                    android:text="👩‍💼"
+                    android:text="ðŸ‘©â€ðŸ’¼"
                     android:textSize="16sp" />
             </LinearLayout>
 
@@ -216,7 +216,7 @@
             android:layout_height="42dp"
             android:layout_weight="1"
             android:background="@drawable/bg_input_field"
-            android:hint="Nhập tin nhắn phản hồi..."
+            android:hint="Nháº­p tin nháº¯n pháº£n há»“i..."
             android:paddingHorizontal="14dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted"
@@ -229,7 +229,7 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_button_primary"
             android:gravity="center"
-            android:text="➔"
+            android:text="âž”"
             android:textColor="@color/bg_white"
             android:textSize="16sp"
             android:textStyle="bold" />

@@ -192,8 +192,14 @@ public class StudentHomeFragment extends Fragment {
                 Navigation.findNavController(v).navigate(R.id.action_home_to_filter));
 
         // Search bar
-        binding.layoutSearchBox.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_home_to_search));
+        binding.btnSearchHome.setOnClickListener(v -> openSearchWithKeyword(v));
+        binding.etSearchHome.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                openSearchWithKeyword(v);
+                return true;
+            }
+            return false;
+        });
 
         // Thông báo
         binding.btnNotification.setOnClickListener(v ->
@@ -204,6 +210,15 @@ public class StudentHomeFragment extends Fragment {
             binding.btnProfileHome.setOnClickListener(v ->
                     Navigation.findNavController(v).navigate(R.id.action_home_to_ekyc));
         }
+    }
+
+    private void openSearchWithKeyword(View v) {
+        String keyword = binding.etSearchHome.getText() != null
+                ? binding.etSearchHome.getText().toString().trim()
+                : "";
+        Bundle args = new Bundle();
+        if (!keyword.isEmpty()) args.putString("keyword", keyword);
+        Navigation.findNavController(v).navigate(R.id.action_home_to_search, args);
     }
 
     private void toggleSaveRoom(long roomId, boolean willSave)

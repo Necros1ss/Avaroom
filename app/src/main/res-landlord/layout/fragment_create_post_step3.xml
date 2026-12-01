@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream">
+    android:background="@color/bg_landlord_ice">
 
     <!-- Top App Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="←"
+            android:text="â†"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Ảnh 360° &amp; Không gian"
+            android:text="áº¢nh 360Â° &amp; KhÃ´ng gian"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -43,7 +43,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="BƯỚC 3 / 4"
+            android:text="BÆ¯á»šC 3 / 4"
             android:textColor="@color/text_muted"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -82,7 +82,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tải lên ảnh Panorama hoặc Kết nối Camera"
+                        android:text="Táº£i lÃªn áº£nh Panorama hoáº·c Káº¿t ná»‘i Camera"
                         android:textColor="@color/primary_black"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -92,7 +92,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Hỗ trợ định dạng Ricoh Theta, Insta360 hoặc panorama góc rộng tiêu chuẩn chụp bằng điện thoại."
+                        android:text="Há»— trá»£ Ä‘á»‹nh dáº¡ng Ricoh Theta, Insta360 hoáº·c panorama gÃ³c rá»™ng tiÃªu chuáº©n chá»¥p báº±ng Ä‘iá»‡n thoáº¡i."
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -109,7 +109,7 @@
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_chip_pill"
-                            android:text="📸 Chụp trực tiếp"
+                            android:text="ðŸ“¸ Chá»¥p trá»±c tiáº¿p"
                             android:textAllCaps="false"
                             android:textColor="@color/primary_black"
                             android:textSize="12sp"
@@ -122,7 +122,7 @@
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_button_primary"
-                            android:text="Chọn file ảnh 360°"
+                            android:text="Chá»n file áº£nh 360Â°"
                             android:textAllCaps="false"
                             android:textColor="@color/bg_white"
                             android:textSize="12sp"
@@ -144,7 +144,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:letterSpacing="0.05"
-                    android:text="4 GÓC KHÔNG GIAN YÊU CẦU"
+                    android:text="4 GÃ“C KHÃ”NG GIAN YÃŠU Cáº¦U"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -155,13 +155,13 @@
                     android:background="@drawable/bg_chip_pill"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
-                    android:text="2/4 Đã nạp"
+                    android:text="2/4 ÄÃ£ náº¡p"
                     android:textColor="@color/accent_green"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Angle 1: Toàn cảnh phòng ngủ & Giường -->
+            <!-- Angle 1: ToÃ n cáº£nh phÃ²ng ngá»§ & GiÆ°á»ng -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -197,7 +197,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Toàn cảnh phòng ngủ &amp; Giường"
+                            android:text="ToÃ n cáº£nh phÃ²ng ngá»§ &amp; GiÆ°á»ng"
                             android:textColor="@color/primary_black"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -205,7 +205,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Bao quát góc ngủ, máy lạnh &amp; cửa sổ"
+                            android:text="Bao quÃ¡t gÃ³c ngá»§, mÃ¡y láº¡nh &amp; cá»­a sá»•"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -213,14 +213,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã tải ✓"
+                        android:text="ÄÃ£ táº£i âœ“"
                         android:textColor="@color/accent_green"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Angle 2: Ban công & Cửa sổ view thoáng -->
+            <!-- Angle 2: Ban cÃ´ng & Cá»­a sá»• view thoÃ¡ng -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -256,7 +256,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ban công &amp; View cửa sổ"
+                            android:text="Ban cÃ´ng &amp; View cá»­a sá»•"
                             android:textColor="@color/primary_black"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -264,7 +264,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ánh sáng tự nhiên và độ thoáng mát"
+                            android:text="Ãnh sÃ¡ng tá»± nhiÃªn vÃ  Ä‘á»™ thoÃ¡ng mÃ¡t"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -272,7 +272,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã tải ✓"
+                        android:text="ÄÃ£ táº£i âœ“"
                         android:textColor="@color/accent_green"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -297,7 +297,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Bước kế: Kiểm tra và xác nhận"
+            android:text="BÆ°á»›c káº¿: Kiá»ƒm tra vÃ  xÃ¡c nháº­n"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -307,7 +307,7 @@
             android:layout_height="44dp"
             android:background="@drawable/bg_button_primary"
             android:paddingHorizontal="20dp"
-            android:text="TIẾP TỤC BƯỚC 4 →"
+            android:text="TIáº¾P Tá»¤C BÆ¯á»šC 4 â†’"
             android:textAllCaps="false"
             android:textColor="@color/bg_white"
             android:textSize="13sp"

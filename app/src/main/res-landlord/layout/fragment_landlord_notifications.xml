@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream">
+    android:background="@color/bg_landlord_ice">
 
     <!-- Top App Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="←"
+            android:text="â†"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Thông báo chủ trọ"
+            android:text="ThÃ´ng bÃ¡o chá»§ trá»"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -43,7 +43,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Đã đọc tất cả"
+            android:text="ÄÃ£ Ä‘á»c táº¥t cáº£"
             android:textColor="@color/accent_blue"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -65,7 +65,7 @@
             android:paddingHorizontal="16dp"
             android:paddingVertical="14dp">
 
-            <!-- Item 1: Lịch hẹn xem phòng -->
+            <!-- Item 1: Lá»‹ch háº¹n xem phÃ²ng -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -88,7 +88,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="📅 LỊCH HẸN MỚI"
+                            android:text="ðŸ“… Lá»ŠCH Háº¸N Má»šI"
                             android:textColor="@color/accent_blue"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -101,7 +101,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="15 phút trước"
+                            android:text="15 phÃºt trÆ°á»›c"
                             android:textColor="@color/text_muted"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -110,7 +110,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Khách hẹn xem Studio 402"
+                        android:text="KhÃ¡ch háº¹n xem Studio 402"
                         android:textColor="@color/primary_black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -119,13 +119,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sinh viên Nguyễn Thanh Tùng đã đặt lịch xem phòng lúc 16:30 chiều mai."
+                        android:text="Sinh viÃªn Nguyá»…n Thanh TÃ¹ng Ä‘Ã£ Ä‘áº·t lá»‹ch xem phÃ²ng lÃºc 16:30 chiá»u mai."
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Item 2: Đánh giá mới -->
+            <!-- Item 2: ÄÃ¡nh giÃ¡ má»›i -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -148,7 +148,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⭐ ĐÁNH GIÁ 5 SAO"
+                            android:text="â­ ÄÃNH GIÃ 5 SAO"
                             android:textColor="@color/accent_yellow"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -161,7 +161,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Hôm qua"
+                            android:text="HÃ´m qua"
                             android:textColor="@color/text_muted"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -170,7 +170,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Sinh viên Nguyễn Hoàng Nam đánh giá 5 sao"
+                        android:text="Sinh viÃªn Nguyá»…n HoÃ ng Nam Ä‘Ã¡nh giÃ¡ 5 sao"
                         android:textColor="@color/primary_black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -179,7 +179,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="'Phòng rất mới, y như ảnh 360 trên app. Giờ giấc tự do khóa vân tay...'"
+                        android:text="'PhÃ²ng ráº¥t má»›i, y nhÆ° áº£nh 360 trÃªn app. Giá» giáº¥c tá»± do khÃ³a vÃ¢n tay...'"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>

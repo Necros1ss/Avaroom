@@ -245,10 +245,11 @@
                         </FrameLayout>
 
                         <TextView
+                            android:id="@+id/tv_stat_saved_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="02"
+                            android:text="0"
                             android:textColor="@color/student_text_primary"
                             android:textSize="20sp"
                             android:textStyle="bold" />
@@ -295,10 +296,11 @@
                         </FrameLayout>
 
                         <TextView
+                            android:id="@+id/tv_stat_appointments_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="01"
+                            android:text="0"
                             android:textColor="@color/student_text_primary"
                             android:textSize="20sp"
                             android:textStyle="bold" />
@@ -315,6 +317,7 @@
 
                 <!-- Card 3: Rented -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_stat_renting"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -343,10 +346,11 @@
                         </FrameLayout>
 
                         <TextView
+                            android:id="@+id/tv_stat_renting_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="01"
+                            android:text="0"
                             android:textColor="@color/student_text_primary"
                             android:textSize="20sp"
                             android:textStyle="bold" />

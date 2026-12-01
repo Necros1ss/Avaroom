@@ -38,11 +38,7 @@ public class LandlordProfileFragment extends Fragment {
 
         View menuLogout = view.findViewById(R.id.menu_landlord_logout);
         if (menuLogout != null) {
-            menuLogout.setOnClickListener(v -> {
-                android.content.Intent intent = new android.content.Intent(requireActivity(), com.avaroom.app.MainActivity.class);
-                intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-            });
+            menuLogout.setOnClickListener(v -> com.avaroom.app.utils.TokenManager.logout(requireActivity()));
         }
     }
 }

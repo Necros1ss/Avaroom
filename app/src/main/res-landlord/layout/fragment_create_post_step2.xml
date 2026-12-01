@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream">
+    android:background="@color/bg_landlord_ice">
 
     <!-- Top App Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="←"
+            android:text="â†"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Tiện ích &amp; Nội thất"
+            android:text="Tiá»‡n Ã­ch &amp; Ná»™i tháº¥t"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -43,7 +43,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="BƯỚC 2 / 4"
+            android:text="BÆ¯á»šC 2 / 4"
             android:textColor="@color/text_muted"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -76,7 +76,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💡 Khuyến nghị tối ưu lượt thuê"
+                    android:text="ðŸ’¡ Khuyáº¿n nghá»‹ tá»‘i Æ°u lÆ°á»£t thuÃª"
                     android:textColor="@color/primary_black"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -86,7 +86,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="2dp"
-                    android:text="Phòng đủ tiện ích có tốc độ thuê nhanh hơn 40% và đạt chỉ số quan tâm hàng đầu của sinh viên Bách - Kinh - Xây."
+                    android:text="PhÃ²ng Ä‘á»§ tiá»‡n Ã­ch cÃ³ tá»‘c Ä‘á»™ thuÃª nhanh hÆ¡n 40% vÃ  Ä‘áº¡t chá»‰ sá»‘ quan tÃ¢m hÃ ng Ä‘áº§u cá»§a sinh viÃªn BÃ¡ch - Kinh - XÃ¢y."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -108,7 +108,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tiện nghi trong phòng"
+                        android:text="Tiá»‡n nghi trong phÃ²ng"
                         android:textColor="@color/primary_black"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -116,7 +116,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Chọn các vật dụng thực tế đang có sẵn"
+                        android:text="Chá»n cÃ¡c váº­t dá»¥ng thá»±c táº¿ Ä‘ang cÃ³ sáºµn"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -127,13 +127,13 @@
                     android:background="@drawable/bg_button_primary"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="4dp"
-                    android:text="6 đã chọn"
+                    android:text="6 Ä‘Ã£ chá»n"
                     android:textColor="@color/bg_white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Amenity 1: Điều hòa nhiệt độ -->
+            <!-- Amenity 1: Äiá»u hÃ²a nhiá»‡t Ä‘á»™ -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -154,7 +154,7 @@
                         android:layout_height="38dp"
                         android:background="@drawable/bg_chip_pill"
                         android:gravity="center"
-                        android:text="❄️"
+                        android:text="â„ï¸"
                         android:textSize="18sp" />
 
                     <LinearLayout
@@ -167,7 +167,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Điều hòa nhiệt độ"
+                            android:text="Äiá»u hÃ²a nhiá»‡t Ä‘á»™"
                             android:textColor="@color/primary_black"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -175,7 +175,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Inverter siêu tiết kiệm điện"
+                            android:text="Inverter siÃªu tiáº¿t kiá»‡m Ä‘iá»‡n"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -188,7 +188,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Amenity 2: Tủ lạnh -->
+            <!-- Amenity 2: Tá»§ láº¡nh -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -209,7 +209,7 @@
                         android:layout_height="38dp"
                         android:background="@drawable/bg_chip_pill"
                         android:gravity="center"
-                        android:text="🧊"
+                        android:text="ðŸ§Š"
                         android:textSize="18sp" />
 
                     <LinearLayout
@@ -222,7 +222,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tủ lạnh 2 cánh"
+                            android:text="Tá»§ láº¡nh 2 cÃ¡nh"
                             android:textColor="@color/primary_black"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -230,7 +230,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Dung tích 150L trở lên"
+                            android:text="Dung tÃ­ch 150L trá»Ÿ lÃªn"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -243,7 +243,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Amenity 3: Máy giặt -->
+            <!-- Amenity 3: MÃ¡y giáº·t -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -264,7 +264,7 @@
                         android:layout_height="38dp"
                         android:background="@drawable/bg_chip_pill"
                         android:gravity="center"
-                        android:text="🧺"
+                        android:text="ðŸ§º"
                         android:textSize="18sp" />
 
                     <LinearLayout
@@ -277,7 +277,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Máy giặt đồ"
+                            android:text="MÃ¡y giáº·t Ä‘á»“"
                             android:textColor="@color/primary_black"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -285,7 +285,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Có sẵn máy giặt phục vụ"
+                            android:text="CÃ³ sáºµn mÃ¡y giáº·t phá»¥c vá»¥"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -298,7 +298,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Amenity 4: Bình nóng lạnh & Khóa vân tay -->
+            <!-- Amenity 4: BÃ¬nh nÃ³ng láº¡nh & KhÃ³a vÃ¢n tay -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -319,7 +319,7 @@
                         android:layout_height="38dp"
                         android:background="@drawable/bg_chip_pill"
                         android:gravity="center"
-                        android:text="🔐"
+                        android:text="ðŸ”"
                         android:textSize="18sp" />
 
                     <LinearLayout
@@ -332,7 +332,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Khóa cửa vân tay an ninh"
+                            android:text="KhÃ³a cá»­a vÃ¢n tay an ninh"
                             android:textColor="@color/primary_black"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -340,7 +340,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ra vào tự do 24/7"
+                            android:text="Ra vÃ o tá»± do 24/7"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -371,7 +371,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Bước kế: Ảnh 360° &amp; Video"
+            android:text="BÆ°á»›c káº¿: áº¢nh 360Â° &amp; Video"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -381,7 +381,7 @@
             android:layout_height="44dp"
             android:background="@drawable/bg_button_primary"
             android:paddingHorizontal="20dp"
-            android:text="TIẾP TỤC BƯỚC 3 →"
+            android:text="TIáº¾P Tá»¤C BÆ¯á»šC 3 â†’"
             android:textAllCaps="false"
             android:textColor="@color/bg_white"
             android:textSize="13sp"
