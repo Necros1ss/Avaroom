@@ -68,5 +68,13 @@ public class ApiContractRuntimeTest {
         Response<ApiResponse<LandlordProfileResponse>> profileRes = api.getLandlordProfile(token).execute();
         assertTrue("getLandlordProfile failed: " + profileRes.code(), profileRes.isSuccessful() && profileRes.body() != null && profileRes.body().isSuccess());
         assertNotNull(profileRes.body().getData());
+
+        Response<ApiResponse<Map<String, Object>>> statsRes = api.getLandlordStats(token).execute();
+        assertTrue("getLandlordStats failed: " + statsRes.code(), statsRes.isSuccessful() && statsRes.body() != null && statsRes.body().isSuccess());
+        assertNotNull(statsRes.body().getData().get("total_rooms"));
+
+        Response<ApiResponse<Map<String, Object>>> convRes = api.getConversations(token, 1, 10).execute();
+        assertTrue("getConversations failed: " + convRes.code(), convRes.isSuccessful() && convRes.body() != null && convRes.body().isSuccess());
+        assertNotNull(convRes.body().getData().get("conversations"));
     }
 }

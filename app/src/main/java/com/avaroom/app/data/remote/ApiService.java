@@ -142,6 +142,10 @@ public interface ApiService {
     @PUT("api/landlord/profile")
     Call<ApiResponse<Map<String, Object>>> updateLandlordProfile(@Header("Authorization") String token, @Body Map<String, Object> body);
 
+    // Landlord Stats
+    @GET("api/landlord/stats")
+    Call<ApiResponse<Map<String, Object>>> getLandlordStats(@Header("Authorization") String token);
+
     // Landlord Appointments
     @GET("api/landlord/appointments")
     Call<ApiResponse<List<AppointmentResponse>>> getLandlordAppointments(@Header("Authorization") String token);
@@ -162,6 +166,38 @@ public interface ApiService {
             @Part MultipartBody.Part frontImage,
             @Part MultipartBody.Part backImage
     );
+
+    // ==================== CHAT ENDPOINTS ====================
+    @GET("api/chat/conversations")
+    Call<ApiResponse<Map<String, Object>>> getConversations(
+            @Header("Authorization") String token,
+            @Query("page") int page,
+            @Query("limit") int limit
+    );
+
+    @GET("api/chat/conversations/{conversationId}/messages")
+    Call<ApiResponse<Map<String, Object>>> getMessages(
+            @Header("Authorization") String token,
+            @Path("conversationId") long conversationId,
+            @Query("page") int page,
+            @Query("limit") int limit
+    );
+
+    @POST("api/chat/conversations/{conversationId}/messages")
+    Call<ApiResponse<Map<String, Object>>> sendMessage(
+            @Header("Authorization") String token,
+            @Path("conversationId") long conversationId,
+            @Body Map<String, String> body
+    );
+
+    @PATCH("api/chat/conversations/{conversationId}/read")
+    Call<ApiResponse<Map<String, Object>>> markMessagesAsRead(
+            @Header("Authorization") String token,
+            @Path("conversationId") long conversationId
+    );
+
+    @GET("api/chat/unread-count")
+    Call<ApiResponse<Map<String, Object>>> getUnreadCount(@Header("Authorization") String token);
 
     // ==================== ROOM ENDPOINTS ====================
 

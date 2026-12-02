@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="â†"
+            android:text="←"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -38,17 +38,19 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <TextView
+                android:id="@+id/tv_chat_partner_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nguyá»…n Thanh TÃ¹ng"
+                android:text="Sinh viên"
                 android:textColor="@color/primary_black"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tv_chat_room_info"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sinh viÃªn ÄH BÃ¡ch Khoa â€¢ Cá»c 0Ä‘ Escrow"
+                android:text=""
                 android:textColor="@color/accent_green"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -68,7 +70,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ðŸ›¡ï¸ Báº£o chá»©ng Quá»¹ Avaroom Escrow"
+            android:text="🛡️ Bảo chứng Quỹ Avaroom Escrow"
             android:textColor="#92400E"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -77,127 +79,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Tiá»n cá»c cá»§a khÃ¡ch sáº½ Ä‘Æ°á»£c giá»¯ an toÃ n táº¡i Quá»¹ Avaroom Escrow vÃ  chuyá»ƒn vá» tÃ i khoáº£n cá»§a báº¡n ngay khi bÃ n giao chÃ¬a khÃ³a."
+            android:text="Tiền cọc của khách sẽ được giữ an toàn tại Quỹ Avaroom Escrow và chuyển về tài khoản của bạn ngay khi bàn giao chìa khóa."
             android:textColor="#78350F"
             android:textSize="11sp" />
     </LinearLayout>
 
-    <ScrollView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_landlord_messages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
         app:layout_constraintBottom_toTopOf="@id/layout_bottom_input"
-        app:layout_constraintTop_toBottomOf="@id/layout_escrow_banner">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
-
-            <!-- Message 1: Student -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:gravity="top|start"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_chip_pill"
-                    android:gravity="center"
-                    android:text="ðŸŽ“"
-                    android:textSize="16sp" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Nguyá»…n Thanh TÃ¹ng â€¢ 14:28"
-                        android:textColor="@color/text_muted"
-                        android:textSize="10sp" />
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        app:cardBackgroundColor="@color/bg_white"
-                        app:cardCornerRadius="14dp"
-                        app:cardElevation="1dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:maxWidth="260dp"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="10dp"
-                            android:text="Dáº¡ chÃ¡u chÃ o cÃ´, tiá»n Ä‘iá»‡n nÆ°á»›c tÃ­nh tháº¿ nÃ o áº¡? ChÃ¡u cÃ³ thá»ƒ qua xem phÃ²ng chiá»u mai lÃºc 16h Ä‘Æ°á»£c khÃ´ng cÃ´?"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp" />
-                    </androidx.cardview.widget.CardView>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Message 2: Landlord Reply -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:gravity="top|end"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:gravity="end"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Báº¡n (Chá»§ trá») â€¢ 14:30"
-                        android:textColor="@color/text_muted"
-                        android:textSize="10sp" />
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        app:cardBackgroundColor="@color/primary_black"
-                        app:cardCornerRadius="14dp"
-                        app:cardElevation="1dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:maxWidth="260dp"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="10dp"
-                            android:text="Äiá»‡n 3.5k/sá»‘, nÆ°á»›c 100k/ngÆ°á»i. Chiá»u mai 16h chÃ¡u cá»© qua sá»‘ 15 gá»i cÃ´ nhÃ©. ChÃ¡u Ä‘áº·t lá»‹ch háº¹n trÃªn app Ä‘á»ƒ cÃ´ giá»¯ lá»‹ch nha."
-                            android:textColor="@color/bg_white"
-                            android:textSize="13sp" />
-                    </androidx.cardview.widget.CardView>
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_chip_pill"
-                    android:gravity="center"
-                    android:text="ðŸ‘©â€ðŸ’¼"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-        </LinearLayout>
-    </ScrollView>
+        app:layout_constraintTop_toBottomOf="@id/layout_escrow_banner" />
 
     <!-- Bottom Input -->
     <LinearLayout
@@ -216,7 +111,7 @@
             android:layout_height="42dp"
             android:layout_weight="1"
             android:background="@drawable/bg_input_field"
-            android:hint="Nháº­p tin nháº¯n pháº£n há»“i..."
+            android:hint="Nhập tin nhắn phản hồi..."
             android:paddingHorizontal="14dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted"
@@ -229,7 +124,7 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_button_primary"
             android:gravity="center"
-            android:text="âž”"
+            android:text="➔"
             android:textColor="@color/bg_white"
             android:textSize="16sp"
             android:textStyle="bold" />

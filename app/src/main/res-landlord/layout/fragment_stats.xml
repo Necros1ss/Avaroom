@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="â†"
+            android:text="←"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -41,7 +41,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.08"
-                android:text="HIá»†U SUáº¤T Váº¬N HÃ€NH"
+                android:text="HIỆU SUẤT VẬN HÀNH"
                 android:textColor="@color/text_muted"
                 android:textSize="10sp"
                 android:textStyle="bold" />
@@ -49,7 +49,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Thá»‘ng kÃª tÄƒng trÆ°á»Ÿng"
+                android:text="Thống kê tăng trưởng"
                 android:textColor="@color/primary_black"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -79,7 +79,7 @@
                 android:background="@drawable/bg_button_primary"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
-                android:text="ThÃ¡ng 10/2026"
+                android:text="Tháng 10/2026"
                 android:textColor="@color/bg_white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -92,7 +92,7 @@
                 android:background="@drawable/bg_chip_pill"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
-                android:text="Tuáº§n nÃ y"
+                android:text="Tuần này"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -104,7 +104,7 @@
                 android:background="@drawable/bg_chip_pill"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
-                android:text="QuÃ½ 3/2026"
+                android:text="Quý 3/2026"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -115,7 +115,7 @@
                 android:background="@drawable/bg_chip_pill"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
-                android:text="NÄƒm nay"
+                android:text="Năm nay"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -137,7 +137,7 @@
             android:paddingHorizontal="16dp"
             android:paddingBottom="24dp">
 
-            <!-- Card 1: Tá»•ng lÆ°á»£t xem tin (+18.4%) -->
+            <!-- Card 1: Tổng lượt xem tin (+18.4%) -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_stat_1"
                 android:layout_width="match_parent"
@@ -158,9 +158,10 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tv_stat1_label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tá»”NG LÆ¯á»¢T XEM TIN"
+                            android:text="TỔNG SỐ PHÒNG"
                             android:textColor="@color/text_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -171,37 +172,40 @@
                             android:layout_weight="1" />
 
                         <TextView
+                            android:id="@+id/tv_stat1_badge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_chip_pill"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="2dp"
-                            android:text="+18.4% â†—"
+                            android:text="Đang quản lý"
                             android:textColor="@color/accent_green"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tv_stat1_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="3,420"
+                        android:text="0"
                         android:textColor="@color/primary_black"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_stat1_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="so vá»›i 2,888 lÆ°á»£t xem trong thÃ¡ng trÆ°á»›c"
+                        android:text="Đang tải dữ liệu..."
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Card 2: LÆ°u phÃ²ng yÃªu thÃ­ch (+12.0%) -->
+            <!-- Card 2: Lưu phòng yêu thích (+12.0%) -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_stat_2"
                 android:layout_width="match_parent"
@@ -223,9 +227,10 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tv_stat2_label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="LÆ¯U PHÃ’NG YÃŠU THÃCH"
+                            android:text="LỊCH HẸN CHỜ DUYỆT"
                             android:textColor="@color/text_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -236,31 +241,34 @@
                             android:layout_weight="1" />
 
                         <TextView
+                            android:id="@+id/tv_stat2_badge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_chip_pill"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="2dp"
-                            android:text="+12.0% â†—"
+                            android:text="Chờ xác nhận"
                             android:textColor="@color/accent_green"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tv_stat2_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="284"
+                        android:text="0"
                         android:textColor="@color/primary_black"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_stat2_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="8.3% tá»· lá»‡ chuyá»ƒn Ä‘á»•i tá»« lÆ°á»£t xem tin"
+                        android:text="Đang tải dữ liệu..."
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -278,14 +286,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ðŸ“Š"
+                    android:text="📊"
                     android:textSize="36sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="ChÆ°a cÃ³ dá»¯ liá»‡u thá»‘ng kÃª cho ká»³ nÃ y"
+                    android:text="Chưa có dữ liệu thống kê cho kỳ này"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -294,7 +302,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Vui lÃ²ng chá»n má»‘c thá»i gian khÃ¡c trÃªn thanh menu"
+                    android:text="Vui lòng chọn mốc thời gian khác trên thanh menu"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
