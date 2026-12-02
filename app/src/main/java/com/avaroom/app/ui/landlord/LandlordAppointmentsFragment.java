@@ -21,8 +21,12 @@ import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.model.response.AppointmentResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.utils.TokenManager;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -30,7 +34,11 @@ import retrofit2.Response;
 
 public class LandlordAppointmentsFragment extends Fragment {
 
-    private LinearLayout dayT2, dayT3, dayT4, dayT5, dayT6, dayT7, dayCn;
+    private LinearLayout[] dayLayouts;
+    private final String[] weekDates = new String[7];
+    private final String[] dayLabels = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
+    private final List<AppointmentResponse> allAppointments = new ArrayList<>();
+    private int selectedDayIndex = -1;
     private View progressAppointments, layoutEmptyAppts;
     private RecyclerView rvAppointments;
     private LandlordAppointmentAdapter adapter;
@@ -50,13 +58,15 @@ public class LandlordAppointmentsFragment extends Fragment {
             btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         }
 
-        dayT2 = view.findViewById(R.id.day_t2);
-        dayT3 = view.findViewById(R.id.day_t3);
-        dayT4 = view.findViewById(R.id.day_t4);
-        dayT5 = view.findViewById(R.id.day_t5);
-        dayT6 = view.findViewById(R.id.day_t6);
-        dayT7 = view.findViewById(R.id.day_t7);
-        dayCn = view.findViewById(R.id.day_cn);
+        dayLayouts = new LinearLayout[]{
+                view.findViewById(R.id.day_t2),
+                view.findViewById(R.id.day_t3),
+                view.findViewById(R.id.day_t4),
+                view.findViewById(R.id.day_t5),
+                view.findViewById(R.id.day_t6),
+                view.findViewById(R.id.day_t7),
+                view.findViewById(R.id.day_cn)
+        };
 
         progressAppointments = view.findViewById(R.id.progress_appointments);
         rvAppointments = view.findViewById(R.id.rv_landlord_appointments);
@@ -85,14 +95,18 @@ public class LandlordAppointmentsFragment extends Fragment {
         rvAppointments.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvAppointments.setAdapter(adapter);
 
-        selectDay(dayT5);
-        dayT2.setOnClickListener(v -> selectDay(dayT2));
-        dayT3.setOnClickListener(v -> selectDay(dayT3));
-        dayT4.setOnClickListener(v -> selectDay(dayT4));
-        dayT5.setOnClickListener(v -> selectDay(dayT5));
-        dayT6.setOnClickListener(v -> selectDay(dayT6));
-        dayT7.setOnClickListener(v -> selectDay(dayT7));
-        dayCn.setOnClickListener(v -> selectDay(dayCn));
+        for (int i = 0; i < dayLayouts.length; i++) {
+            final int idx = i;
+            if (dayLayouts[i] != null) {
+                dayLayouts[i].setOnClickListener(v -> {
+                    selectedDayIndex = (selectedDayIndex == idx) ? -1 : idx;
+                    renderWeekStrip();
+                    applyDateFilter();
+                });
+            }
+        }
+        buildWeekDates(Calendar.getInstance());
+        renderWeekStrip();
     }
 
     @Override
@@ -117,9 +131,12 @@ public class LandlordAppointmentsFragment extends Fragment {
                 if (!isAdded()) return;
                 showLoading(false);
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    allAppointments.clear();
                     List<AppointmentResponse> data = response.body().getData();
-                    adapter.setItems(data);
-                    showEmpty(data == null || data.isEmpty());
+                    if (data != null) allAppointments.addAll(data);
+                    syncWeekToAppointments();
+                    renderWeekStrip();
+                    applyDateFilter();
                 } else {
                     showEmpty(adapter.getItemCount() == 0);
                     Toast.makeText(requireContext(), "Không thể tải lịch hẹn (" + response.code() + ")", Toast.LENGTH_SHORT).show();
@@ -219,35 +236,89 @@ public class LandlordAppointmentsFragment extends Fragment {
         if (rvAppointments != null) rvAppointments.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
-    private void selectDay(LinearLayout selectedDay) {
-        updateDayUI(dayT2, false);
-        updateDayUI(dayT3, false);
-        updateDayUI(dayT4, false);
-        updateDayUI(dayT5, false);
-        updateDayUI(dayT6, false);
-        updateDayUI(dayT7, false);
-        updateDayUI(dayCn, false);
-        updateDayUI(selectedDay, true);
+    private void buildWeekDates(Calendar anchor) {
+        Calendar cal = (Calendar) anchor.clone();
+        cal.setFirstDayOfWeek(Calendar.MONDAY);
+        cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        for (int i = 0; i < 7; i++) {
+            weekDates[i] = fmt.format(cal.getTime());
+            cal.add(Calendar.DAY_OF_MONTH, 1);
+        }
     }
 
-    private void updateDayUI(LinearLayout dayLayout, boolean isSelected) {
-        if (dayLayout == null) return;
-        if (isSelected) {
-            dayLayout.setBackgroundResource(R.drawable.bg_button_primary);
+    private void syncWeekToAppointments() {
+        buildWeekDates(Calendar.getInstance());
+        if (allAppointments.isEmpty()) return;
+        for (String d : weekDates) {
+            if (countForDate(d) > 0) return;
+        }
+        String firstDate = allAppointments.get(0).getAppointmentDate();
+        if (firstDate != null && firstDate.length() >= 10) {
+            try {
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(firstDate.substring(0, 10)));
+                buildWeekDates(cal);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private int countForDate(String date) {
+        int count = 0;
+        for (AppointmentResponse appt : allAppointments) {
+            if (appt.getAppointmentDate() != null && appt.getAppointmentDate().startsWith(date)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void applyDateFilter() {
+        if (selectedDayIndex < 0 || selectedDayIndex >= weekDates.length) {
+            adapter.setItems(allAppointments);
+            showEmpty(allAppointments.isEmpty());
+            return;
+        }
+        String targetDate = weekDates[selectedDayIndex];
+        List<AppointmentResponse> filtered = new ArrayList<>();
+        for (AppointmentResponse appt : allAppointments) {
+            if (appt.getAppointmentDate() != null && appt.getAppointmentDate().startsWith(targetDate)) {
+                filtered.add(appt);
+            }
+        }
+        adapter.setItems(filtered);
+        showEmpty(filtered.isEmpty());
+    }
+
+    private void renderWeekStrip() {
+        for (int i = 0; i < dayLayouts.length; i++) {
+            LinearLayout dayLayout = dayLayouts[i];
+            if (dayLayout == null) continue;
+            boolean isSelected = (i == selectedDayIndex);
             TextView tv1 = (TextView) dayLayout.getChildAt(0);
             TextView tv2 = (TextView) dayLayout.getChildAt(1);
             TextView tv3 = (TextView) dayLayout.getChildAt(2);
-            if (tv1 != null) tv1.setTextColor(Color.parseColor("#CBD5E1"));
-            if (tv2 != null) tv2.setTextColor(Color.WHITE);
-            if (tv3 != null) tv3.setTextColor(Color.parseColor("#FDE047"));
-        } else {
-            dayLayout.setBackgroundResource(R.drawable.bg_chip_pill);
-            TextView tv1 = (TextView) dayLayout.getChildAt(0);
-            TextView tv2 = (TextView) dayLayout.getChildAt(1);
-            TextView tv3 = (TextView) dayLayout.getChildAt(2);
-            if (tv1 != null) tv1.setTextColor(getResources().getColor(R.color.text_muted, null));
-            if (tv2 != null) tv2.setTextColor(getResources().getColor(R.color.primary_black, null));
-            if (tv3 != null) tv3.setTextColor(getResources().getColor(R.color.text_muted, null));
+
+            if (tv1 != null) tv1.setText(dayLabels[i]);
+            if (tv2 != null && weekDates[i] != null && weekDates[i].length() >= 10) {
+                tv2.setText(weekDates[i].substring(8, 10));
+            }
+            if (tv3 != null && weekDates[i] != null) {
+                int c = countForDate(weekDates[i]);
+                tv3.setText(c > 0 ? c + " lịch" : "-");
+            }
+
+            if (isSelected) {
+                dayLayout.setBackgroundResource(R.drawable.bg_button_primary);
+                if (tv1 != null) tv1.setTextColor(Color.parseColor("#CBD5E1"));
+                if (tv2 != null) tv2.setTextColor(Color.WHITE);
+                if (tv3 != null) tv3.setTextColor(Color.parseColor("#FDE047"));
+            } else {
+                dayLayout.setBackgroundResource(R.drawable.bg_chip_pill);
+                if (tv1 != null) tv1.setTextColor(getResources().getColor(R.color.text_muted, null));
+                if (tv2 != null) tv2.setTextColor(getResources().getColor(R.color.primary_black, null));
+                if (tv3 != null) tv3.setTextColor(getResources().getColor(R.color.text_muted, null));
+            }
         }
     }
 }
