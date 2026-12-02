@@ -1,6 +1,5 @@
 package com.avaroom.app.ui.auth;
 
-import android.companion.WifiDeviceFilter;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -35,11 +34,6 @@ public class LoginFragment extends Fragment {
     private FragmentLoginBinding binding;
 
     private boolean isPasswordVisible = false;
-
-    private String getAuthToken() {
-        SharedPreferences pref = requireContext().getSharedPreferences("AvaroomAuth", Context.MODE_PRIVATE);
-        return "Bearer " + pref.getString("ACCESS_TOKEN", "");
-    }
 
     @Nullable
     @Override

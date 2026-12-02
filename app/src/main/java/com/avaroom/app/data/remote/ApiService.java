@@ -6,8 +6,10 @@ import com.avaroom.app.data.model.request.RegisterRequest;
 import com.avaroom.app.data.model.request.ResetPasswordRequest;
 import com.avaroom.app.data.model.request.VerifyOtpRequest;
 import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.AppointmentResponse;
 import com.avaroom.app.data.model.response.AuthResponse;
 import com.avaroom.app.data.model.response.EkycResponse;
+import com.avaroom.app.data.model.response.LandlordProfileResponse;
 import com.avaroom.app.data.model.response.VerifyOtpResponse;
 
 import java.util.List;
@@ -132,43 +134,26 @@ public interface ApiService {
             @Body Map<String, String> body
     );
 
-    // ==================== LANDLORD ENDPOINTS (from PuuUpdate) ====================
-    // Landlord Posts
-    @GET("api/landlord/posts")
-    Call<ApiResponse<List<Map<String, Object>>>> getLandlordPosts(@Header("Authorization") String token);
+    // ==================== LANDLORD ENDPOINTS ====================
+    // Landlord Profile
+    @GET("api/landlord/profile")
+    Call<ApiResponse<LandlordProfileResponse>> getLandlordProfile(@Header("Authorization") String token);
 
-    @POST("api/landlord/posts")
-    Call<ApiResponse<Map<String, Object>>> createLandlordPost(@Header("Authorization") String token, @Body Map<String, Object> request);
-
-    @PUT("api/landlord/posts/{id}")
-    Call<ApiResponse<Map<String, Object>>> updateLandlordPost(@Header("Authorization") String token, @Path("id") long id, @Body Map<String, Object> request);
-
-    @DELETE("api/landlord/posts/{id}")
-    Call<ApiResponse<Object>> deleteLandlordPost(@Header("Authorization") String token, @Path("id") long id);
+    @PUT("api/landlord/profile")
+    Call<ApiResponse<Map<String, Object>>> updateLandlordProfile(@Header("Authorization") String token, @Body Map<String, Object> body);
 
     // Landlord Appointments
     @GET("api/landlord/appointments")
-    Call<ApiResponse<List<Map<String, Object>>>> getLandlordAppointments(@Header("Authorization") String token);
+    Call<ApiResponse<List<AppointmentResponse>>> getLandlordAppointments(@Header("Authorization") String token);
 
-    @PATCH("api/landlord/appointments/{id}/status")
-    Call<ApiResponse<Map<String, Object>>> updateAppointmentStatus(@Header("Authorization") String token, @Path("id") long id, @Body Map<String, String> body);
+    @GET("api/landlord/appointments/{id}")
+    Call<ApiResponse<AppointmentResponse>> getLandlordAppointmentDetail(@Header("Authorization") String token, @Path("id") long id);
 
-    // Invoices & Billing
-    @GET("api/landlord/invoices")
-    Call<ApiResponse<List<Map<String, Object>>>> getLandlordInvoices(@Header("Authorization") String token);
+    @PATCH("api/landlord/appointments/{id}/confirm")
+    Call<ApiResponse<Map<String, Object>>> confirmAppointment(@Header("Authorization") String token, @Path("id") long id);
 
-    @POST("api/landlord/invoices")
-    Call<ApiResponse<Map<String, Object>>> generateInvoice(@Header("Authorization") String token, @Body Map<String, Object> body);
-
-    // Escrow Contracts & Handover
-    @GET("api/landlord/contracts")
-    Call<ApiResponse<List<Map<String, Object>>>> getLandlordContracts(@Header("Authorization") String token);
-
-    @POST("api/landlord/contracts")
-    Call<ApiResponse<Map<String, Object>>> createContract(@Header("Authorization") String token, @Body Map<String, Object> body);
-
-    @PATCH("api/landlord/handover")
-    Call<ApiResponse<Map<String, Object>>> updateAssetHandover(@Header("Authorization") String token, @Body Map<String, Object> body);
+    @PATCH("api/landlord/appointments/{id}/reject")
+    Call<ApiResponse<Map<String, Object>>> rejectAppointment(@Header("Authorization") String token, @Path("id") long id, @Body Map<String, String> body);
 
     @Multipart
     @POST("api/landlord/ekyc")

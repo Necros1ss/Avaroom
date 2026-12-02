@@ -39,6 +39,12 @@ public class AppointmentResponse implements Serializable {
     @SerializedName("landlord")
     private AppointmentLandlord landlord;
 
+    @SerializedName("student")
+    private AppointmentLandlord student;
+
+    public AppointmentLandlord getStudent() { return student; }
+    public void setStudent(AppointmentLandlord student) { this.student = student; }
+
     public static class AppointmentRoom implements Serializable {
         @SerializedName("id")
         private long id;
@@ -83,6 +89,12 @@ public class AppointmentResponse implements Serializable {
 
         @SerializedName("avatar_url")
         private String avatarUrl;
+
+        @SerializedName("email")
+        private String email;
+
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
 
         public long getId() { return id; }
         public void setId(long id) { this.id = id; }

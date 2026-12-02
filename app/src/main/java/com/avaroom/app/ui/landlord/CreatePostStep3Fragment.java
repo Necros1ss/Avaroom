@@ -23,7 +23,7 @@ public class CreatePostStep3Fragment extends Fragment {
         
         View btnNext = view.findViewById(R.id.btn_next_step3);
         if (btnNext != null) {
-            btnNext.setOnClickListener(v -> androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_step3_to_step4));
+            btnNext.setOnClickListener(v -> androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_step3_to_step4, getArguments()));
         }
 
         View btnBack = view.findViewById(R.id.btn_back_step3);

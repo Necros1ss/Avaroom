@@ -69,6 +69,7 @@
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/tv_edit_profile_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="HoÃ ng Thá»‹ Ãnh Tuyáº¿t"
@@ -77,6 +78,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_edit_profile_code"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -131,11 +133,11 @@
                         android:textSize="11sp" />
 
                     <EditText
+                        android:id="@+id/et_full_name"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="4dp"
                         android:background="@drawable/bg_input_field"
-                        android:enabled="false"
                         android:paddingHorizontal="14dp"
                         android:text="HoÃ ng Thá»‹ Ãnh Tuyáº¿t"
                         android:textColor="@color/text_primary"
@@ -150,12 +152,33 @@
                         android:textSize="11sp" />
 
                     <EditText
+                        android:id="@+id/et_phone_number"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="4dp"
                         android:background="@drawable/bg_input_field"
+                        android:inputType="phone"
                         android:paddingHorizontal="14dp"
                         android:text="0912 345 678"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Địa chỉ liên hệ"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <EditText
+                        android:id="@+id/et_contact_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/bg_input_field"
+                        android:hint="Nhập địa chỉ liên hệ"
+                        android:paddingHorizontal="14dp"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 

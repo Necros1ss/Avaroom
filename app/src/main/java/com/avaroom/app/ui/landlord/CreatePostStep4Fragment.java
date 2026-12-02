@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import com.avaroom.app.R;
 import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.RoomResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentCreatePostStep4Binding;
 import com.avaroom.app.utils.TokenManager;
@@ -46,28 +47,46 @@ public class CreatePostStep4Fragment extends Fragment {
 
     private void publishPost(View view) {
         String token = TokenManager.getToken(requireContext());
-        Map<String, Object> request = new HashMap<>();
-        request.put("title", "Phòng trọ cao cấp Full nội thất Cầu Giấy");
-        request.put("description", "Phòng mới xây, đầy đủ điều hòa, nóng lạnh, giờ giấc tự do, an ninh tốt.");
-        request.put("price", 3500000);
-        request.put("area", 25.0);
-        request.put("address", "Số 125 Đường Xuân Thủy, Cầu Giấy, Hà Nội");
-        request.put("district", "Cầu Giấy");
-        request.put("city", "Hà Nội");
+        if (token == null) {
+            Toast.makeText(requireContext(), "Vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        RetrofitClient.getApiService().createLandlordPost(token, request).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+        Bundle args = getArguments();
+        if (args == null || !args.containsKey("title") || !args.containsKey("street_address")) {
+            Toast.makeText(requireContext(), "Thiếu thông tin phòng từ bước 1", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Map<String, Object> request = new HashMap<>();
+        request.put("title", args.getString("title"));
+        request.put("description", "");
+        request.put("price", args.getLong("price"));
+        request.put("area_sqm", args.getDouble("area_sqm", 20.0));
+        request.put("street_address", args.getString("street_address"));
+        request.put("district", args.getString("district", "Khác"));
+        request.put("province", args.getString("province", "Hà Nội"));
+        request.put("room_type", args.getString("room_type", "PRIVATE_ROOM"));
+
+        RetrofitClient.getApiService().createRoom(token, request).enqueue(new Callback<ApiResponse<RoomResponse>>() {
             @Override
-            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                PostState.setNewPostAdded(true);
-                Toast.makeText(requireContext(), "Đăng tin phòng trọ thành công! Đã thêm vào danh sách quản lý.", Toast.LENGTH_LONG).show();
-                Navigation.findNavController(view).popBackStack(R.id.landlordDashboardFragment, false);
+            public void onResponse(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Response<ApiResponse<RoomResponse>> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    Toast.makeText(requireContext(), "Đăng tin phòng trọ thành công! Đã thêm vào danh sách quản lý.", Toast.LENGTH_LONG).show();
+                    Navigation.findNavController(view).popBackStack(R.id.landlordDashboardFragment, false);
+                } else {
+                    String msg = (response.body() != null && response.body().getMessage() != null)
+                            ? response.body().getMessage()
+                            : "Đăng tin thất bại (" + response.code() + ")";
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
+                }
             }
 
             @Override
-            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
-                PostState.setNewPostAdded(true);
-                Toast.makeText(requireContext(), "Đăng tin thành công! Đã thêm vào danh sách quản lý.", Toast.LENGTH_LONG).show();
-                Navigation.findNavController(view).popBackStack(R.id.landlordDashboardFragment, false);
+            public void onFailure(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
     }

@@ -1,10 +1,12 @@
 package com.avaroom.app.ui.landlord;
 
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,13 +14,26 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import com.avaroom.app.R;
+import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.AppointmentResponse;
+import com.avaroom.app.data.remote.RetrofitClient;
+import com.avaroom.app.utils.TokenManager;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class LandlordAppointmentsFragment extends Fragment {
 
     private LinearLayout dayT2, dayT3, dayT4, dayT5, dayT6, dayT7, dayCn;
-    private View cardAppt1, layoutEmptyAppts;
-    private TextView tvApptStatus;
+    private View progressAppointments, layoutEmptyAppts;
+    private RecyclerView rvAppointments;
+    private LandlordAppointmentAdapter adapter;
 
     @Nullable
     @Override
@@ -43,50 +58,168 @@ public class LandlordAppointmentsFragment extends Fragment {
         dayT7 = view.findViewById(R.id.day_t7);
         dayCn = view.findViewById(R.id.day_cn);
 
-        cardAppt1 = view.findViewById(R.id.card_landlord_appt_1);
+        progressAppointments = view.findViewById(R.id.progress_appointments);
+        rvAppointments = view.findViewById(R.id.rv_landlord_appointments);
         layoutEmptyAppts = view.findViewById(R.id.layout_empty_appointments);
-        tvApptStatus = view.findViewById(R.id.tv_appt_status);
-        
-        View btnConfirm = view.findViewById(R.id.btn_confirm_appt);
-        View btnReject = view.findViewById(R.id.btn_reject_appt);
 
-        if (btnConfirm != null) {
-            btnConfirm.setOnClickListener(v -> {
-                if (tvApptStatus != null) {
-                    tvApptStatus.setText("Đã xác nhận lịch hẹn ✔");
-                    tvApptStatus.setTextColor(getResources().getColor(R.color.accent_green, null));
+        adapter = new LandlordAppointmentAdapter(new LandlordAppointmentAdapter.OnAppointmentActionListener() {
+            @Override
+            public void onItemClick(AppointmentResponse appt) {
+                if (getView() != null) {
+                    Bundle args = new Bundle();
+                    args.putLong("appointment_id", appt.getId());
+                    Navigation.findNavController(getView()).navigate(R.id.action_appointments_to_detail, args);
                 }
-                btnConfirm.setVisibility(View.GONE);
-                if (btnReject != null) {
-                    btnReject.setVisibility(View.GONE);
-                }
-                Toast.makeText(requireContext(), "Đã xác nhận lịch hẹn thành công! Khách thuê đã được thông báo.", Toast.LENGTH_LONG).show();
-            });
-        }
+            }
 
-        if (btnReject != null) {
-            btnReject.setOnClickListener(v -> {
-                cardAppt1.setVisibility(View.GONE);
-                if (layoutEmptyAppts != null) {
-                    layoutEmptyAppts.setVisibility(View.VISIBLE);
-                }
-                Toast.makeText(requireContext(), "Đã từ chối lịch hẹn", Toast.LENGTH_SHORT).show();
-            });
-        }
+            @Override
+            public void onConfirmClick(AppointmentResponse appt, int position) {
+                confirmAppointment(appt.getId(), position);
+            }
 
-        // Default selection: T5 (Hôm nay)
-        selectDay(dayT5, true);
+            @Override
+            public void onRejectClick(AppointmentResponse appt, int position) {
+                showRejectDialog(appt.getId(), position);
+            }
+        });
+        rvAppointments.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvAppointments.setAdapter(adapter);
 
-        dayT2.setOnClickListener(v -> selectDay(dayT2, false));
-        dayT3.setOnClickListener(v -> selectDay(dayT3, false));
-        dayT4.setOnClickListener(v -> selectDay(dayT4, true));
-        dayT5.setOnClickListener(v -> selectDay(dayT5, true));
-        dayT6.setOnClickListener(v -> selectDay(dayT6, true));
-        dayT7.setOnClickListener(v -> selectDay(dayT7, false));
-        dayCn.setOnClickListener(v -> selectDay(dayCn, false));
+        selectDay(dayT5);
+        dayT2.setOnClickListener(v -> selectDay(dayT2));
+        dayT3.setOnClickListener(v -> selectDay(dayT3));
+        dayT4.setOnClickListener(v -> selectDay(dayT4));
+        dayT5.setOnClickListener(v -> selectDay(dayT5));
+        dayT6.setOnClickListener(v -> selectDay(dayT6));
+        dayT7.setOnClickListener(v -> selectDay(dayT7));
+        dayCn.setOnClickListener(v -> selectDay(dayCn));
     }
 
-    private void selectDay(LinearLayout selectedDay, boolean hasAppointments) {
+    @Override
+    public void onResume() {
+        super.onResume();
+        fetchAppointments();
+    }
+
+    private void fetchAppointments() {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null) {
+            showLoading(false);
+            showEmpty(true);
+            return;
+        }
+
+        showLoading(true);
+        RetrofitClient.getApiService().getLandlordAppointments(token).enqueue(new Callback<ApiResponse<List<AppointmentResponse>>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<List<AppointmentResponse>>> call,
+                                   @NonNull Response<ApiResponse<List<AppointmentResponse>>> response) {
+                if (!isAdded()) return;
+                showLoading(false);
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    List<AppointmentResponse> data = response.body().getData();
+                    adapter.setItems(data);
+                    showEmpty(data == null || data.isEmpty());
+                } else {
+                    showEmpty(adapter.getItemCount() == 0);
+                    Toast.makeText(requireContext(), "Không thể tải lịch hẹn (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<AppointmentResponse>>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                showLoading(false);
+                showEmpty(adapter.getItemCount() == 0);
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void confirmAppointment(long appointmentId, int position) {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null) return;
+
+        RetrofitClient.getApiService().confirmAppointment(token, appointmentId).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    adapter.updateStatusAt(position, "CONFIRMED");
+                    Toast.makeText(requireContext(), "Đã xác nhận lịch hẹn thành công!", Toast.LENGTH_SHORT).show();
+                } else {
+                    String msg = (response.body() != null && response.body().getMessage() != null)
+                            ? response.body().getMessage()
+                            : "Xác nhận thất bại (" + response.code() + ")";
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void showRejectDialog(long appointmentId, int position) {
+        EditText input = new EditText(requireContext());
+        input.setHint("Nhập lý do từ chối (tùy chọn)");
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Từ chối lịch hẹn")
+                .setView(input)
+                .setPositiveButton("Từ chối", (dialog, which) ->
+                        rejectAppointment(appointmentId, position, input.getText().toString().trim()))
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void rejectAppointment(long appointmentId, int position, String reason) {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null) return;
+
+        Map<String, String> body = Collections.singletonMap("rejection_reason", reason);
+        RetrofitClient.getApiService().rejectAppointment(token, appointmentId, body).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    adapter.updateStatusAt(position, "REJECTED");
+                    Toast.makeText(requireContext(), "Đã từ chối lịch hẹn", Toast.LENGTH_SHORT).show();
+                } else {
+                    String msg = (response.body() != null && response.body().getMessage() != null)
+                            ? response.body().getMessage()
+                            : "Từ chối thất bại (" + response.code() + ")";
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void showLoading(boolean loading) {
+        if (progressAppointments != null) progressAppointments.setVisibility(loading ? View.VISIBLE : View.GONE);
+        if (loading) {
+            rvAppointments.setVisibility(View.GONE);
+            layoutEmptyAppts.setVisibility(View.GONE);
+        }
+    }
+
+    private void showEmpty(boolean empty) {
+        if (layoutEmptyAppts != null) layoutEmptyAppts.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (rvAppointments != null) rvAppointments.setVisibility(empty ? View.GONE : View.VISIBLE);
+    }
+
+    private void selectDay(LinearLayout selectedDay) {
         updateDayUI(dayT2, false);
         updateDayUI(dayT3, false);
         updateDayUI(dayT4, false);
@@ -94,18 +227,7 @@ public class LandlordAppointmentsFragment extends Fragment {
         updateDayUI(dayT6, false);
         updateDayUI(dayT7, false);
         updateDayUI(dayCn, false);
-
         updateDayUI(selectedDay, true);
-
-        if (cardAppt1 != null && layoutEmptyAppts != null) {
-            if (hasAppointments && cardAppt1.getVisibility() != View.GONE) {
-                cardAppt1.setVisibility(View.VISIBLE);
-                layoutEmptyAppts.setVisibility(View.GONE);
-            } else if (!hasAppointments) {
-                cardAppt1.setVisibility(View.GONE);
-                layoutEmptyAppts.setVisibility(View.VISIBLE);
-            }
-        }
     }
 
     private void updateDayUI(LinearLayout dayLayout, boolean isSelected) {
