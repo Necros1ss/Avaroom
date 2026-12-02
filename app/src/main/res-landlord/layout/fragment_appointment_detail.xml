@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="â†"
+            android:text="←"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Chi tiáº¿t lá»‹ch háº¹n xem phÃ²ng"
+            android:text="Chi tiết lịch hẹn xem phòng"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -47,7 +47,7 @@
             android:background="@drawable/bg_chip_pill"
             android:paddingHorizontal="8dp"
             android:paddingVertical="4dp"
-            android:text="Chá» xÃ¡c nháº­n"
+            android:text="Chờ xác nhận"
             android:textColor="@color/accent_red"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -97,7 +97,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="16:30 â€¢ Chiá»u mai, 13/10/2026"
+                        android:text="16:30 • Chiều mai, 13/10/2026"
                         android:textColor="@color/primary_black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -106,7 +106,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Pháº£n há»“i trong: 01:58:42 Ä‘á»ƒ Ä‘áº£m báº£o uy tÃ­n tá»· lá»‡ pháº£n há»“i"
+                        android:text="Phản hồi trong: 01:58:42 để đảm bảo uy tín tỷ lệ phản hồi"
                         android:textColor="@color/accent_red"
                         android:textSize="11sp" />
 
@@ -120,7 +120,7 @@
                         android:id="@+id/tv_detail_room_code"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="MÃƒ PHÃ’NG: #AVR-90412"
+                        android:text="MÃ PHÒNG: #AVR-90412"
                         android:textColor="@color/text_muted"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -130,7 +130,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Studio ban cÃ´ng thoÃ¡ng mÃ¡t â€¢ Táº§ng 4, P.402"
+                        android:text="Studio ban công thoáng mát • Tầng 4, P.402"
                         android:textColor="@color/primary_black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -140,7 +140,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="GiÃ¡ thuÃª: 4.200.000Ä‘/thÃ¡ng"
+                        android:text="Giá thuê: 4.200.000đ/tháng"
                         android:textColor="@color/accent_red"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -166,7 +166,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.05"
-                        android:text="THÃ”NG TIN KHÃCH XEM PHÃ’NG"
+                        android:text="THÔNG TIN KHÁCH XEM PHÒNG"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -183,7 +183,7 @@
                             android:layout_height="44dp"
                             android:background="@drawable/bg_chip_pill"
                             android:gravity="center"
-                            android:text="ðŸŽ“"
+                            android:text="🎓"
                             android:textSize="20sp" />
 
                         <LinearLayout
@@ -197,7 +197,7 @@
                                 android:id="@+id/tv_detail_student_name"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Nguyá»…n Thanh TÃ¹ng"
+                                android:text="Nguyễn Thanh Tùng"
                                 android:textColor="@color/primary_black"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -207,7 +207,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="K66 Viá»‡n CNTT - ÄH BÃ¡ch Khoa HÃ  Ná»™i"
+                                android:text="K66 Viện CNTT - ĐH Bách Khoa Hà Nội"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
 
@@ -216,7 +216,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="MSSV: 20210892 â€¢ ÄÃ£ xÃ¡c thá»±c tháº» SV chÃ­nh quy"
+                                android:text="MSSV: 20210892 • Đã xác thực thẻ SV chính quy"
                                 android:textColor="@color/accent_green"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -246,7 +246,7 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_chip_pill"
-            android:text="Tá»« chá»‘i háº¹n"
+            android:text="Từ chối hẹn"
             android:textAllCaps="false"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
@@ -258,7 +258,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_button_primary"
-            android:text="XÃ¡c nháº­n lá»‹ch háº¹n"
+            android:text="Xác nhận lịch hẹn"
             android:textAllCaps="false"
             android:textColor="@color/bg_white"
             android:textSize="13sp"

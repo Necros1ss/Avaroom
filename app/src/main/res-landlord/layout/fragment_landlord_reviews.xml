@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="â†"
+            android:text="←"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Quáº£n lÃ½ &amp; Pháº£n há»“i Ä‘Ã¡nh giÃ¡"
+            android:text="Quản lý &amp; Phản hồi đánh giá"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -54,7 +54,7 @@
             android:paddingHorizontal="16dp"
             android:paddingVertical="14dp">
 
-            <!-- Overview Metrics from Figma (4.8/5.0, 95.2% Tá»· lá»‡ pháº£n há»“i, 15 phÃºt) -->
+            <!-- Overview Metrics from Figma (4.8/5.0, 95.2% Tỷ lệ phản hồi, 15 phút) -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -86,7 +86,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="42 lÆ°á»£t Ä‘Ã¡nh giÃ¡"
+                            android:text="42 lượt đánh giá"
                             android:textColor="@color/text_muted"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -114,7 +114,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tá»· lá»‡ pháº£n há»“i"
+                            android:text="Tỷ lệ phản hồi"
                             android:textColor="@color/text_muted"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -134,7 +134,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="15 phÃºt"
+                            android:text="15 phút"
                             android:textColor="@color/accent_blue"
                             android:textSize="20sp"
                             android:textStyle="bold" />
@@ -142,7 +142,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Thá»i gian pháº£n há»“i TB"
+                            android:text="Thời gian phản hồi TB"
                             android:textColor="@color/text_muted"
                             android:textSize="10sp" />
                     </LinearLayout>
@@ -155,7 +155,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:letterSpacing="0.05"
-                android:text="ÄÃNH GIÃ Cáº¦N PHáº¢N Há»’I (3)"
+                android:text="ĐÁNH GIÁ CẦN PHẢN HỒI (3)"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -182,7 +182,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nguyá»…n HoÃ ng Nam â€¢ ÄH BÃ¡ch Khoa"
+                            android:text="Nguyễn Hoàng Nam • ĐH Bách Khoa"
                             android:textColor="@color/primary_black"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -195,7 +195,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="â˜… 5.0"
+                            android:text="★ 5.0"
                             android:textColor="@color/accent_yellow"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -205,7 +205,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="PhÃ²ng ráº¥t má»›i, y nhÆ° áº£nh 360 trÃªn app. CÃ´ Tuyáº¿t chá»§ nhÃ  nhiá»‡t tÃ¬nh, giá» giáº¥c tá»± do khÃ³a vÃ¢n tay nÃªn Ä‘i há»c vá» muá»™n thoáº£i mÃ¡i."
+                        android:text="Phòng rất mới, y như ảnh 360 trên app. Cô Tuyết chủ nhà nhiệt tình, giờ giấc tự do khóa vân tay nên đi học về muộn thoải mái."
                         android:textColor="@color/text_primary"
                         android:textSize="12sp" />
 
@@ -214,7 +214,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_input_field"
-                        android:hint="Nháº­p lá»i cáº£m Æ¡n hoáº·c pháº£n há»“i cá»§a chá»§ nhÃ ..."
+                        android:hint="Nhập lời cảm ơn hoặc phản hồi của chủ nhà..."
                         android:paddingHorizontal="12dp"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_muted"
@@ -227,7 +227,7 @@
                         android:layout_marginTop="8dp"
                         android:background="@drawable/bg_button_primary"
                         android:paddingHorizontal="14dp"
-                        android:text="Gá»­i pháº£n há»“i"
+                        android:text="Gửi phản hồi"
                         android:textAllCaps="false"
                         android:textColor="@color/bg_white"
                         android:textSize="12sp"

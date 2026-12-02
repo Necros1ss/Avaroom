@@ -19,7 +19,7 @@
             android:id="@+id/btn_back_step1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="â†"
+            android:text="←"
             android:textColor="@color/primary_dark"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -30,7 +30,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ÄÄƒng tin - BÆ°á»›c 1: ThÃ´ng tin cÆ¡ báº£n"
+            android:text="Đăng tin - Bước 1: Thông tin cơ bản"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -59,7 +59,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="BÆ¯á»šC 1 / 4 â€¢ BÆ°á»›c káº¿: Tiá»‡n Ã­ch &amp; Ná»™i tháº¥t"
+                android:text="BƯỚC 1 / 4 • Bước kế: Tiện ích &amp; Nội thất"
                 android:textColor="@color/accent_red"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -69,7 +69,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="TIÃŠU Äá»€ TIN ÄÄ‚NG"
+                android:text="TIÊU ĐỀ TIN ĐĂNG"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -81,7 +81,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input_field"
                 android:paddingHorizontal="16dp"
-                android:text="Studio ban cÃ´ng thoÃ¡ng mÃ¡t gáº§n ÄH BÃ¡ch Khoa"
+                android:text="Studio ban công thoáng mát gần ĐH Bách Khoa"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -90,7 +90,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="LOáº I HÃŒNH CÄ‚N PHÃ’NG"
+                android:text="LOẠI HÌNH CĂN PHÒNG"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -108,7 +108,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_primary"
                     android:gravity="center"
-                    android:text="Studio tiá»‡n nghi"
+                    android:text="Studio tiện nghi"
                     android:textColor="@color/bg_white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -121,7 +121,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_chip_pill"
                     android:gravity="center"
-                    android:text="PhÃ²ng gÃ¡c lá»­ng"
+                    android:text="Phòng gác lửng"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
 
@@ -133,7 +133,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_chip_pill"
                     android:gravity="center"
-                    android:text="KhÃ©p kÃ­n mini"
+                    android:text="Khép kín mini"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -143,7 +143,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="Äá»ŠA CHá»ˆ PHÃ’NG TRá»Œ CHÃNH XÃC"
+                android:text="ĐỊA CHỈ PHÒNG TRỌ CHÍNH XÁC"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -155,7 +155,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input_field"
                 android:paddingHorizontal="16dp"
-                android:text="NgÃµ 30 Táº¡ Quang Bá»­u, P. BÃ¡ch Khoa, Hai BÃ  TrÆ°ng, HÃ  Ná»™i"
+                android:text="Ngõ 30 Tạ Quang Bửu, P. Bách Khoa, Hai Bà Trưng, Hà Nội"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -175,7 +175,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="GIÃ THUÃŠ (VNÄ / THÃNG)"
+                        android:text="GIÁ THUÊ (VNĐ / THÁNG)"
                         android:textColor="@color/text_primary"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -203,7 +203,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="DIá»†N TÃCH (MÂ²)"
+                        android:text="DIỆN TÍCH (MÂ²)"
                         android:textColor="@color/text_primary"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -227,7 +227,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
-                android:text="TIÃŠU CHUáº¨N AN TOÃ€N &amp; PCCC (AVAROOM CORE)"
+                android:text="TIÊU CHUẨN AN TOÀN &amp; PCCC (AVAROOM CORE)"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -250,7 +250,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
-                        android:text="ðŸš¨ BÃ¡o chÃ¡y &amp; Thang thoÃ¡t hiá»ƒm Ä‘á»™c láº­p"
+                        android:text="🚨 Báo cháy &amp; Thang thoát hiểm độc lập"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -258,7 +258,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
-                        android:text="âš¡ Khu sáº¡c xe Ä‘iá»‡n ngáº¯t tá»± Ä‘á»™ng (BÃ¬nh Co2 Foam)"
+                        android:text="⚡ Khu sạc xe điện ngắt tự động (Bình Co2 Foam)"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -266,7 +266,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
-                        android:text="ðŸ”’ KhÃ³a thÃ´ng minh FaceID 24/7 (KhÃ´ng chung chá»§)"
+                        android:text="🔒 Khóa thông minh FaceID 24/7 (Không chung chủ)"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -293,7 +293,7 @@
             android:layout_height="52dp"
             android:layout_weight="1"
             android:background="@drawable/bg_input_field"
-            android:text="LÆ°u nhÃ¡p"
+            android:text="Lưu nháp"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
@@ -306,7 +306,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1.5"
             android:background="@drawable/bg_button_primary"
-            android:text="Tiáº¿p tá»¥c (BÆ°á»›c 2) â†’"
+            android:text="Tiếp tục (Bước 2) →"
             android:textAllCaps="false"
             android:textColor="@color/bg_white"
             android:textSize="14sp"
