@@ -15,7 +15,9 @@ import com.avaroom.app.data.model.response.RoomResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentCreatePostStep4Binding;
 import com.avaroom.app.utils.TokenManager;
+import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -39,10 +41,23 @@ public class CreatePostStep4Fragment extends Fragment {
         // Return button
         binding.btnBackStep4.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
+        bindPreview(getArguments());
+
         // Publish / Post button
         binding.btnPublishPost.setOnClickListener(v -> {
             publishPost(v);
         });
+    }
+
+    private void bindPreview(@Nullable Bundle args) {
+        if (args == null || binding == null) return;
+        binding.tvPreviewTitle.setText(args.getString("title", ""));
+        binding.tvPreviewAddress.setText(args.getString("street_address", ""));
+        long price = args.getLong("price", 0);
+        binding.tvPreviewPrice.setText(NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(price) + " đ");
+        double area = args.getDouble("area_sqm", 0);
+        String roomType = args.getString("room_type", "");
+        binding.tvPreviewBadge.setText(area + " m² • " + roomType);
     }
 
     private void publishPost(View view) {

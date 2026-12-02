@@ -29,7 +29,7 @@ import retrofit2.Response;
 
 public class PostDetailFragment extends Fragment {
 
-    private TextView tvDetailTitle, tvDetailAddress, tvDetailPrice;
+    private TextView tvDetailTitle, tvDetailAddress, tvDetailPrice, tvDetailAreaType;
     private long roomId = -1L;
     private RoomResponse currentRoom;
 
@@ -51,6 +51,7 @@ public class PostDetailFragment extends Fragment {
         tvDetailTitle = view.findViewById(R.id.tv_detail_title);
         tvDetailAddress = view.findViewById(R.id.tv_detail_address);
         tvDetailPrice = view.findViewById(R.id.tv_detail_price);
+        tvDetailAreaType = view.findViewById(R.id.tv_detail_area_type);
         View btnEditAction = view.findViewById(R.id.btn_edit_post_action);
 
         if (getArguments() != null) {
@@ -98,6 +99,10 @@ public class PostDetailFragment extends Fragment {
         if (tvDetailTitle != null) tvDetailTitle.setText(room.getTitle());
         if (tvDetailAddress != null && room.getAddress() != null) tvDetailAddress.setText(room.getAddress());
         if (tvDetailPrice != null) tvDetailPrice.setText(formatPrice(room.getPrice()));
+        if (tvDetailAreaType != null) {
+            String type = room.getRoomType() != null ? room.getRoomType() : "";
+            tvDetailAreaType.setText(room.getArea() + " m² • " + type);
+        }
     }
 
     private String formatPrice(long price) {

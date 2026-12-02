@@ -20,7 +20,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:gravity="center"
-            android:text="â†"
+            android:text="←"
             android:textColor="@color/primary_black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Chi tiáº¿t tin Ä‘Äƒng"
+            android:text="Chi tiết tin đăng"
             android:textColor="@color/primary_black"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -46,7 +46,7 @@
             android:background="@drawable/bg_chip_pill"
             android:paddingHorizontal="8dp"
             android:paddingVertical="4dp"
-            android:text="P.302 â€¢ Äang báº­t"
+            android:text="P.302 • Đang bật"
             android:textColor="@color/accent_green"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -120,7 +120,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Studio ban cÃ´ng thoÃ¡ng mÃ¡t gáº§n ÄH BÃ¡ch Khoa"
+                        android:text="Studio ban công thoáng mát gần ĐH Bách Khoa"
                         android:textColor="@color/primary_black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -130,7 +130,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Sá»‘ 18, NgÃµ 30 Táº¡ Quang Bá»­u, P. BÃ¡ch Khoa, Hai BÃ  TrÆ°ng, HÃ  Ná»™i"
+                        android:text="Số 18, Ngõ 30 Tạ Quang Bửu, P. Bách Khoa, Hai Bà Trưng, Hà Nội"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -154,7 +154,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="GIÃ THUÃŠ NIÃŠM Yáº¾T"
+                                android:text="GIÁ THUÊ NIÊM YẾT"
                                 android:textColor="@color/text_muted"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
@@ -164,7 +164,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="3.200.000 Ä‘/th"
+                                android:text="3.200.000 đ/th"
                                 android:textColor="@color/accent_red"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -179,16 +179,17 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="TIá»€N Cá»ŒC AN TOÃ€N"
+                                android:text="DIỆN TÍCH &amp; LOẠI PHÒNG"
                                 android:textColor="@color/text_muted"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tv_detail_area_type"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="1 thÃ¡ng (3.2 tr)"
+                                android:text="--"
                                 android:textColor="@color/primary_black"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -199,9 +200,11 @@
 
             <!-- 7-day Performance Metric from Figma -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/card_post_performance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:visibility="gone"
                 app:cardBackgroundColor="@color/bg_white"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp">
@@ -215,7 +218,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Hiá»‡u quáº£ tin Ä‘Äƒng (7 ngÃ y qua)"
+                        android:text="Hiệu quả tin đăng (7 ngày qua)"
                         android:textColor="@color/primary_black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -243,7 +246,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="LÆ°á»£t xem tin"
+                                android:text="Lượt xem tin"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -265,7 +268,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="LÆ°u tin yÃªu thÃ­ch"
+                                android:text="Lưu tin yêu thích"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -287,7 +290,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Lá»‹ch háº¹n xem"
+                                android:text="Lịch hẹn xem"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -302,7 +305,7 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/bg_button_primary"
-                android:text="âœï¸ Cáº­p nháº­t / Sá»­a thÃ´ng tin phÃ²ng"
+                android:text="✏️ Cập nhật / Sửa thông tin phòng"
                 android:textAllCaps="false"
                 android:textColor="@color/bg_white"
                 android:textSize="14sp"
