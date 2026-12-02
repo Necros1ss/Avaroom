@@ -16,7 +16,7 @@ public class StudentMainActivity extends AppCompatActivity {
 
     private NavController navController;
     private View bottomNavLayout;
-    private TextView tvNavHome, tvNavMap, tvNavChat, tvNavAccount;
+    private TextView tvNavHome, tvNavMap, tvNavChat, tvNavAccount, tvNavChatBadge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +29,7 @@ public class StudentMainActivity extends AppCompatActivity {
         tvNavMap = findViewById(R.id.tv_nav_map);
         tvNavChat = findViewById(R.id.tv_nav_chat);
         tvNavAccount = findViewById(R.id.tv_nav_account);
+        tvNavChatBadge = findViewById(R.id.tv_nav_chat_badge);
 
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_student);
@@ -78,10 +79,17 @@ public class StudentMainActivity extends AppCompatActivity {
                     id == R.id.chatListFragment || id == R.id.studentAccountFragment) {
                 bottomNavLayout.setVisibility(View.VISIBLE);
                 updateActiveTab(id);
+                com.avaroom.app.utils.RoomActionHelper.refreshUnreadChatBadge(this, tvNavChatBadge);
             } else {
                 bottomNavLayout.setVisibility(View.GONE);
             }
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        com.avaroom.app.utils.RoomActionHelper.refreshUnreadChatBadge(this, tvNavChatBadge);
     }
 
     private void updateActiveTab(int activeDestinationId) {

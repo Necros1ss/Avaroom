@@ -168,6 +168,12 @@ public interface ApiService {
     );
 
     // ==================== CHAT ENDPOINTS ====================
+    @POST("api/chat/conversations")
+    Call<ApiResponse<Map<String, Object>>> createOrGetConversation(
+            @Header("Authorization") String token,
+            @Body Map<String, Object> body
+    );
+
     @GET("api/chat/conversations")
     Call<ApiResponse<Map<String, Object>>> getConversations(
             @Header("Authorization") String token,

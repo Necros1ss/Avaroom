@@ -16,7 +16,7 @@ public class LandlordMainActivity extends AppCompatActivity {
 
     private NavController navController;
     private View bottomNavLayout;
-    private TextView tvLandlordPosts, tvLandlordAppointments, tvLandlordChat, tvLandlordProfile;
+    private TextView tvLandlordPosts, tvLandlordAppointments, tvLandlordChat, tvLandlordProfile, tvLandlordChatBadge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +29,7 @@ public class LandlordMainActivity extends AppCompatActivity {
         tvLandlordAppointments = findViewById(R.id.tv_landlord_appointments);
         tvLandlordChat = findViewById(R.id.tv_landlord_chat);
         tvLandlordProfile = findViewById(R.id.tv_landlord_profile);
+        tvLandlordChatBadge = findViewById(R.id.tv_landlord_chat_badge);
 
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_landlord);
@@ -78,10 +79,17 @@ public class LandlordMainActivity extends AppCompatActivity {
                     id == R.id.landlordChatListFragment || id == R.id.landlordProfileFragment) {
                 bottomNavLayout.setVisibility(View.VISIBLE);
                 updateActiveTab(id);
+                com.avaroom.app.utils.RoomActionHelper.refreshUnreadChatBadge(this, tvLandlordChatBadge);
             } else {
                 bottomNavLayout.setVisibility(View.GONE);
             }
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        com.avaroom.app.utils.RoomActionHelper.refreshUnreadChatBadge(this, tvLandlordChatBadge);
     }
 
     private void updateActiveTab(int activeDestinationId) {

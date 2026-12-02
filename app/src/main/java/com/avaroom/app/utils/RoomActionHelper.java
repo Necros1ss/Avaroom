@@ -1,6 +1,8 @@
 package com.avaroom.app.utils;
 
 import android.content.Context;
+import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -9,6 +11,8 @@ import androidx.fragment.app.Fragment;
 
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
+
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -57,5 +61,36 @@ public final class RoomActionHelper {
                 Toast.makeText(fragment.requireContext(), "Lỗi kết nối mạng: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    /** Cập nhật badge số tin nhắn chưa đọc trên thanh điều hướng dưới cùng. */
+    public static void refreshUnreadChatBadge(@NonNull Context context, @Nullable TextView badgeView) {
+        if (badgeView == null) return;
+        String token = TokenManager.getToken(context);
+        if (token == null || token.isEmpty()) {
+            badgeView.setVisibility(View.GONE);
+            return;
+        }
+        RetrofitClient.getApiService().getUnreadCount(token)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            Object raw = response.body().getData().get("unread_count");
+                            int count = raw instanceof Number ? ((Number) raw).intValue() : 0;
+                            if (count > 0) {
+                                badgeView.setText(count > 99 ? "99+" : String.valueOf(count));
+                                badgeView.setVisibility(View.VISIBLE);
+                            } else {
+                                badgeView.setVisibility(View.GONE);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
+                });
     }
 }
