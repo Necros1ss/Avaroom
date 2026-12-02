@@ -2,6 +2,8 @@ package com.avaroom.app.ui.landlord;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,7 +21,10 @@ import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentLandlordDashboardBinding;
 import com.avaroom.app.utils.TokenManager;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -30,6 +35,7 @@ public class LandlordDashboardFragment extends Fragment {
     private LandlordRoomAdapter roomAdapter;
     private final List<RoomResponse> allRooms = new ArrayList<>();
     private String currentFilter = "ALL";
+    private String searchQuery = "";
     private boolean isLoading = false;
 
     @Nullable
@@ -48,12 +54,25 @@ public class LandlordDashboardFragment extends Fragment {
 
         setupRecyclerView();
         setupTabs();
+        setupSearch();
     }
 
     @Override
     public void onResume() {
         super.onResume();
         fetchMyRooms();
+        fetchDashboardStats();
+    }
+
+    private void setupSearch() {
+        binding.etSearchDashboard.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s.toString().trim().toLowerCase();
+                applyFilter();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
     }
 
     private void setupRecyclerView() {
@@ -145,6 +164,7 @@ public class LandlordDashboardFragment extends Fragment {
                     if (data != null) {
                         allRooms.addAll(data);
                     }
+                    updateRoomMetrics();
                     applyFilter();
                 } else {
                     showEmptyState(allRooms.isEmpty());
@@ -163,12 +183,69 @@ public class LandlordDashboardFragment extends Fragment {
         });
     }
 
+    private void fetchDashboardStats() {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || binding == null) return;
+
+        RetrofitClient.getApiService().getLandlordStats(token).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                if (!isAdded() || binding == null) return;
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                        && response.body().getData() != null) {
+                    Map<String, Object> d = response.body().getData();
+                    int pending = d.get("pending_appointments") instanceof Number ? ((Number) d.get("pending_appointments")).intValue() : 0;
+                    int confirmed = d.get("confirmed_appointments") instanceof Number ? ((Number) d.get("confirmed_appointments")).intValue() : 0;
+                    binding.tvKpiAppointments.setText(String.valueOf(pending + confirmed));
+                    binding.tvKpiPendingAppts.setText("Chờ duyệt: " + pending);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
+        });
+    }
+
+    private void updateRoomMetrics() {
+        if (binding == null) return;
+        int total = allRooms.size();
+        int available = 0, rented = 0, pending = 0;
+        Set<String> districts = new HashSet<>();
+
+        for (RoomResponse room : allRooms) {
+            String status = room.getStatus() != null ? room.getStatus().toUpperCase() : "";
+            if ("AVAILABLE".equals(status)) available++;
+            else if ("RENTED".equals(status)) rented++;
+            else if ("PENDING".equals(status)) pending++;
+            if (room.getDistrict() != null && !room.getDistrict().trim().isEmpty()) {
+                districts.add(room.getDistrict().trim());
+            }
+        }
+
+        binding.tvKpiTotalRooms.setText(String.valueOf(total));
+        binding.tvKpiDistricts.setText(districts.size() + " khu vực");
+        binding.tvKpiRentRatio.setText(rented + " / " + total);
+        binding.tvKpiAvailable.setText("Trống " + available + " phòng");
+
+        binding.tabTatCa.setText("Tất cả (" + total + ")");
+        binding.tabConTrong.setText("Còn trống (" + available + ")");
+        binding.tabDaCoc.setText("Đã cọc (" + rented + ")");
+        binding.tabChoDuyet.setText("Chờ duyệt (" + pending + ")");
+    }
+
     private void applyFilter() {
         if (binding == null) return;
         List<RoomResponse> filtered = new ArrayList<>();
         for (RoomResponse room : allRooms) {
             String status = room.getStatus() != null ? room.getStatus().toUpperCase() : "";
-            if ("ALL".equals(currentFilter) || currentFilter.equals(status)) {
+            boolean matchesTab = "ALL".equals(currentFilter) || currentFilter.equals(status);
+            boolean matchesSearch = searchQuery.isEmpty()
+                    || ("avr-" + room.getId()).contains(searchQuery)
+                    || (room.getTitle() != null && room.getTitle().toLowerCase().contains(searchQuery))
+                    || (room.getAddress() != null && room.getAddress().toLowerCase().contains(searchQuery))
+                    || (room.getDistrict() != null && room.getDistrict().toLowerCase().contains(searchQuery));
+            if (matchesTab && matchesSearch) {
                 filtered.add(room);
             }
         }
@@ -214,6 +291,7 @@ public class LandlordDashboardFragment extends Fragment {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     allRooms.removeIf(r -> r.getId() == room.getId());
                     roomAdapter.removeRoomById(room.getId());
+                    updateRoomMetrics();
                     showEmptyState(roomAdapter.getItemCount() == 0);
                     Toast.makeText(requireContext(), "Đã xóa tin đăng #AVR-" + room.getId(), Toast.LENGTH_SHORT).show();
                 } else {

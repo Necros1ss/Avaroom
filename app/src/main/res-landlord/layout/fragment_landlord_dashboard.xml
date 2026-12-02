@@ -174,19 +174,21 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_kpi_total_rooms"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="12"
+                            android:text="0"
                             android:textColor="@color/landlord_ink"
                             android:textSize="20sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_kpi_districts"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="2 cơ sở"
+                            android:text="0 khu vực"
                             android:textColor="@color/landlord_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -216,19 +218,21 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_kpi_rent_ratio"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="10 / 12"
+                            android:text="0 / 0"
                             android:textColor="@color/landlord_ink"
                             android:textSize="20sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_kpi_available"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Trống 2 phòng"
+                            android:text="Trống 0 phòng"
                             android:textColor="@color/accent_red"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -253,25 +257,27 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="LƯỢT XEM"
+                            android:text="LỊCH HẸN"
                             android:textColor="@color/landlord_text_muted"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_kpi_appointments"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="1.480"
+                            android:text="0"
                             android:textColor="@color/landlord_ink"
                             android:textSize="20sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_kpi_pending_appts"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="+18% tuần này"
+                            android:text="Chờ duyệt: 0"
                             android:textColor="@color/accent_green_dark"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -295,6 +301,7 @@
                     app:tint="@color/landlord_text_muted" />
 
                 <EditText
+                    android:id="@+id/et_search_dashboard"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="10dp"
