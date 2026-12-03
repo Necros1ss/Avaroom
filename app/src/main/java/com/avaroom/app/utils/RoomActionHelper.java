@@ -1,6 +1,7 @@
 package com.avaroom.app.utils;
 
 import android.content.Context;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -8,11 +9,20 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -21,6 +31,114 @@ import retrofit2.Response;
 public final class RoomActionHelper {
 
     private RoomActionHelper() {}
+
+    /** Parse numeric ID an toàn từ JSON Number hoặc String (PostgreSQL BIGINT thường trả String). */
+    public static long parseLongId(@Nullable Object raw) {
+        if (raw instanceof Number) {
+            return ((Number) raw).longValue();
+        }
+        if (raw instanceof String) {
+            String trimmed = ((String) raw).trim();
+            if (trimmed.isEmpty()) return -1L;
+            try {
+                return Long.parseLong(trimmed);
+            } catch (NumberFormatException e) {
+                try {
+                    return (long) Double.parseDouble(trimmed);
+                } catch (NumberFormatException ignored) {
+                    return -1L;
+                }
+            }
+        }
+        return -1L;
+    }
+
+    /** Parse số nguyên an toàn từ JSON Number hoặc String, trả 0 nếu không hợp lệ. */
+    public static int parseIntValue(@Nullable Object raw) {
+        long val = parseLongId(raw);
+        return val > 0 ? (int) Math.min(val, Integer.MAX_VALUE) : 0;
+    }
+
+    /** Chuyển danh sách tin nhắn từ API (mới nhất trước) sang thứ tự thời gian tăng dần để hiển thị từ trên xuống dưới. */
+    @SuppressWarnings("unchecked")
+    public static List<Map<String, Object>> toChronologicalMessages(@Nullable Object rawMessages) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        if (rawMessages instanceof List) {
+            for (Object item : (List<?>) rawMessages) {
+                if (item instanceof Map) {
+                    result.add((Map<String, Object>) item);
+                }
+            }
+            Collections.reverse(result);
+        }
+        return result;
+    }
+
+    /** Chuyển timestamp ISO-8601 (thường là UTC từ PostgreSQL/Sequelize) sang giờ địa phương HH:mm. */
+    public static String formatIsoTimeToLocal(@Nullable Object raw) {
+        if (raw == null) return "";
+        String text = String.valueOf(raw).trim();
+        if (text.isEmpty() || "null".equalsIgnoreCase(text)) return "";
+
+        // Chuẩn hóa phần thập phân mili-giây về tối đa 3 chữ số để SimpleDateFormat không cộng nhầm microsecond
+        String normalized = text.replaceAll("(\\.\\d{3})\\d+", "$1");
+
+        String[] patterns = {
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSX",
+                "yyyy-MM-dd'T'HH:mm:ssX",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd HH:mm:ss"
+        };
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat parser = new SimpleDateFormat(pattern, Locale.US);
+                if (!pattern.endsWith("X")) {
+                    parser.setTimeZone(TimeZone.getTimeZone("UTC"));
+                }
+                Date parsed = parser.parse(normalized);
+                if (parsed != null) {
+                    SimpleDateFormat out = new SimpleDateFormat("HH:mm", Locale.getDefault());
+                    return out.format(parsed);
+                }
+            } catch (Exception ignored) {}
+        }
+        if (normalized.length() >= 16 && normalized.charAt(13) == ':') {
+            return normalized.substring(11, 16);
+        }
+        return "";
+    }
+
+    /** Mở màn hình chat từ một item hội thoại, hỗ trợ cả ID dạng Number hoặc String và tránh crash khi bấm nhanh nhiều lần. */
+    @SuppressWarnings("unchecked")
+    public static void openConversation(@NonNull Fragment fragment,
+                                        @Nullable Map<String, Object> conv,
+                                        int actionId,
+                                        @NonNull String defaultPartnerName) {
+        if (!fragment.isAdded() || fragment.getView() == null || conv == null) return;
+        long id = parseLongId(conv.get("id"));
+        if (id <= 0) {
+            Toast.makeText(fragment.requireContext(), "Không thể mở cuộc hội thoại này", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Map<String, Object> partner = conv.get("partner") instanceof Map ? (Map<String, Object>) conv.get("partner") : null;
+        Map<String, Object> room = conv.get("room") instanceof Map ? (Map<String, Object>) conv.get("room") : null;
+
+        Bundle args = new Bundle();
+        args.putLong("conversation_id", id);
+        args.putString("partner_name", partner != null && partner.get("full_name") != null
+                ? String.valueOf(partner.get("full_name")) : defaultPartnerName);
+        args.putString("room_title", room != null && room.get("title") != null
+                ? String.valueOf(room.get("title")) : "");
+
+        NavController nav = Navigation.findNavController(fragment.requireView());
+        if (nav.getCurrentDestination() != null && nav.getCurrentDestination().getAction(actionId) != null) {
+            nav.navigate(actionId, args);
+        }
+    }
 
     /**
      * Gọi API lưu hoặc bỏ lưu phòng trọ, tự động hiển thị Toast thông báo và gọi callback an toàn khi Fragment còn active.
@@ -79,7 +197,7 @@ public final class RoomActionHelper {
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
                                 && response.body().getData() != null) {
                             Object raw = response.body().getData().get("unread_count");
-                            int count = raw instanceof Number ? ((Number) raw).intValue() : 0;
+                            int count = parseIntValue(raw);
                             if (count > 0) {
                                 badgeView.setText(count > 99 ? "99+" : String.valueOf(count));
                                 badgeView.setVisibility(View.VISIBLE);
