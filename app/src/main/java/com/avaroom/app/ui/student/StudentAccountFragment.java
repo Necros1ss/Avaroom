@@ -194,11 +194,29 @@ public class StudentAccountFragment extends Fragment {
                                     + (academicYear != null ? " • " + academicYear : ""));
                         }
                     }
+                } else {
+                    // Fallback: đọc từ SharedPreferences nếu API không trả dữ liệu
+                    String fullName = pref.getString("USER_NAME", null);
+                    String email = pref.getString("USER_EMAIL", null);
+                    if (binding.tvUserName != null && fullName != null && !fullName.isEmpty()) {
+                        binding.tvUserName.setText(fullName);
+                    }
+                    if (binding.tvUserEmail != null && email != null && !email.isEmpty()) {
+                        binding.tvUserEmail.setText(email);
+                    }
                 }
             }
             @Override
             public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
-                Toast.makeText(getContext(), "Không thể tải thông tin: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                // Fallback: đọc từ SharedPreferences khi lỗi mạng
+                String fullName = pref.getString("USER_NAME", null);
+                String email = pref.getString("USER_EMAIL", null);
+                if (binding.tvUserName != null && fullName != null && !fullName.isEmpty()) {
+                    binding.tvUserName.setText(fullName);
+                }
+                if (binding.tvUserEmail != null && email != null && !email.isEmpty()) {
+                    binding.tvUserEmail.setText(email);
+                }
             }
         });
     }

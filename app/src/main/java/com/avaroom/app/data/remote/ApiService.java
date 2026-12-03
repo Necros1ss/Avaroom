@@ -62,6 +62,13 @@ public interface ApiService {
     @POST("api/auth/logout")
     Call<ApiResponse<Object>> logout(@Header("Authorization") String token, @Body Map<String, String> body);
 
+    /** Đổi mật khẩu cho người dùng đã đăng nhập */
+    @POST("api/auth/change-password")
+    Call<ApiResponse<Object>> changePassword(
+            @Header("Authorization") String token,
+            @Body Map<String, String> body
+    );
+
     @GET("api/student/saved-rooms")
     Call<ApiResponse<List<RoomResponse>>> getSavedRooms(
             @Header("Authorization") String token,
@@ -85,6 +92,13 @@ public interface ApiService {
     Call<ApiResponse<Object>> removeSavedRoom(
             @Header("Authorization") String token,
             @Path("roomId") long roomId
+    );
+
+    /** Cập nhật hồ sơ sinh viên */
+    @PUT("api/student/profile")
+    Call<ApiResponse<Map<String, Object>>> updateStudentProfile(
+            @Header("Authorization") String token,
+            @Body Map<String, Object> body
     );
 
     // ==================== STUDENT APPOINTMENTS ====================
