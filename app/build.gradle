@@ -19,7 +19,7 @@ if (localFile.exists()) {
 }
 def vpsHost = envProps.getProperty("VPS_HOST", "20.205.111.212")
 def apiPort = envProps.getProperty("API_PORT", "3000")
-def devHost = envProps.getProperty("DEV_HOST", "10.0.2.2")
+def devHost = envProps.getProperty("DEV_HOST", "192.168.1.5")
 def devPort = envProps.getProperty("DEV_PORT", "3000")
 def mapboxToken = localProps.getProperty("MAPBOX_ACCESS_TOKEN", "")
 
@@ -36,18 +36,20 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resValue "string", "mapbox_access_token", mapboxToken
+        vectorDrawables.useSupportLibrary = true
+        multiDexEnabled true
     }
 
     buildTypes {
         debug {
-            // Môi trường phát triển: tự động trỏ về backend local (máy ảo: 10.0.2.2:3000)
+            // Môi trường phát triển: trỏ tới backend local qua DEV_HOST:DEV_PORT
             buildConfigField "String", "BASE_URL", "\"http://${devHost}:${devPort}/\""
         }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Môi trường production: trỏ vào VPS
-            buildConfigField "String", "BASE_URL", "\"http://${vpsHost}:${apiPort}/\""
+            buildConfigField "String", "BASE_URL", "\"http://${devHost}:${devPort}/\""
         }
     }
     compileOptions {
@@ -57,6 +59,11 @@ android {
     buildFeatures {
         viewBinding true
         buildConfig true
+    }
+
+    aaptOptions {
+        cruncherEnabled = false
+        useNewCruncher = false
     }
 
     sourceSets {

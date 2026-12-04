@@ -463,6 +463,20 @@
                                 android:textColor="@color/student_detail_text_muted"
                                 android:textSize="14sp" />
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_view_reviews"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/student_bg_chip_outline"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="10dp"
+                            android:text="Chưa có đánh giá • Viết đánh giá"
+                            android:textColor="@color/student_detail_accent_blue"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 

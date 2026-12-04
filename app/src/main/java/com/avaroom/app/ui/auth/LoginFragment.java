@@ -133,11 +133,10 @@ public class LoginFragment extends Fragment {
                         errorMsg = "Không thể kết nối tới máy chủ. Vui lòng thử lại sau!";
                     } else if (statusCode == 500) {
                         errorMsg = "Lỗi hệ thống máy chủ (500). Vui lòng thử lại sau!";
-                    } else if (statusCode == 429) {
-                        errorMsg = "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút!";
                     } else {
-                        // 2. Với các mã lỗi 400, 401, 403: đọc message từ errorBody()
-                        errorMsg = "Email hoặc mật khẩu không chính xác";
+                        errorMsg = statusCode == 429
+                                ? "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau."
+                                : "Email hoặc mật khẩu không chính xác";
                         try {
                             if (response.errorBody() != null) {
                                 String errJson = response.errorBody().string();

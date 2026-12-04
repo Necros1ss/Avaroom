@@ -159,6 +159,13 @@ public class RoomDetailFragment extends Fragment {
         if (binding.tvDetailArea != null) {
             binding.tvDetailArea.setText(room.getFormattedArea());
         }
+        if (binding.btnViewReviews != null) {
+            double average = room.getAverageRating() != null ? room.getAverageRating() : 0;
+            binding.btnViewReviews.setText(room.getReviewCount() == 0
+                    ? "Chưa có đánh giá • Viết đánh giá"
+                    : String.format(Locale.getDefault(), "★ %.1f (%d đánh giá) • Xem đánh giá",
+                    average, room.getReviewCount()));
+        }
 
         // Loại phòng
         if (binding.tvDetailType != null && room.getRoomType() != null) {
@@ -259,6 +266,19 @@ public class RoomDetailFragment extends Fragment {
 
         // Nhắn chủ trọ
         binding.btnChatHost.setOnClickListener(v -> startChatWithLandlord());
+
+        binding.btnViewReviews.setOnClickListener(v -> {
+            if (currentRoomId <= 0) {
+                Toast.makeText(requireContext(), "Không xác định được phòng", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Bundle args = new Bundle();
+            args.putLong("room_id", currentRoomId);
+            if (currentRoom != null && currentRoom.getTitle() != null) {
+                args.putString("room_title", currentRoom.getTitle());
+            }
+            Navigation.findNavController(v).navigate(R.id.action_roomDetail_to_reviews, args);
+        });
 
         // Đặt lịch xem phòng
         binding.btnBookSchedule.setOnClickListener(v -> {
