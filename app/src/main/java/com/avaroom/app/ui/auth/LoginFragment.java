@@ -117,7 +117,8 @@ public class LoginFragment extends Fragment {
                                     authData.getTokens().getRefreshToken(),
                                     authData.getUser().getRole(),
                                     authData.getUser().getFullName(),
-                                    authData.getUser().getEmail()
+                                    authData.getUser().getEmail(),
+                                    authData.getUser().getId()
                             );
                         }
                         Toast.makeText(requireContext(), "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
