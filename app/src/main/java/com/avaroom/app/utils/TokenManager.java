@@ -4,11 +4,16 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.util.Base64;
 
 import com.avaroom.app.MainActivity;
 import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.remote.ChatSocketManager;
 import com.avaroom.app.data.remote.RetrofitClient;
 
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
 import retrofit2.Call;
@@ -23,6 +28,7 @@ public class TokenManager {
     private static final String KEY_USER_ROLE = "USER_ROLE";
     private static final String KEY_USER_NAME = "USER_NAME";
     private static final String KEY_USER_EMAIL = "USER_EMAIL";
+    private static final String KEY_USER_ID = "USER_ID";
 
     private static SharedPreferences getPrefs(Context context) {
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -58,24 +64,55 @@ public class TokenManager {
         return getPrefs(context).getString(KEY_USER_EMAIL, null);
     }
 
+    /** Lấy user_id hiện tại từ prefs hoặc decode payload JWT access_token nếu chưa lưu sẵn. */
+    public static long getUserId(Context context) {
+        if (context == null) return -1L;
+        SharedPreferences prefs = getPrefs(context);
+        long savedId = prefs.getLong(KEY_USER_ID, -1L);
+        if (savedId > 0) return savedId;
+
+        String token = getAccessToken(context);
+        if (token == null || token.isEmpty()) return -1L;
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length >= 2) {
+                byte[] decoded = Base64.decode(parts[1], Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+                JSONObject payload = new JSONObject(new String(decoded, StandardCharsets.UTF_8));
+                long id = RoomActionHelper.parseLongId(payload.opt("id"));
+                if (id > 0) {
+                    prefs.edit().putLong(KEY_USER_ID, id).apply();
+                    return id;
+                }
+            }
+        } catch (Exception ignored) {}
+        return -1L;
+    }
+
     /**
      * Lưu session sau khi đăng nhập thành công.
      * Dùng cùng key với LoginFragment trên origin/main.
      */
     public static void saveSession(Context context, String accessToken,
                                    String refreshToken, String role) {
-        saveSession(context, accessToken, refreshToken, role, null, null);
+        saveSession(context, accessToken, refreshToken, role, null, null, -1L);
     }
 
     public static void saveSession(Context context, String accessToken,
                                    String refreshToken, String role,
                                    String fullName, String email) {
+        saveSession(context, accessToken, refreshToken, role, fullName, email, -1L);
+    }
+
+    public static void saveSession(Context context, String accessToken,
+                                   String refreshToken, String role,
+                                   String fullName, String email, long userId) {
         SharedPreferences.Editor editor = getPrefs(context).edit()
                 .putString(KEY_ACCESS_TOKEN, accessToken)
                 .putString(KEY_REFRESH_TOKEN, refreshToken)
                 .putString(KEY_USER_ROLE, role);
         if (fullName != null) editor.putString(KEY_USER_NAME, fullName);
         if (email != null) editor.putString(KEY_USER_EMAIL, email);
+        if (userId > 0) editor.putLong(KEY_USER_ID, userId);
         editor.apply();
     }
 
@@ -86,11 +123,13 @@ public class TokenManager {
 
     /** Xóa toàn bộ session khi đăng xuất. */
     public static void clearSession(Context context) {
+        ChatSocketManager.getInstance().disconnect();
         getPrefs(context).edit().clear().apply();
     }
 
-    /** Gọi API đăng xuất, xóa session cục bộ và quay về màn hình đăng nhập. */
+    /** Gọi API đăng xuất, ngắt Socket.IO, xóa session cục bộ và quay về màn hình đăng nhập. */
     public static void logout(Activity activity) {
+        ChatSocketManager.getInstance().disconnect();
         String token = getToken(activity);
         String refreshToken = getRefreshToken(activity);
         if (token != null) {

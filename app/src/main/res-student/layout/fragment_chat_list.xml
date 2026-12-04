@@ -32,7 +32,7 @@
                     android:layout_height="36dp"
                     android:background="@drawable/student_bg_chip_dark"
                     android:gravity="center"
-                    android:text="ðŸ¢"
+                    android:text="🏢"
                     android:textSize="16sp" />
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -51,7 +51,7 @@
                         android:id="@+id/tv_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tin Nháº¯n"
+                        android:text="Tin Nhắn"
                         android:textColor="@color/student_text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -79,7 +79,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="ðŸ””"
+                        android:text="🔔"
                         android:textSize="16sp" />
                 </FrameLayout>
                 <TextView
@@ -92,7 +92,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackgroundBorderless"
-                    android:text="ðŸ‘¤"
+                    android:text="👤"
                     android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
@@ -120,7 +120,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ðŸ”"
+                android:text="🔍"
                 android:textSize="14sp" />
 
             <EditText
@@ -129,7 +129,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="10dp"
                 android:background="@null"
-                android:hint="TÃ¬m kiáº¿m tin nháº¯n, chá»§ trá», mÃ£ phÃ²ng..."
+                android:hint="Tìm kiếm tin nhắn, chủ trọ, mã phòng..."
                 android:textColor="@color/student_text_primary"
                 android:textColorHint="@color/student_text_muted"
                 android:textSize="13sp" />

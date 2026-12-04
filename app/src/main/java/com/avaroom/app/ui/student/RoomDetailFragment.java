@@ -39,6 +39,7 @@ public class RoomDetailFragment extends Fragment {
     private FragmentRoomDetailBinding binding;
     private boolean isSaved = false;
     private boolean hasBookedAppointment = false;
+    private boolean isOpeningChat = false;
     private long currentRoomId = -1;
     private RoomResponse currentRoom = null;
 
@@ -257,7 +258,7 @@ public class RoomDetailFragment extends Fragment {
         }
 
         // Nhắn chủ trọ
-        binding.btnChatHost.setOnClickListener(v -> startChatWithLandlord(v));
+        binding.btnChatHost.setOnClickListener(v -> startChatWithLandlord());
 
         // Đặt lịch xem phòng
         binding.btnBookSchedule.setOnClickListener(v -> {
@@ -307,19 +308,28 @@ public class RoomDetailFragment extends Fragment {
         );
     }
 
-    private void startChatWithLandlord(View v) {
+    private void startChatWithLandlord() {
+        if (isOpeningChat) return;
         String token = TokenManager.getToken(requireContext());
         if (token == null || token.isEmpty()) {
             Toast.makeText(requireContext(), "Vui lòng đăng nhập để nhắn tin", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (currentRoom == null || currentRoom.getLandlord() == null) {
-            Toast.makeText(requireContext(), "Đang tải thông tin chủ trọ...", Toast.LENGTH_SHORT).show();
+        if (currentRoom == null) {
+            Toast.makeText(requireContext(), "Đang tải thông tin phòng trọ...", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long landlordId = (currentRoom.getLandlord() != null && currentRoom.getLandlord().getId() > 0)
+                ? currentRoom.getLandlord().getId()
+                : currentRoom.getLandlordId();
+        if (landlordId <= 0) {
+            Toast.makeText(requireContext(), "Không tìm thấy thông tin chủ trọ", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        isOpeningChat = true;
         Map<String, Object> body = new java.util.HashMap<>();
-        body.put("landlord_id", currentRoom.getLandlord().getId());
+        body.put("landlord_id", landlordId);
         if (currentRoomId > 0) body.put("room_id", currentRoomId);
 
         RetrofitClient.getApiService().createOrGetConversation(token, body)
@@ -327,19 +337,29 @@ public class RoomDetailFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        isOpeningChat = false;
                         if (!isAdded() || getView() == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
                                 && response.body().getData() != null) {
-                            Object rawId = response.body().getData().get("id");
-                            long convId = rawId instanceof Number ? ((Number) rawId).longValue() : -1L;
-                            if (convId <= 0) return;
+                            long convId = com.avaroom.app.utils.RoomActionHelper.parseLongId(
+                                    response.body().getData().get("id"));
+                            if (convId <= 0) {
+                                Toast.makeText(requireContext(), "Không thể mở hội thoại", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
 
                             Bundle args = new Bundle();
                             args.putLong("conversation_id", convId);
-                            String landlordName = currentRoom.getLandlord().getFullName();
-                            args.putString("partner_name", landlordName != null ? landlordName : "Chủ trọ");
+                            String landlordName = currentRoom.getLandlord() != null
+                                    ? currentRoom.getLandlord().getFullName()
+                                    : null;
+                            args.putString("partner_name", landlordName != null && !landlordName.isEmpty() ? landlordName : "Chủ trọ");
                             args.putString("room_title", currentRoom.getTitle() != null ? currentRoom.getTitle() : "");
-                            Navigation.findNavController(v).navigate(R.id.action_roomDetail_to_chat, args);
+                            androidx.navigation.NavController nav = Navigation.findNavController(requireView());
+                            if (nav.getCurrentDestination() != null
+                                    && nav.getCurrentDestination().getAction(R.id.action_roomDetail_to_chat) != null) {
+                                nav.navigate(R.id.action_roomDetail_to_chat, args);
+                            }
                         } else {
                             Toast.makeText(requireContext(), "Không thể mở hội thoại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                         }
@@ -347,6 +367,7 @@ public class RoomDetailFragment extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        isOpeningChat = false;
                         if (!isAdded()) return;
                         Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -360,6 +381,7 @@ public class RoomDetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        isOpeningChat = false;
         binding = null;
     }
 }

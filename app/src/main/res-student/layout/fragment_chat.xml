@@ -37,7 +37,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="â†"
+                        android:text="←"
                         android:textColor="@color/student_text_primary"
                         android:textSize="20sp" />
                 </FrameLayout>
@@ -47,7 +47,7 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/student_bg_chip_dark"
                     android:gravity="center"
-                    android:text="ðŸ¢"
+                    android:text="🏢"
                     android:textSize="16sp" />
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -124,7 +124,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="ðŸ–¼ï¸"
+                    android:text="🖼️"
                     android:textSize="16sp" />
             </FrameLayout>
 
@@ -137,7 +137,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="ðŸ“"
+                    android:text="📍"
                     android:textSize="16sp" />
             </FrameLayout>
 
@@ -149,7 +149,10 @@
                 android:layout_weight="1"
                 android:background="@drawable/student_bg_chip_outline"
                 android:backgroundTint="#F1F5F9"
-                android:hint="Nháº­p tin nháº¯n cho cÃ´ Tuyáº¿t..."
+                android:hint="Nhập tin nhắn..."
+                android:imeOptions="actionSend"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
                 android:paddingHorizontal="12dp"
                 android:textColor="@color/student_text_primary"
                 android:textColorHint="@color/student_text_muted"
@@ -166,7 +169,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="âž¤"
+                    android:text="➤"
                     android:textColor="@color/student_white"
                     android:textSize="14sp" />
             </FrameLayout>

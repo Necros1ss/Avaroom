@@ -17,6 +17,9 @@ public class StudentMainActivity extends AppCompatActivity {
     private NavController navController;
     private View bottomNavLayout;
     private TextView tvNavHome, tvNavMap, tvNavChat, tvNavAccount, tvNavChatBadge;
+    private final com.avaroom.app.data.remote.ChatSocketManager.Listener badgeSocketListener =
+            com.avaroom.app.data.remote.ChatSocketManager.createRefreshListener(() ->
+                    com.avaroom.app.utils.RoomActionHelper.refreshUnreadChatBadge(this, tvNavChatBadge));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,7 +92,15 @@ public class StudentMainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.avaroom.app.data.remote.ChatSocketManager.getInstance().ensureConnected(this);
+        com.avaroom.app.data.remote.ChatSocketManager.getInstance().addListener(badgeSocketListener);
         com.avaroom.app.utils.RoomActionHelper.refreshUnreadChatBadge(this, tvNavChatBadge);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        com.avaroom.app.data.remote.ChatSocketManager.getInstance().removeListener(badgeSocketListener);
     }
 
     private void updateActiveTab(int activeDestinationId) {
