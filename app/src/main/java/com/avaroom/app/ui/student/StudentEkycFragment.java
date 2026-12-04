@@ -33,9 +33,11 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.avaroom.app.R;
+import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentStudentEkycBinding;
 import com.avaroom.app.utils.CropOverlayView;
+import com.avaroom.app.utils.TokenManager;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -43,6 +45,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -105,6 +108,100 @@ public class StudentEkycFragment extends Fragment {
         if (binding.btnUpdateStudentCard != null) {
             binding.btnUpdateStudentCard.setOnClickListener(v -> startStudentCardCapture());
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadStudentProfile();
+    }
+
+    private void loadStudentProfile() {
+        if (binding == null) return;
+        binding.tvStudentName.setText("Đang tải hồ sơ...");
+        binding.tvStudentSchool.setText("Thông tin học tập chưa cập nhật");
+        binding.tvStudentCode.setText("MSSV: —");
+        binding.tvPersonalName.setText("Chưa cập nhật");
+        binding.tvPersonalStudentCode.setText("—");
+        binding.tvPersonalEmail.setText("Chưa cập nhật");
+        binding.tvPersonalPhone.setText("Chưa cập nhật");
+        binding.tvPersonalAcademicYear.setText("Chưa cập nhật");
+
+        String token = TokenManager.getToken(requireContext());
+        if (token == null) {
+            binding.tvStudentName.setText("Chưa đăng nhập");
+            binding.tvStudentSchool.setText("Thông tin học tập chưa cập nhật");
+            binding.tvStudentCode.setText("MSSV: —");
+            binding.tvPersonalName.setText("—");
+            return;
+        }
+
+        String cachedName = TokenManager.getUserName(requireContext());
+        if (cachedName != null && !cachedName.trim().isEmpty()) {
+            binding.tvStudentName.setText(cachedName);
+            binding.tvPersonalName.setText(cachedName.toUpperCase(java.util.Locale.getDefault()));
+        }
+
+        RetrofitClient.getApiService().getMe(token)
+                .enqueue(new retrofit2.Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull retrofit2.Call<ApiResponse<Map<String, Object>>> call,
+                            @NonNull retrofit2.Response<ApiResponse<Map<String, Object>>> response) {
+                        if (binding == null || !isAdded()) return;
+
+                        if (!response.isSuccessful() || response.body() == null
+                                || !response.body().isSuccess() || response.body().getData() == null) {
+                            Toast.makeText(requireContext(),
+                                    "Không thể tải hồ sơ sinh viên (" + response.code() + ")",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        Map<String, Object> data = response.body().getData();
+                        String fullName = stringValue(data.get("full_name"));
+                        if (!fullName.isEmpty()) {
+                            binding.tvStudentName.setText(fullName);
+                            binding.tvPersonalName.setText(fullName.toUpperCase(java.util.Locale.getDefault()));
+                        }
+                        binding.tvPersonalEmail.setText(valueOrPlaceholder(stringValue(data.get("email"))));
+                        binding.tvPersonalPhone.setText(valueOrPlaceholder(stringValue(data.get("phone_number"))));
+
+                        Object rawProfile = data.get("studentProfile");
+                        Map<?, ?> studentProfile = rawProfile instanceof Map
+                                ? (Map<?, ?>) rawProfile : null;
+                        String academicYear = studentProfile == null
+                                ? "" : stringValue(studentProfile.get("academic_year"));
+                        String studentCode = studentProfile == null
+                                ? "" : stringValue(studentProfile.get("student_code"));
+
+                        binding.tvStudentSchool.setText(academicYear.isEmpty()
+                                ? "Thông tin học tập chưa cập nhật"
+                                : "Niên khóa: " + academicYear);
+                        binding.tvStudentCode.setText(studentCode.isEmpty()
+                                ? "MSSV: —" : "MSSV: " + studentCode);
+                        binding.tvPersonalStudentCode.setText(valueOrPlaceholder(studentCode));
+                        binding.tvPersonalAcademicYear.setText(valueOrPlaceholder(academicYear));
+                    }
+
+                    @Override
+                    public void onFailure(
+                            @NonNull retrofit2.Call<ApiResponse<Map<String, Object>>> call,
+                            @NonNull Throwable error) {
+                        if (!isAdded() || binding == null) return;
+                        Toast.makeText(requireContext(),
+                                "Lỗi tải hồ sơ sinh viên: " + error.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private String stringValue(Object value) {
+        return value instanceof String ? ((String) value).trim() : "";
+    }
+
+    private String valueOrPlaceholder(String value) {
+        return value == null || value.trim().isEmpty() ? "Chưa cập nhật" : value;
     }
 
     private void startStudentCardCapture() {
@@ -322,18 +419,6 @@ public class StudentEkycFragment extends Fragment {
         String studentName = parsed[0];
         String university = parsed[1];
         String academicYear = parsed[2];
-
-        if (!studentName.isEmpty()) {
-            binding.tvStudentName.setText(studentName);
-            binding.tvPersonalName.setText(studentName.toUpperCase());
-        }
-        if (!university.isEmpty() && !academicYear.isEmpty()) {
-            binding.tvStudentSchool.setText(academicYear + " • " + university);
-        } else if (!university.isEmpty()) {
-            binding.tvStudentSchool.setText(university);
-        } else if (!academicYear.isEmpty()) {
-            binding.tvStudentSchool.setText(academicYear);
-        }
 
         String summary = "Tên sinh viên: " + (studentName.isEmpty() ? "Chưa rõ" : studentName)
                 + "\nTrường: " + (university.isEmpty() ? "Chưa rõ" : university)

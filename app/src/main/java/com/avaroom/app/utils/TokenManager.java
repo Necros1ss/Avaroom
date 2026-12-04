@@ -58,6 +58,13 @@ public class TokenManager {
         return getPrefs(context).getString(KEY_USER_EMAIL, null);
     }
 
+    public static void updateUserProfile(Context context, String fullName, String email) {
+        SharedPreferences.Editor editor = getPrefs(context).edit();
+        if (fullName != null) editor.putString(KEY_USER_NAME, fullName);
+        if (email != null) editor.putString(KEY_USER_EMAIL, email);
+        editor.apply();
+    }
+
     /**
      * Lưu session sau khi đăng nhập thành công.
      * Dùng cùng key với LoginFragment trên origin/main.

@@ -60,29 +60,24 @@ public class StudentEditProfileFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!isAdded() || binding == null) return;
                         binding.progressProfile.setVisibility(View.GONE);
-                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                        if (response.isSuccessful() && response.body() != null
+                                && response.body().getData() != null) {
                             Map<String, Object> data = response.body().getData();
-
-                            String fullName = (String) data.get("full_name");
-                            String email = (String) data.get("email");
-                            String phoneNumber = (String) data.get("phone_number");
-
-                            if (binding.etFullName != null && fullName != null) {
-                                binding.etFullName.setText(fullName);
-                            }
-                            if (binding.etEmail != null && email != null) {
-                                binding.etEmail.setText(email);
-                            }
-                            if (binding.etPhone != null && phoneNumber != null) {
-                                binding.etPhone.setText(phoneNumber);
-                            }
+                            binding.etFullName.setText(stringValue(data.get("full_name")));
+                            binding.etEmail.setText(stringValue(data.get("email")));
+                            binding.etPhone.setText(stringValue(data.get("phone_number")));
+                        } else {
+                            Toast.makeText(requireContext(), "Không thể tải hồ sơ (" + response.code() + ")",
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                           @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         binding.progressProfile.setVisibility(View.GONE);
                         Toast.makeText(requireContext(), "Không thể tải hồ sơ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -129,9 +124,11 @@ public class StudentEditProfileFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!isAdded() || binding == null) return;
                         binding.btnSaveProfile.setEnabled(true);
                         binding.progressProfile.setVisibility(View.GONE);
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            TokenManager.updateUserProfile(requireContext(), fullName, email);
                             Toast.makeText(requireContext(), "Cập nhật hồ sơ thành công!", Toast.LENGTH_SHORT).show();
                             Navigation.findNavController(binding.getRoot()).navigateUp();
                         } else {
@@ -145,11 +142,16 @@ public class StudentEditProfileFragment extends Fragment {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                           @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         binding.btnSaveProfile.setEnabled(true);
                         binding.progressProfile.setVisibility(View.GONE);
                         Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private String stringValue(Object value) {
+        return value instanceof String ? ((String) value).trim() : "";
     }
 
     @Override

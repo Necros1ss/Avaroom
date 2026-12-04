@@ -122,6 +122,11 @@ public class StudentAccountFragment extends Fragment {
             });
         }
 
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
         loadUserProfile();
         loadAccountStats();
     }
@@ -170,29 +175,37 @@ public class StudentAccountFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                    @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                if (!isAdded() || binding == null) return;
                 if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                     Map<String, Object> data = response.body().getData();
 
                     // Lấy thông tin cơ bản
-                    String fullName = (String) data.get("full_name");
-                    String email = (String) data.get("email");
+                    String fullName = stringValue(data.get("full_name"));
+                    String email = stringValue(data.get("email"));
 
                     // Cập nhật lên View
-                    if (binding.tvUserName != null && fullName != null) {
+                    if (binding.tvUserName != null && !fullName.isEmpty()) {
                         binding.tvUserName.setText(fullName);
                     }
-                    if (binding.tvUserEmail != null && email != null) {
+                    if (binding.tvUserEmail != null && !email.isEmpty()) {
                         binding.tvUserEmail.setText(email);
                     }
                     // Lấy thông tin sinh viên từ data.get("studentProfile")
-                    Map<String, Object> studentProfile = (Map<String, Object>) data.get("studentProfile");
-                    if (studentProfile != null && binding.tvUniversityInfo != null) {
-                        String academicYear = (String) studentProfile.get("academic_year");
-                        String studentCode = (String) studentProfile.get("student_code");
-                        if (academicYear != null || studentCode != null) {
-                            binding.tvUniversityInfo.setText((studentCode != null ? studentCode : "")
-                                    + (academicYear != null ? " • " + academicYear : ""));
+                    Object rawStudentProfile = data.get("studentProfile");
+                    Map<?, ?> studentProfile = rawStudentProfile instanceof Map
+                            ? (Map<?, ?>) rawStudentProfile : null;
+                    String academicYear = studentProfile == null
+                            ? "" : stringValue(studentProfile.get("academic_year"));
+                    String studentCode = studentProfile == null
+                            ? "" : stringValue(studentProfile.get("student_code"));
+                    if (binding.tvUniversityInfo != null) {
+                        String studentInfo = "";
+                        if (!studentCode.isEmpty()) studentInfo = "MSSV: " + studentCode;
+                        if (!academicYear.isEmpty()) {
+                            studentInfo += (studentInfo.isEmpty() ? "" : " • ") + "Niên khóa: " + academicYear;
                         }
+                        binding.tvUniversityInfo.setText(studentInfo.isEmpty()
+                                ? "Thông tin học tập chưa cập nhật" : studentInfo);
                     }
                 } else {
                     // Fallback: đọc từ SharedPreferences nếu API không trả dữ liệu
@@ -208,6 +221,7 @@ public class StudentAccountFragment extends Fragment {
             }
             @Override
             public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
                 // Fallback: đọc từ SharedPreferences khi lỗi mạng
                 String fullName = pref.getString("USER_NAME", null);
                 String email = pref.getString("USER_EMAIL", null);
@@ -219,6 +233,10 @@ public class StudentAccountFragment extends Fragment {
                 }
             }
         });
+    }
+
+    private String stringValue(Object value) {
+        return value instanceof String ? ((String) value).trim() : "";
     }
 
     @Override

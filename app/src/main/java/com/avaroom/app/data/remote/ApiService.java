@@ -30,6 +30,7 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 import com.avaroom.app.data.model.response.RoomResponse;
+import com.avaroom.app.data.model.response.ReviewResponse;
 
 public interface ApiService {
 
@@ -234,6 +235,31 @@ public interface ApiService {
     /** Chi tiết một phòng trọ theo ID */
     @GET("api/rooms/{id}")
     Call<ApiResponse<RoomResponse>> getRoomById(@Path("id") long id);
+
+    /** Danh sách đánh giá công khai của phòng */
+    @GET("api/rooms/{id}/reviews")
+    Call<ApiResponse<ReviewResponse.ReviewsData>> getRoomReviews(@Path("id") long roomId);
+
+    /** Sinh viên gửi đánh giá sao và bình luận */
+    @POST("api/student/reviews")
+    Call<ApiResponse<ReviewResponse>> createRoomReview(
+            @Header("Authorization") String token,
+            @Body Map<String, Object> body
+    );
+
+    /** Chủ trọ lấy đánh giá của các phòng mình sở hữu */
+    @GET("api/landlord/reviews")
+    Call<ApiResponse<ReviewResponse.ReviewsData>> getLandlordReviews(
+            @Header("Authorization") String token
+    );
+
+    /** Chủ trọ phản hồi hoặc cập nhật phản hồi */
+    @PATCH("api/landlord/reviews/{id}/reply")
+    Call<ApiResponse<ReviewResponse>> replyToRoomReview(
+            @Header("Authorization") String token,
+            @Path("id") long reviewId,
+            @Body Map<String, String> body
+    );
 
     /** Chủ trọ tạo bài đăng phòng mới */
     @POST("api/rooms")
