@@ -87,6 +87,10 @@ public class LandlordProfileFragment extends Fragment {
         loadProfile();
         loadStats();
         loadRoomsSummary();
+        if (getView() != null) {
+            TextView badge = getView().findViewById(R.id.tv_notif_badge_profile);
+            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(requireContext(), badge);
+        }
     }
 
     private void loadProfile() {

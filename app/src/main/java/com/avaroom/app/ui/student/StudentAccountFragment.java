@@ -124,6 +124,10 @@ public class StudentAccountFragment extends Fragment {
 
         loadUserProfile();
         loadAccountStats();
+        if (binding != null) {
+            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
+                    requireContext(), binding.tvNotifBadgeAccount);
+        }
     }
 
     private void loadAccountStats() {
