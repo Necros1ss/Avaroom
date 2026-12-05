@@ -227,6 +227,15 @@ public class StudentHomeFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (binding != null) {
+            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
+                    requireContext(), binding.tvNotifBadgeHome);
+        }
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
