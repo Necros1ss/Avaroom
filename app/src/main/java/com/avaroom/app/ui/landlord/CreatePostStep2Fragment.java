@@ -4,11 +4,15 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import com.avaroom.app.R;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CreatePostStep2Fragment extends Fragment {
     @Nullable
@@ -20,15 +24,52 @@ public class CreatePostStep2Fragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
+        CheckBox cbAc = view.findViewById(R.id.cb_amenity_ac);
+        CheckBox cbFridge = view.findViewById(R.id.cb_amenity_fridge);
+        CheckBox cbWasher = view.findViewById(R.id.cb_amenity_washer);
+        CheckBox cbSecurity = view.findViewById(R.id.cb_amenity_security);
+        TextView tvCount = view.findViewById(R.id.tv_amenity_count);
+
+        CheckBox[] boxes = {cbAc, cbFridge, cbWasher, cbSecurity};
+        Runnable updateCount = () -> {
+            int count = 0;
+            for (CheckBox cb : boxes) {
+                if (cb != null && cb.isChecked()) count++;
+            }
+            if (tvCount != null) tvCount.setText(count + " đã chọn");
+        };
+        for (CheckBox cb : boxes) {
+            if (cb != null) cb.setOnCheckedChangeListener((btn, checked) -> updateCount.run());
+        }
+        updateCount.run();
+
         View btnNext = view.findViewById(R.id.btn_next_step2);
         if (btnNext != null) {
-            btnNext.setOnClickListener(v -> androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_step2_to_step3, getArguments()));
+            btnNext.setOnClickListener(v -> {
+                Bundle args = getArguments() != null ? new Bundle(getArguments()) : new Bundle();
+                boolean hasAc = cbAc != null && cbAc.isChecked();
+                boolean hasFridge = cbFridge != null && cbFridge.isChecked();
+                boolean hasWasher = cbWasher != null && cbWasher.isChecked();
+                boolean hasSecurity = cbSecurity != null && cbSecurity.isChecked();
+
+                args.putBoolean("has_ac", hasAc);
+                args.putBoolean("has_security", hasSecurity);
+
+                List<String> notes = new ArrayList<>();
+                if (hasAc) notes.add("Điều hòa");
+                if (hasFridge) notes.add("Tủ lạnh 2 cánh");
+                if (hasWasher) notes.add("Máy giặt");
+                if (hasSecurity) notes.add("Khóa vân tay 24/7");
+                args.putString("description", notes.isEmpty() ? "" : "Tiện nghi: " + String.join(", ", notes));
+
+                Navigation.findNavController(v).navigate(R.id.action_step2_to_step3, args);
+            });
         }
 
         View btnBack = view.findViewById(R.id.btn_back_step2);
         if (btnBack != null) {
-            btnBack.setOnClickListener(v -> androidx.navigation.Navigation.findNavController(v).navigateUp());
+            btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         }
     }
 }

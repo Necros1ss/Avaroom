@@ -131,7 +131,7 @@ public class LandlordProfileFragment extends Fragment {
         String token = TokenManager.getToken(requireContext());
         if (token == null) return;
 
-        RetrofitClient.getApiService().getLandlordStats(token).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+        RetrofitClient.getApiService().getLandlordStats(token, null).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                    @NonNull Response<ApiResponse<Map<String, Object>>> response) {

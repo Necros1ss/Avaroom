@@ -1,7 +1,9 @@
 package com.avaroom.app.ui.landlord;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -40,6 +42,7 @@ public class LandlordAppointmentsFragment extends Fragment {
     private final List<AppointmentResponse> allAppointments = new ArrayList<>();
     private int selectedDayIndex = -1;
     private View progressAppointments, layoutEmptyAppts;
+    private TextView tvKpiViewing, tvKpiHold, btnToggleDay, btnToggleWeek;
     private RecyclerView rvAppointments;
     private LandlordAppointmentAdapter adapter;
 
@@ -71,6 +74,27 @@ public class LandlordAppointmentsFragment extends Fragment {
         progressAppointments = view.findViewById(R.id.progress_appointments);
         rvAppointments = view.findViewById(R.id.rv_landlord_appointments);
         layoutEmptyAppts = view.findViewById(R.id.layout_empty_appointments);
+        tvKpiViewing = view.findViewById(R.id.tv_kpi_viewing_count);
+        tvKpiHold = view.findViewById(R.id.tv_kpi_hold_count);
+        btnToggleDay = view.findViewById(R.id.btn_toggle_day);
+        btnToggleWeek = view.findViewById(R.id.btn_toggle_week);
+
+        if (btnToggleDay != null && btnToggleWeek != null) {
+            btnToggleDay.setOnClickListener(v -> {
+                int dow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
+                selectedDayIndex = (dow == Calendar.SUNDAY) ? 6 : (dow - Calendar.MONDAY);
+                updateToggleStyle(true);
+                renderWeekStrip();
+                applyDateFilter();
+            });
+            btnToggleWeek.setOnClickListener(v -> {
+                selectedDayIndex = -1;
+                updateToggleStyle(false);
+                renderWeekStrip();
+                applyDateFilter();
+            });
+            updateToggleStyle(false);
+        }
 
         adapter = new LandlordAppointmentAdapter(new LandlordAppointmentAdapter.OnAppointmentActionListener() {
             @Override
@@ -90,6 +114,43 @@ public class LandlordAppointmentsFragment extends Fragment {
             @Override
             public void onRejectClick(AppointmentResponse appt, int position) {
                 showRejectDialog(appt.getId(), position);
+            }
+
+            @Override
+            public void onCallClick(AppointmentResponse appt) {
+                String phone = appt.getStudent() != null ? appt.getStudent().getPhoneNumber() : null;
+                if (phone != null && !phone.trim().isEmpty()) {
+                    startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.trim())));
+                } else {
+                    Toast.makeText(requireContext(), "Chưa có số điện thoại sinh viên", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onChatClick(AppointmentResponse appt) {
+                if (getView() != null) {
+                    Navigation.findNavController(getView()).navigate(R.id.landlordChatListFragment);
+                }
+            }
+
+            @Override
+            public void onDirectionsClick(AppointmentResponse appt) {
+                String addr = appt.getRoom() != null && appt.getRoom().getAddress() != null
+                        ? appt.getRoom().getAddress()
+                        : (appt.getRoom() != null ? appt.getRoom().getTitle() : "");
+                if (addr != null && !addr.trim().isEmpty()) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(addr.trim()))));
+                }
+            }
+
+            @Override
+            public void onRescheduleClick(AppointmentResponse appt) {
+                if (getView() != null) {
+                    Bundle args = new Bundle();
+                    args.putLong("appointment_id", appt.getId());
+                    args.putBoolean("is_landlord", true);
+                    Navigation.findNavController(getView()).navigate(R.id.action_appointments_to_reschedule, args);
+                }
             }
         });
         rvAppointments.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -273,7 +334,25 @@ public class LandlordAppointmentsFragment extends Fragment {
         return count;
     }
 
+    private void updateToggleStyle(boolean isDay) {
+        if (btnToggleDay == null || btnToggleWeek == null) return;
+        btnToggleDay.setBackgroundResource(isDay ? R.drawable.bg_pill_dark : 0);
+        btnToggleDay.setTextColor(getResources().getColor(isDay ? R.color.bg_white : R.color.primary_navy, null));
+        btnToggleWeek.setBackgroundResource(isDay ? 0 : R.drawable.bg_pill_dark);
+        btnToggleWeek.setTextColor(getResources().getColor(isDay ? R.color.primary_navy : R.color.bg_white, null));
+    }
+
+    private void updateKpiCounts() {
+        int pending = 0;
+        for (AppointmentResponse a : allAppointments) {
+            if ("PENDING".equalsIgnoreCase(a.getStatus())) pending++;
+        }
+        if (tvKpiViewing != null) tvKpiViewing.setText(String.format(Locale.US, "%02d", allAppointments.size()));
+        if (tvKpiHold != null) tvKpiHold.setText(String.format(Locale.US, "%02d", pending));
+    }
+
     private void applyDateFilter() {
+        updateKpiCounts();
         if (selectedDayIndex < 0 || selectedDayIndex >= weekDates.length) {
             adapter.setItems(allAppointments);
             showEmpty(allAppointments.isEmpty());
@@ -309,15 +388,15 @@ public class LandlordAppointmentsFragment extends Fragment {
             }
 
             if (isSelected) {
-                dayLayout.setBackgroundResource(R.drawable.bg_button_primary);
+                dayLayout.setBackgroundResource(R.drawable.bg_landlord_btn_primary);
                 if (tv1 != null) tv1.setTextColor(Color.parseColor("#CBD5E1"));
                 if (tv2 != null) tv2.setTextColor(Color.WHITE);
                 if (tv3 != null) tv3.setTextColor(Color.parseColor("#FDE047"));
             } else {
-                dayLayout.setBackgroundResource(R.drawable.bg_chip_pill);
-                if (tv1 != null) tv1.setTextColor(getResources().getColor(R.color.text_muted, null));
-                if (tv2 != null) tv2.setTextColor(getResources().getColor(R.color.primary_black, null));
-                if (tv3 != null) tv3.setTextColor(getResources().getColor(R.color.text_muted, null));
+                dayLayout.setBackgroundResource(R.drawable.bg_landlord_day_card);
+                if (tv1 != null) tv1.setTextColor(getResources().getColor(R.color.landlord_text_muted, null));
+                if (tv2 != null) tv2.setTextColor(getResources().getColor(R.color.primary_navy, null));
+                if (tv3 != null) tv3.setTextColor(getResources().getColor(R.color.landlord_text_muted, null));
             }
         }
     }

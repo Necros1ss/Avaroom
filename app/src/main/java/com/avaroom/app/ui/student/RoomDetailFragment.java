@@ -76,6 +76,7 @@ public class RoomDetailFragment extends Fragment {
                 .enqueue(new Callback<ApiResponse<RoomResponse>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Response<ApiResponse<RoomResponse>> response) {
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                             currentRoom = response.body().getData();
                             bindRoomData(currentRoom);
@@ -87,6 +88,7 @@ public class RoomDetailFragment extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         Log.e(TAG, "Lỗi kết nối getRoomById: " + t.getMessage(), t);
                         Toast.makeText(requireContext(), "Lỗi kết nối khi tải chi tiết phòng", Toast.LENGTH_SHORT).show();
                     }
@@ -185,34 +187,61 @@ public class RoomDetailFragment extends Fragment {
             binding.tvLandlordName.setText(room.getLandlord().getFullName());
         }
 
-        // Danh sách ảnh gallery
+        // Mô tả & Tiện ích
+        if (binding.tvDetailDescription != null) {
+            String desc = room.getDescription();
+            binding.tvDetailDescription.setText(desc != null && !desc.trim().isEmpty()
+                    ? desc.trim() : "Chủ trọ chưa cập nhật mô tả chi tiết.");
+        }
+        if (binding.tvDetailAmenities != null) {
+            StringBuilder sb = new StringBuilder();
+            if (room.isHasWifi()) sb.append("• WiFi   ");
+            if (room.isHasAc()) sb.append("• Điều hòa   ");
+            if (room.isHasParking()) sb.append("• Giữ xe   ");
+            if (room.isHasPrivateBathroom()) sb.append("• WC riêng   ");
+            if (room.isHasKitchen()) sb.append("• Bếp   ");
+            if (room.isHasSecurity()) sb.append("• An ninh 24/7");
+            binding.tvDetailAmenities.setText(sb.length() > 0 ? sb.toString().trim() : "Đang cập nhật tiện ích");
+        }
+
+        // Danh sách ảnh gallery (ẩn slot thừa thay vì lặp lại ảnh đầu)
         List<String> images = room.getImageUrls();
+        ImageView[] galleryViews = {binding.ivGallery0, binding.ivGallery1, binding.ivGallery2, binding.ivGallery3, binding.ivGallery4};
+        View[] thumbCards = {binding.cardThumb0, binding.cardThumb1, binding.cardThumb2, binding.cardThumb3, binding.cardThumb4};
         if (images != null && !images.isEmpty()) {
-            ImageView[] galleryViews = {binding.ivGallery0, binding.ivGallery1, binding.ivGallery2, binding.ivGallery3, binding.ivGallery4};
             for (int i = 0; i < galleryViews.length; i++) {
+                boolean hasImage = i < images.size();
                 if (galleryViews[i] != null) {
-                    if (i < images.size()) {
+                    galleryViews[i].setVisibility(hasImage ? View.VISIBLE : View.GONE);
+                    if (hasImage) {
                         Glide.with(this)
                                 .load(images.get(i))
                                 .placeholder(R.drawable.student_img_room_1)
                                 .centerCrop()
                                 .into(galleryViews[i]);
-                    } else if (!images.isEmpty()) {
-                        // Nếu ít hơn 5 ảnh, lặp lại ảnh đầu
+                    }
+                }
+                if (thumbCards[i] != null) {
+                    thumbCards[i].setVisibility(hasImage ? View.VISIBLE : View.GONE);
+                }
+            }
+        } else {
+            for (int i = 0; i < galleryViews.length; i++) {
+                boolean isFirst = (i == 0);
+                if (galleryViews[i] != null) {
+                    galleryViews[i].setVisibility(isFirst ? View.VISIBLE : View.GONE);
+                    if (isFirst && room.getThumbnailUrl() != null) {
                         Glide.with(this)
-                                .load(images.get(0))
+                                .load(room.getThumbnailUrl())
                                 .placeholder(R.drawable.student_img_room_1)
                                 .centerCrop()
                                 .into(galleryViews[i]);
                     }
                 }
+                if (thumbCards[i] != null) {
+                    thumbCards[i].setVisibility(isFirst ? View.VISIBLE : View.GONE);
+                }
             }
-        } else if (room.getThumbnailUrl() != null && binding.ivGallery0 != null) {
-            Glide.with(this)
-                    .load(room.getThumbnailUrl())
-                    .placeholder(R.drawable.student_img_room_1)
-                    .centerCrop()
-                    .into(binding.ivGallery0);
         }
     }
 
@@ -264,6 +293,20 @@ public class RoomDetailFragment extends Fragment {
             binding.cardThumb4.setOnClickListener(v -> binding.scrollGallery.smoothScrollTo(binding.ivGallery4.getLeft(), 0));
         }
 
+        // Gọi chủ trọ
+        if (binding.btnCallHost != null) {
+            binding.btnCallHost.setOnClickListener(v -> {
+                String phone = currentRoom != null && currentRoom.getLandlord() != null
+                        ? currentRoom.getLandlord().getPhoneNumber() : null;
+                if (phone != null && !phone.trim().isEmpty()) {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_DIAL,
+                            android.net.Uri.parse("tel:" + phone.trim())));
+                } else {
+                    Toast.makeText(requireContext(), "Chủ trọ chưa cập nhật số điện thoại", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
         // Nhắn chủ trọ
         binding.btnChatHost.setOnClickListener(v -> startChatWithLandlord());
 
@@ -296,6 +339,7 @@ public class RoomDetailFragment extends Fragment {
             Bundle args = new Bundle();
             if (currentRoom != null && currentRoom.getLandlord() != null) {
                 args.putLong("landlord_id", currentRoom.getLandlord().getId());
+                args.putString("partner_name", currentRoom.getLandlord().getFullName());
             }
             Navigation.findNavController(v).navigate(R.id.action_roomDetail_to_landlordProfile, args);
         });

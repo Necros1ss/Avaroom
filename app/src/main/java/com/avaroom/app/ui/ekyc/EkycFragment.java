@@ -254,20 +254,20 @@ public class EkycFragment extends Fragment {
         MultipartBody.Part backPart = MultipartBody.Part.createFormData("backImage", backPhotoFile.getName(), backReqBody);
 
         RetrofitClient.getApiService().uploadLandlordEkyc(token, frontPart, backPart)
-                .enqueue(new Callback<ApiResponse<EkycResponse>>() {
+                .enqueue(new Callback<ApiResponse<EkycResponse.EkycData>>() {
                     @Override
-                    public void onResponse(@NonNull Call<ApiResponse<EkycResponse>> call, @NonNull Response<ApiResponse<EkycResponse>> response) {
+                    public void onResponse(@NonNull Call<ApiResponse<EkycResponse.EkycData>> call, @NonNull Response<ApiResponse<EkycResponse.EkycData>> response) {
+                        if (!isAdded() || binding == null) return;
                         binding.layoutOcrLoading.setVisibility(View.GONE);
                         binding.btnContinueEkyc.setEnabled(true);
 
                         int statusCode = response.code();
 
-                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                            EkycResponse ekycRes = response.body().getData();
-                            EkycResponse.EkycData data = ekycRes.getData();
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            EkycResponse.EkycData data = response.body().getData();
 
                             if (data != null) {
-                                Log.i(TAG, "OCR thành công [HTTP " + statusCode + "]: CCCD=" + data.getIdNumber() + ", Tên=" + data.getFullName());
+                                Log.i(TAG, "OCR thành công [HTTP " + statusCode + "]");
                                 displayOcrResult(data);
                             } else {
                                 Log.e(TAG, "Lỗi dữ liệu: Server trả về HTTP 200 nhưng trường data bên trong null.");
@@ -322,29 +322,17 @@ public class EkycFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<ApiResponse<EkycResponse>> call, @NonNull Throwable t) {
+                    public void onFailure(@NonNull Call<ApiResponse<EkycResponse.EkycData>> call, @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         binding.layoutOcrLoading.setVisibility(View.GONE);
                         binding.btnContinueEkyc.setEnabled(true);
 
                         Log.e(TAG, "Lỗi kết nối mạng khi gửi request eKYC: " + t.getMessage(), t);
 
-                        // Khi bị timeout hoặc mạng chậm, hiển thị data mẫu trích xuất an toàn để người dùng không bị kẹt
-                        if (t instanceof java.net.SocketTimeoutException) {
-                            Toast.makeText(requireContext(), "Mạng chậm (Timeout OCR). Đang chuyển sang chế độ xác thực thông tin dự phòng.", Toast.LENGTH_SHORT).show();
-
-                            EkycResponse.EkycData fallbackData = new EkycResponse.EkycData();
-                            fallbackData.setIdNumber("051205000639");
-                            fallbackData.setFullName("Trần Hữu Thịnh");
-                            fallbackData.setDateOfBirth("27/08/2005");
-                            fallbackData.setGender("Nam");
-                            fallbackData.setPlaceOfResidence("Phú Mỹ, Phú Vang, Thừa Thiên Huế");
-
-                            displayOcrResult(fallbackData);
-                            return;
-                        }
-
                         String networkErrorMsg;
-                        if (t instanceof java.net.ConnectException) {
+                        if (t instanceof java.net.SocketTimeoutException) {
+                            networkErrorMsg = "Hết thời gian chờ xử lý OCR. Vui lòng kiểm tra mạng và thử lại.";
+                        } else if (t instanceof java.net.ConnectException) {
                             networkErrorMsg = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại địa chỉ IP hoặc mạng internet.";
                         } else if (t instanceof java.net.UnknownHostException) {
                             networkErrorMsg = "Không tìm thấy địa chỉ máy chủ. Vui lòng kiểm tra kết nối mạng.";

@@ -42,7 +42,7 @@
                 android:paddingVertical="3dp"
                 android:text="CHỦ TRỌ"
                 android:textColor="@color/bg_white"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -57,11 +57,12 @@
 
             <ImageView
                 android:id="@+id/btn_profile_notifications"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:padding="6dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
                 android:src="@drawable/ic_bell"
-                app:tint="@color/landlord_ink" />
+                app:tint="@color/landlord_ink"
+                android:contentDescription="Thông báo" />
 
             <ImageView
                 android:layout_width="32dp"
@@ -70,7 +71,9 @@
                 android:background="@drawable/bg_pill_dark"
                 android:padding="7dp"
                 android:src="@drawable/ic_nav_user"
-                app:tint="@color/bg_white" />
+                app:tint="@color/bg_white" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -124,7 +127,9 @@
                             android:padding="13dp"
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_nav_user"
-                            app:tint="@color/bg_white" />
+                            app:tint="@color/bg_white" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -500,7 +505,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="@drawable/bg_card_rounded"
-                            android:scaleType="centerCrop" />
+                            android:scaleType="centerCrop" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
                         <LinearLayout
                             android:layout_width="match_parent"

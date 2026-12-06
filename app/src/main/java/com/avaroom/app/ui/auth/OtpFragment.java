@@ -1,8 +1,6 @@
 package com.avaroom.app.ui.auth;
 
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -52,10 +50,10 @@ public class OtpFragment extends Fragment {
         // Tùy chỉnh tiêu đề theo luồng
         if ("REGISTER".equals(otpFlow)) {
             binding.tvTitleOtp.setText("Kích hoạt tài khoản");
-            binding.tvSubOtp.setText("Mã xác thực 6 số đã được gửi tới " + email + ".\n(Dev mode: Sử dụng mã OTP thử nghiệm 123456)");
+            binding.tvSubOtp.setText("Mã xác thực 6 số đã được gửi tới " + email + ". Vui lòng nhập để hoàn tất đăng ký.");
         } else {
             binding.tvTitleOtp.setText("Xác thực OTP");
-            binding.tvSubOtp.setText("Mã xác thực khôi phục mật khẩu đã được gửi tới " + email + ".\n(Dev mode: Sử dụng mã OTP thử nghiệm 123456)");
+            binding.tvSubOtp.setText("Mã xác thực khôi phục mật khẩu đã được gửi tới " + email + ".");
         }
 
         binding.btnConfirmOtp.setOnClickListener(v -> {
@@ -70,6 +68,7 @@ public class OtpFragment extends Fragment {
             RetrofitClient.getApiService().verifyOtp(request).enqueue(new Callback<ApiResponse<VerifyOtpResponse>>() {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<VerifyOtpResponse>> call, @NonNull Response<ApiResponse<VerifyOtpResponse>> response) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnConfirmOtp.setEnabled(true);
                     if (response.isSuccessful() && response.body() != null && response.body().isSuccess() && response.body().getData() != null) {
                         VerifyOtpResponse resData = response.body().getData();
@@ -79,15 +78,14 @@ public class OtpFragment extends Fragment {
                             // Lưu session nếu server trả về token
                             if (resData.getTokens() != null && resData.getUser() != null) {
                                 AuthResponse.UserData userData = resData.getUser();
-                                String userRole = userData.getRole();
-                                String fullName = userData.getFullName();
-                                String userEmail = userData.getEmail();
-                                saveSession(
+                                com.avaroom.app.utils.TokenManager.saveSession(
+                                        requireContext(),
                                         resData.getTokens().getAccessToken(),
                                         resData.getTokens().getRefreshToken(),
-                                        userRole,
-                                        fullName,
-                                        userEmail
+                                        userData.getRole(),
+                                        userData.getFullName(),
+                                        userData.getEmail(),
+                                        userData.getId()
                                 );
                             }
 
@@ -125,6 +123,7 @@ public class OtpFragment extends Fragment {
 
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<VerifyOtpResponse>> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnConfirmOtp.setEnabled(true);
                     Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + (t.getMessage() != null ? t.getMessage() : ""), Toast.LENGTH_SHORT).show();
                 }
@@ -132,26 +131,6 @@ public class OtpFragment extends Fragment {
         });
 
         binding.btnBackOtp.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
-    }
-
-    private void saveSession(String accessToken, String refreshToken, String userRole) {
-        SharedPreferences pref = requireContext().getSharedPreferences("AvaroomAuth", Context.MODE_PRIVATE);
-        pref.edit()
-                .putString("ACCESS_TOKEN", accessToken)
-                .putString("REFRESH_TOKEN", refreshToken)
-                .putString("USER_ROLE", userRole)
-                .apply();
-    }
-
-    private void saveSession(String accessToken, String refreshToken, String userRole, String fullName, String email) {
-        SharedPreferences pref = requireContext().getSharedPreferences("AvaroomAuth", Context.MODE_PRIVATE);
-        pref.edit()
-                .putString("ACCESS_TOKEN", accessToken)
-                .putString("REFRESH_TOKEN", refreshToken)
-                .putString("USER_ROLE", userRole)
-                .putString("USER_NAME", fullName != null ? fullName : "")
-                .putString("USER_EMAIL", email != null ? email : "")
-                .apply();
     }
 
     @Override

@@ -140,16 +140,107 @@ public final class RoomActionHelper {
         }
     }
 
+    /** Tạo/lấy hội thoại với chủ trọ và điều hướng sang màn hình Chat. */
+    public static void openChatWithLandlord(@NonNull Fragment fragment,
+                                            long landlordId,
+                                            long roomId,
+                                            @Nullable String partnerName,
+                                            @Nullable String roomTitle,
+                                            int actionId) {
+        if (!fragment.isAdded() || fragment.getView() == null) return;
+        String token = TokenManager.getToken(fragment.requireContext());
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(fragment.requireContext(), "Vui lòng đăng nhập để nhắn tin", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (landlordId <= 0) {
+            Toast.makeText(fragment.requireContext(), "Không tìm thấy thông tin chủ trọ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        java.util.Map<String, Object> body = new java.util.HashMap<>();
+        body.put("landlord_id", landlordId);
+        if (roomId > 0) body.put("room_id", roomId);
+
+        RetrofitClient.getApiService().createOrGetConversation(token, body)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!fragment.isAdded() || fragment.getView() == null) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            long convId = parseLongId(response.body().getData().get("id"));
+                            if (convId <= 0) return;
+                            Bundle args = new Bundle();
+                            args.putLong("conversation_id", convId);
+                            args.putString("partner_name", partnerName != null && !partnerName.isEmpty() ? partnerName : "Chủ trọ");
+                            args.putString("room_title", roomTitle != null ? roomTitle : "");
+                            NavController nav = Navigation.findNavController(fragment.requireView());
+                            if (nav.getCurrentDestination() != null && nav.getCurrentDestination().getAction(actionId) != null) {
+                                nav.navigate(actionId, args);
+                            }
+                        } else {
+                            Toast.makeText(fragment.requireContext(), "Không thể mở hội thoại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        if (!fragment.isAdded()) return;
+                        Toast.makeText(fragment.requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    /**
+     * Tải danh sách ID phòng đã lưu để đồng bộ trạng thái tim trên Home / Search.
+     */
+    public static void loadSavedRoomIds(@NonNull Fragment fragment,
+                                        @NonNull com.avaroom.app.ui.student.RoomCardAdapter adapter) {
+        Context context = fragment.getContext();
+        if (context == null || !fragment.isAdded()) return;
+
+        String token = TokenManager.getToken(context);
+        if (token == null || token.isEmpty()) return;
+
+        RetrofitClient.getApiService().getSavedRooms(token, 1, 100)
+                .enqueue(new Callback<ApiResponse<List<com.avaroom.app.data.model.response.RoomResponse>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<List<com.avaroom.app.data.model.response.RoomResponse>>> call,
+                                           @NonNull Response<ApiResponse<List<com.avaroom.app.data.model.response.RoomResponse>>> response) {
+                        if (!fragment.isAdded() || fragment.getView() == null) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                            java.util.Set<Long> savedIds = new java.util.HashSet<>();
+                            for (com.avaroom.app.data.model.response.RoomResponse room : response.body().getData()) {
+                                savedIds.add(room.getId());
+                            }
+                            adapter.setSavedRoomIds(savedIds);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<List<com.avaroom.app.data.model.response.RoomResponse>>> call,
+                                          @NonNull Throwable t) {}
+                });
+    }
+
     /**
      * Gọi API lưu hoặc bỏ lưu phòng trọ, tự động hiển thị Toast thông báo và gọi callback an toàn khi Fragment còn active.
      */
     public static void toggleSaveRoom(@NonNull Fragment fragment, long roomId, boolean willSave, @Nullable Runnable onSuccess) {
+        toggleSaveRoom(fragment, roomId, willSave, onSuccess, null);
+    }
+
+    public static void toggleSaveRoom(@NonNull Fragment fragment, long roomId, boolean willSave,
+                                      @Nullable Runnable onSuccess, @Nullable Runnable onError) {
         Context context = fragment.getContext();
         if (context == null || !fragment.isAdded()) return;
 
         String token = TokenManager.getToken(context);
         if (token == null || token.isEmpty()) {
             Toast.makeText(context, "Vui lòng đăng nhập để thực hiện thao tác này", Toast.LENGTH_SHORT).show();
+            if (onError != null) onError.run();
             return;
         }
 
@@ -170,6 +261,7 @@ public final class RoomActionHelper {
                     }
                 } else {
                     Toast.makeText(fragment.requireContext(), "Thao tác không thành công", Toast.LENGTH_SHORT).show();
+                    if (onError != null) onError.run();
                 }
             }
 
@@ -177,6 +269,7 @@ public final class RoomActionHelper {
             public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
                 if (!fragment.isAdded() || fragment.getContext() == null) return;
                 Toast.makeText(fragment.requireContext(), "Lỗi kết nối mạng: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                if (onError != null) onError.run();
             }
         });
     }

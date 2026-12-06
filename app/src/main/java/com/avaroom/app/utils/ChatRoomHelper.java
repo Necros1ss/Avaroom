@@ -49,10 +49,14 @@ public final class ChatRoomHelper {
     private boolean isActive = false;
     private boolean isSending = false;
 
+    private boolean isViewActive() {
+        return isActive && fragment.isAdded() && fragment.getView() != null;
+    }
+
     private final Runnable fallbackPollRunnable = new Runnable() {
         @Override
         public void run() {
-            if (!isActive || !fragment.isAdded()) return;
+            if (!isViewActive()) return;
             if (!ChatSocketManager.getInstance().isConnected()) {
                 ChatSocketManager.getInstance().ensureConnected(fragment.requireContext());
                 fetchMessages(false);
@@ -64,7 +68,7 @@ public final class ChatRoomHelper {
     private final ChatSocketManager.Listener socketListener = new ChatSocketManager.Listener() {
         @Override
         public void onConnected() {
-            if (!isActive || !fragment.isAdded()) return;
+            if (!isViewActive()) return;
             ChatSocketManager.getInstance().joinConversation(conversationId);
             fetchMessages(false);
             ChatSocketManager.getInstance().markRead(conversationId);
@@ -72,7 +76,7 @@ public final class ChatRoomHelper {
 
         @Override
         public void onNewMessage(@NonNull Map<String, Object> message) {
-            if (!isActive || !fragment.isAdded()) return;
+            if (!isViewActive()) return;
             long msgConvId = RoomActionHelper.parseLongId(message.get("conversation_id"));
             if (msgConvId != conversationId) return;
 
@@ -87,7 +91,7 @@ public final class ChatRoomHelper {
 
         @Override
         public void onMessagesDelivered(long convId, long deliveredBy) {
-            if (!isActive || !fragment.isAdded() || convId != conversationId) return;
+            if (!isViewActive() || convId != conversationId) return;
             if (deliveredBy != TokenManager.getUserId(fragment.requireContext())) {
                 adapter.markOutgoingDelivered();
             }
@@ -95,7 +99,7 @@ public final class ChatRoomHelper {
 
         @Override
         public void onMessagesRead(long convId, long readBy) {
-            if (!isActive || !fragment.isAdded() || convId != conversationId) return;
+            if (!isViewActive() || convId != conversationId) return;
             if (readBy != TokenManager.getUserId(fragment.requireContext())) {
                 adapter.markOutgoingRead();
             }
@@ -153,7 +157,7 @@ public final class ChatRoomHelper {
     }
 
     public void sendMessage() {
-        if (isSending || conversationId <= 0 || !fragment.isAdded()) return;
+        if (isSending || conversationId <= 0 || !isViewActive()) return;
         String text = inputView.getText().toString().trim();
         if (text.isEmpty()) return;
 
@@ -176,7 +180,7 @@ public final class ChatRoomHelper {
 
         ChatSocketManager.getInstance().sendMessage(conversationId, text, (serverMsg, errorMsg) -> {
             isSending = false;
-            if (!fragment.isAdded()) return;
+            if (!fragment.isAdded() || fragment.getView() == null) return;
             if (serverMsg != null) {
                 serverMsg.put("is_mine", Boolean.TRUE);
                 adapter.replaceTempMessage(tempId, serverMsg);
@@ -195,7 +199,7 @@ public final class ChatRoomHelper {
     }
 
     private void fetchMessages(boolean scrollToBottom) {
-        if (!fragment.isAdded()) return;
+        if (!fragment.isAdded() || fragment.getView() == null) return;
         String token = TokenManager.getToken(fragment.requireContext());
         if (token == null || conversationId <= 0) return;
 
@@ -204,7 +208,7 @@ public final class ChatRoomHelper {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                        if (!isActive || !fragment.isAdded()) return;
+                        if (!isViewActive()) return;
                         if (response.isSuccessful() && response.body() != null
                                 && response.body().isSuccess() && response.body().getData() != null) {
                             List<Map<String, Object>> list = RoomActionHelper.toChronologicalMessages(

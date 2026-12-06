@@ -17,6 +17,15 @@
         <action android:id="@+id/action_home_to_notifications" app:destination="@id/notificationsFragment" />
         <action android:id="@+id/action_home_to_search" app:destination="@id/searchResultFragment" />
         <action android:id="@+id/action_home_to_ekyc" app:destination="@id/studentEkycFragment" />
+        <action android:id="@+id/action_home_to_roommateFeed" app:destination="@id/roommateFeedFragment" />
+    </fragment>
+
+    <!-- Danh sách & tìm kiếm bạn ở ghép -->
+    <fragment
+        android:id="@+id/roommateFeedFragment"
+        android:name="com.avaroom.app.ui.student.RoommateFeedFragment"
+        android:label="Tìm bạn ở ghép">
+        <action android:id="@+id/action_roommateFeed_to_roomDetail" app:destination="@id/roomDetailFragment" />
     </fragment>
 
     <!-- Chi tiết phòng trọ -->
@@ -106,7 +115,14 @@
         <action android:id="@+id/action_account_to_ekyc" app:destination="@id/studentEkycFragment" />
         <action android:id="@+id/action_account_to_changePassword" app:destination="@id/changePasswordFragment" />
         <action android:id="@+id/action_account_to_notifications" app:destination="@id/notificationsFragment" />
+        <action android:id="@+id/action_account_to_createRoommatePost" app:destination="@id/createRoommatePostFragment" />
     </fragment>
+
+    <!-- Đăng / Sửa tin tìm bạn ở ghép -->
+    <fragment
+        android:id="@+id/createRoommatePostFragment"
+        android:name="com.avaroom.app.ui.student.CreateRoommatePostFragment"
+        android:label="Tìm bạn ở ghép" />
 
     <!-- Phòng đã lưu -->
     <fragment

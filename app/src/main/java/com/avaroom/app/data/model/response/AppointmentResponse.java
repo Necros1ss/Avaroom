@@ -61,6 +61,9 @@ public class AppointmentResponse implements Serializable {
         @SerializedName("thumbnail_url")
         private String thumbnailUrl;
 
+        @SerializedName("room_status")
+        private String roomStatus;
+
         public long getId() { return id; }
         public void setId(long id) { this.id = id; }
 
@@ -75,6 +78,9 @@ public class AppointmentResponse implements Serializable {
 
         public String getThumbnailUrl() { return thumbnailUrl; }
         public void setThumbnailUrl(String thumbnailUrl) { this.thumbnailUrl = thumbnailUrl; }
+
+        public String getRoomStatus() { return roomStatus; }
+        public void setRoomStatus(String roomStatus) { this.roomStatus = roomStatus; }
     }
 
     public static class AppointmentLandlord implements Serializable {

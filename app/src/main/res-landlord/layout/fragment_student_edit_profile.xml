@@ -24,8 +24,8 @@
 
             <FrameLayout
                 android:id="@+id/btn_back_edit_profile"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/student_detail_bg_card_highlight"
                 android:backgroundTint="#E5EEFF">
                 <TextView
@@ -86,7 +86,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
-                            android:src="@drawable/student_img_room_1" />
+                            android:src="@drawable/student_img_room_1" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
                         <FrameLayout
                             android:layout_width="22dp"
                             android:layout_height="22dp"

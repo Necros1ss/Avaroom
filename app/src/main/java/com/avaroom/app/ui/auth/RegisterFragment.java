@@ -127,7 +127,8 @@ public class RegisterFragment extends Fragment {
                 return;
             }
             if (!binding.cbAgree.isChecked()) {
-                binding.cbAgree.setChecked(true);
+                Toast.makeText(requireContext(), "Vui lòng đồng ý với Điều khoản và Chính sách bảo mật", Toast.LENGTH_SHORT).show();
+                return;
             }
             binding.btnRegisterSubmit.setEnabled(false);
             binding.btnRegisterSubmit.setText("ĐANG XỬ LÝ...");
@@ -157,11 +158,10 @@ public class RegisterFragment extends Fragment {
                 }
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
-                    if (!isAdded() || getView() == null) return;
+                    if (!isAdded() || binding == null) return;
                     binding.btnRegisterSubmit.setEnabled(true);
                     binding.btnRegisterSubmit.setText("TIẾP TỤC & NHẬN MÃ OTP →");
-                    Toast.makeText(requireContext(), "Chuyển tiếp sang màn OTP (Chế độ xem trước)", Toast.LENGTH_SHORT).show();
-                    navigateToOtp(email, role);
+                    Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
         });

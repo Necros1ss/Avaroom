@@ -82,7 +82,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    tools:src="@drawable/student_img_room_1" />
+                    tools:src="@drawable/student_img_room_1" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
             </FrameLayout>
 
             <LinearLayout
@@ -147,7 +149,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    tools:src="@tools:sample/avatars" />
+                    tools:src="@tools:sample/avatars" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
             </androidx.cardview.widget.CardView>
 
             <LinearLayout

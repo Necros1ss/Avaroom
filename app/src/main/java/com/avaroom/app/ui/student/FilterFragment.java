@@ -58,6 +58,23 @@ public class FilterFragment extends Fragment {
 
             String roomType = getSelectedRoomType();
             if (roomType != null) args.putString("room_type", roomType);
+            if (selectedUniversityId > 0) {
+                args.putString("university_id", String.valueOf(selectedUniversityId));
+                float radiusKm = (300 + binding.seekRadius.getProgress()) / 1000f;
+                args.putString("radius_km", String.format(java.util.Locale.US, "%.1f", radiusKm));
+            }
+            if (Boolean.TRUE.equals(binding.amenityWifi.getTag())) args.putString("has_wifi", "true");
+            if (Boolean.TRUE.equals(binding.amenityCooking.getTag())) args.putString("has_kitchen", "true");
+            if (Boolean.TRUE.equals(binding.amenityEv.getTag())) args.putString("has_parking", "true");
+            if (Boolean.TRUE.equals(binding.amenity247.getTag())) args.putString("has_security", "true");
+
+            java.util.List<String> extraAmenities = new java.util.ArrayList<>();
+            if (Boolean.TRUE.equals(binding.amenityFridge.getTag())) extraAmenities.add("tủ lạnh");
+            if (Boolean.TRUE.equals(binding.amenityBalcony.getTag())) extraAmenities.add("ban công");
+            if (Boolean.TRUE.equals(binding.amenityNoOwner.getTag())) extraAmenities.add("không chung chủ");
+            if (!extraAmenities.isEmpty()) {
+                args.putString("amenities", android.text.TextUtils.join(",", extraAmenities));
+            }
 
             Navigation.findNavController(v).navigate(R.id.action_filter_to_searchResult, args);
         });
@@ -285,25 +302,53 @@ public class FilterFragment extends Fragment {
         binding.amenityBalcony.setOnClickListener(toggleAmenity);
         binding.amenityWifi.setOnClickListener(toggleAmenity);
     }
+    private long selectedUniversityId = -1L;
+
     private void showUniversityOptions() {
-        String[] universities = {
-                "Đại học Bách khoa Hà Nội"
-        };
-        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Chọn trường đại học")
-                .setItems(universities, (dialog, which) -> {
-                    String selectedUniversity = universities[which];
-                    binding.tvTargetUniversity.setText(selectedUniversity);
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+        com.avaroom.app.data.remote.RetrofitClient.getApiService().getUniversities(null)
+                .enqueue(new retrofit2.Callback<com.avaroom.app.data.model.response.ApiResponse<java.util.List<java.util.Map<String, Object>>>>() {
+                    @Override
+                    public void onResponse(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.List<java.util.Map<String, Object>>>> call,
+                                           @NonNull retrofit2.Response<com.avaroom.app.data.model.response.ApiResponse<java.util.List<java.util.Map<String, Object>>>> response) {
+                        if (!isAdded() || binding == null) return;
+                        java.util.List<String> names = new java.util.ArrayList<>();
+                        java.util.List<Long> ids = new java.util.ArrayList<>();
+                        names.add("Tất cả khu vực");
+                        ids.add(-1L);
+                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                            for (java.util.Map<String, Object> uni : response.body().getData()) {
+                                long id = com.avaroom.app.utils.RoomActionHelper.parseLongId(uni.get("id"));
+                                String name = uni.get("name") != null ? String.valueOf(uni.get("name")) : "";
+                                if (id > 0 && !name.isEmpty()) {
+                                    ids.add(id);
+                                    names.add(name);
+                                }
+                            }
+                        }
+                        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                                .setTitle("Chọn trường đại học")
+                                .setItems(names.toArray(new String[0]), (dialog, which) -> {
+                                    selectedUniversityId = ids.get(which);
+                                    binding.tvTargetUniversity.setText(names.get(which));
+                                })
+                                .setNegativeButton("Hủy", null)
+                                .show();
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.List<java.util.Map<String, Object>>>> call,
+                                          @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        android.widget.Toast.makeText(requireContext(), "Không thể tải danh sách trường đại học", android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
     private String getSelectedRoomType() {
-        if (Boolean.TRUE.equals(binding.btnFilterRoomPrivate.getTag())) return "PRIVATE";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomPrivate.getTag())) return "PRIVATE_ROOM";
         if (Boolean.TRUE.equals(binding.btnFilterRoomMini.getTag())) return "MINI_APARTMENT";
-        if (Boolean.TRUE.equals(binding.btnFilterRoomDorm.getTag())) return "DORM";
-        if (Boolean.TRUE.equals(binding.btnFilterRoomApt.getTag())) return "APARTMENT";
-        if (Boolean.TRUE.equals(binding.btnFilterRoomShared.getTag())) return "SHARED";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomDorm.getTag())) return "DORMITORY";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomApt.getTag())) return "WHOLE_HOUSE";
+        if (Boolean.TRUE.equals(binding.btnFilterRoomShared.getTag())) return "SHARED_ROOM";
         return null;
     }
 

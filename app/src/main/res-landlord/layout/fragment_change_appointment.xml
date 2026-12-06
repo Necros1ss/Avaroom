@@ -24,8 +24,8 @@
 
             <FrameLayout
                 android:id="@+id/btn_back_change_appointment"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/student_detail_bg_card_highlight"
                 android:backgroundTint="#E5EEFF">
                 <TextView
@@ -101,9 +101,9 @@
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="● LỊCH HẸN HIỆN TẠI • SẮP DIỄN RA" android:textColor="@color/student_accent_red" android:textSize="10sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="● LỊCH HẸN HIỆN TẠI • SẮP DIỄN RA" android:textColor="@color/student_accent_red" android:textSize="11sp" android:textStyle="bold" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#AVR-TOUR-2024-912" android:textColor="@color/student_text_muted" android:textSize="10sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#AVR-TOUR-2024-912" android:textColor="@color/student_text_muted" android:textSize="11sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
@@ -131,7 +131,7 @@
                             android:orientation="horizontal">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🕒 16:30 • Chủ Nhật, 13/10/2024" android:textColor="@color/student_text_primary" android:textSize="12sp" android:textStyle="bold" />
                             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thời gian cũ" android:textColor="@color/student_text_muted" android:textSize="10sp" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thời gian cũ" android:textColor="@color/student_text_muted" android:textSize="11sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -140,7 +140,7 @@
                             android:layout_marginTop="6dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
-                            <TextView android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/student_bg_chip_dark" android:gravity="center" android:text="HT" android:textColor="@color/student_white" android:textSize="9sp" android:textStyle="bold" />
+                            <TextView android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/student_bg_chip_dark" android:gravity="center" android:text="HT" android:textColor="@color/student_white" android:textSize="11sp" android:textStyle="bold" />
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Cô Hoàng Thị Ánh Tuyết • Chủ nhà Avaroom Verified" android:textColor="@color/student_text_secondary" android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -176,9 +176,9 @@
                         android:backgroundTint="#030813"
                         android:gravity="center"
                         android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 2" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 2" android:textColor="#94A3B8" android:textSize="11sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14" android:textColor="@color/student_white" android:textSize="22sp" android:textStyle="bold" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/student_success_bg_icon_circle" android:backgroundTint="#DC2626" android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:text="Chiều mai" android:textColor="@color/student_white" android:textSize="8sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/student_success_bg_icon_circle" android:backgroundTint="#DC2626" android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:text="Chiều mai" android:textColor="@color/student_white" android:textSize="11sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <!-- Date 2 -->
@@ -189,9 +189,9 @@
                         android:background="@drawable/student_detail_bg_card_highlight"
                         android:gravity="center"
                         android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 3" android:textColor="@color/student_text_muted" android:textSize="10sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 3" android:textColor="@color/student_text_muted" android:textSize="11sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15" android:textColor="@color/student_text_primary" android:textSize="22sp" android:textStyle="bold" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng 10" android:textColor="@color/student_text_secondary" android:textSize="9sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng 10" android:textColor="@color/student_text_secondary" android:textSize="11sp" />
                     </LinearLayout>
 
                     <!-- Date 3 -->
@@ -202,9 +202,9 @@
                         android:background="@drawable/student_detail_bg_card_highlight"
                         android:gravity="center"
                         android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 4" android:textColor="@color/student_text_muted" android:textSize="10sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 4" android:textColor="@color/student_text_muted" android:textSize="11sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16" android:textColor="@color/student_text_primary" android:textSize="22sp" android:textStyle="bold" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng 10" android:textColor="@color/student_text_secondary" android:textSize="9sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng 10" android:textColor="@color/student_text_secondary" android:textSize="11sp" />
                     </LinearLayout>
 
                     <!-- Date 4 -->
@@ -214,9 +214,9 @@
                         android:background="@drawable/student_detail_bg_card_highlight"
                         android:gravity="center"
                         android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 5" android:textColor="@color/student_text_muted" android:textSize="10sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="THỨ 5" android:textColor="@color/student_text_muted" android:textSize="11sp" android:textStyle="bold" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17" android:textColor="@color/student_text_primary" android:textSize="22sp" android:textStyle="bold" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng 10" android:textColor="@color/student_text_secondary" android:textSize="9sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng 10" android:textColor="@color/student_text_secondary" android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
             </HorizontalScrollView>
@@ -248,7 +248,7 @@
                     android:padding="10dp"
                     android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="08:30 - 09:30" android:textColor="@color/student_text_primary" android:textSize="12sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✓ Chủ nhà rảnh" android:textColor="@color/student_landlord_accent_green" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✓ Chủ nhà rảnh" android:textColor="@color/student_landlord_accent_green" android:textSize="11sp" />
                 </LinearLayout>
                 <LinearLayout
                     android:layout_width="0dp"
@@ -259,7 +259,7 @@
                     android:padding="10dp"
                     android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="09:30 - 10:30" android:textColor="@color/student_text_primary" android:textSize="12sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✓ Chủ nhà rảnh" android:textColor="@color/student_landlord_accent_green" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✓ Chủ nhà rảnh" android:textColor="@color/student_landlord_accent_green" android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -279,7 +279,7 @@
                     android:orientation="vertical"
                     android:alpha="0.6">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10:30 - 11:30" android:textColor="@color/student_text_muted" android:textSize="12sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✕ Trùng lịch xem" android:textColor="@color/student_accent_red" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✕ Trùng lịch xem" android:textColor="@color/student_accent_red" android:textSize="11sp" />
                 </LinearLayout>
                 <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:layout_marginStart="6dp" />
             </LinearLayout>
@@ -303,7 +303,7 @@
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16:30 - 17:30" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✓ Chủ nhà rảnh" android:textColor="@color/student_landlord_accent_green" android:textSize="11sp" />
                 </LinearLayout>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/student_bg_chip_outline" android:backgroundTint="#EFF4FF" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:text="Đón nắng chiều" android:textColor="#1D4ED8" android:textSize="10sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/student_bg_chip_outline" android:backgroundTint="#EFF4FF" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:text="Đón nắng chiều" android:textColor="#1D4ED8" android:textSize="11sp" android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Selected Slot: 17:30 - 18:30 -->
@@ -347,7 +347,7 @@
                         android:paddingVertical="3dp"
                         android:text="🔥 Được 84% SV Bách Khoa chọn sau tiết 4"
                         android:textColor="#FDE047"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -368,7 +368,7 @@
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18:30 - 19:30" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="✓ Chủ nhà rảnh" android:textColor="@color/student_landlord_accent_green" android:textSize="11sp" />
                 </LinearLayout>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Buổi tối đèn đường" android:textColor="@color/student_text_secondary" android:textSize="10sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Buổi tối đèn đường" android:textColor="@color/student_text_secondary" android:textSize="11sp" />
             </LinearLayout>
 
             <!-- Section 3: Reason -->
@@ -419,14 +419,15 @@
 
             <!-- Note EditText -->
             <EditText
+                android:id="@+id/et_reschedule_note"
                 android:layout_width="match_parent"
                 android:layout_height="100dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/student_bg_chip_outline"
                 android:backgroundTint="#F8FAFC"
                 android:gravity="top|start"
+                android:hint="Nhập lời nhắn lý do đổi lịch hẹn..."
                 android:padding="12dp"
-                android:text="Lời nhắn gửi cô Tuyết:\nDạ cháu chào cô Tuyết, chiều mai lớp cháu có buổi thi bù đến 17h mới tan nên cháu xin phép dời sang khung 17h30 cô nhé. Cháu cảm ơn"
                 android:textColor="@color/student_text_primary"
                 android:textSize="12sp" />
 
@@ -437,7 +438,7 @@
                 android:layout_marginTop="2dp"
                 android:text="142/300 ký tự"
                 android:textColor="@color/student_text_muted"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
 
             <!-- Policy Box -->
             <LinearLayout
@@ -463,6 +464,7 @@
 
             <!-- Confirm Reschedule Button -->
             <Button
+                android:id="@+id/btn_confirm_reschedule"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="20dp"
@@ -474,6 +476,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tv_keep_old_appointment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"

@@ -284,11 +284,17 @@ public class StudentEkycFragment extends Fragment {
     private void extractStudentCardInfo(@NonNull Bitmap croppedBitmap) {
         if (!isAdded()) return;
 
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(requireContext(), "Vui lòng đăng nhập để xác thực thẻ sinh viên", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         if (loadingDialog != null && loadingDialog.isShowing()) {
             loadingDialog.dismiss();
         }
         loadingDialog = new AlertDialog.Builder(requireContext())
-                .setMessage("Đang nhận diện thông tin thẻ sinh viên...")
+                .setMessage("Đang xác thực thẻ sinh viên với hệ thống...")
                 .setView(new ProgressBar(requireContext()))
                 .setCancelable(false)
                 .create();
@@ -298,54 +304,47 @@ public class StudentEkycFragment extends Fragment {
         croppedBitmap.compress(Bitmap.CompressFormat.JPEG, 90, baos);
         byte[] jpegBytes = baos.toByteArray();
 
-        RequestBody requestBody = new MultipartBody.Builder()
-                .setType(MultipartBody.FORM)
-                .addFormDataPart("apikey", "K88796888888957")
-                .addFormDataPart("language", "vnm")
-                .addFormDataPart("OCREngine", "2")
-                .addFormDataPart("scale", "true")
-                .addFormDataPart("file", "student_card.jpg",
-                        RequestBody.create(jpegBytes, MediaType.parse("image/jpeg")))
-                .build();
+        RequestBody reqBody = RequestBody.create(jpegBytes, MediaType.parse("image/jpeg"));
+        MultipartBody.Part part = MultipartBody.Part.createFormData("card", "student_card.jpg", reqBody);
 
-        Request request = new Request.Builder()
-                .url("https://api.ocr.space/parse/image")
-                .post(requestBody)
-                .build();
+        RetrofitClient.getApiService().uploadStudentEkyc(token, part)
+                .enqueue(new retrofit2.Callback<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> call,
+                                           @NonNull retrofit2.Response<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> response) {
+                        if (!isAdded() || binding == null) return;
+                        if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
 
-        RetrofitClient.getHttpClient().newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
-                    if (!isAdded() || binding == null) return;
-                    if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
-                    Toast.makeText(requireContext(), "Lỗi kết nối OCR: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
-            }
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            java.util.Map<String, Object> d = response.body().getData();
+                            String name = d.get("full_name") != null ? String.valueOf(d.get("full_name")) : "—";
+                            String code = d.get("student_code") != null ? String.valueOf(d.get("student_code")) : "—";
+                            String uni = d.get("university") != null ? String.valueOf(d.get("university")) : "—";
+                            String year = d.get("academic_year") != null ? String.valueOf(d.get("academic_year")) : "—";
 
-            @Override
-            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                String body = response.body() != null ? response.body().string() : "";
-                if (!isAdded()) return;
-
-                String parsedText = "";
-                try {
-                    JSONArray results = new JSONObject(body).optJSONArray("ParsedResults");
-                    if (results != null && results.length() > 0) {
-                        parsedText = results.getJSONObject(0).optString("ParsedText", "");
+                            new AlertDialog.Builder(requireContext())
+                                    .setTitle("Xác thực thẻ sinh viên thành công")
+                                    .setMessage("Họ và tên: " + name + "\nMSSV: " + code
+                                            + "\nTrường: " + uni + "\nKhóa: " + year)
+                                    .setPositiveButton("Đóng", null)
+                                    .show();
+                        } else {
+                            String msg = (response.body() != null && response.body().getMessage() != null)
+                                    ? response.body().getMessage()
+                                    : "Không thể xác thực thẻ sinh viên (" + response.code() + ")";
+                            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
+                        }
                     }
-                } catch (Exception ignored) {
-                }
 
-                String finalRawText = parsedText;
-                requireActivity().runOnUiThread(() -> {
-                    if (!isAdded() || binding == null) return;
-                    if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
-                    applyParsedCardResult(finalRawText);
+                    @Override
+                    public void onFailure(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> call,
+                                          @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
+                        if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
+                        Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
                 });
-            }
-        });
     }
 
     /**

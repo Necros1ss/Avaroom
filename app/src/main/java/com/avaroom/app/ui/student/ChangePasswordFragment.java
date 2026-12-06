@@ -82,11 +82,12 @@ public class ChangePasswordFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Object>> call,
                                            @NonNull Response<ApiResponse<Object>> response) {
+                        if (!isAdded() || binding == null) return;
                         binding.btnSavePassword.setEnabled(true);
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                             Toast.makeText(requireContext(), "Đổi mật khẩu thành công. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
                             TokenManager.clearSession(requireContext());
-                            Navigation.findNavController(binding.getRoot()).popBackStack();
+                            TokenManager.redirectToLogin(requireContext());
                         } else {
                             String errorMsg = "Đổi mật khẩu thất bại";
                             if (response.code() == 401) {
@@ -100,6 +101,7 @@ public class ChangePasswordFragment extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         binding.btnSavePassword.setEnabled(true);
                         Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }

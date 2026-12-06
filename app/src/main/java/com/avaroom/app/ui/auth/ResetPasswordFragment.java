@@ -58,6 +58,7 @@ public class ResetPasswordFragment extends Fragment {
             RetrofitClient.getApiService().resetPassword(request).enqueue(new Callback<ApiResponse<Object>>() {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnSavePassword.setEnabled(true);
                     if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                         Toast.makeText(requireContext(), "Đổi mật khẩu thành công! Vui lòng đăng nhập lại.", Toast.LENGTH_LONG).show();
@@ -71,6 +72,7 @@ public class ResetPasswordFragment extends Fragment {
 
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnSavePassword.setEnabled(true);
                     Toast.makeText(requireContext(), "Lỗi mạng: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }

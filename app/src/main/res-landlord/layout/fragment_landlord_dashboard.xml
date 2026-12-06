@@ -43,7 +43,7 @@
                 android:paddingVertical="3dp"
                 android:text="CHỦ TRỌ"
                 android:textColor="@color/bg_white"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -61,7 +61,9 @@
                 android:layout_height="34dp"
                 android:padding="6dp"
                 android:src="@drawable/ic_bell"
-                app:tint="@color/landlord_ink" />
+                app:tint="@color/landlord_ink" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
             <ImageView
                 android:layout_width="32dp"
@@ -70,7 +72,9 @@
                 android:background="@drawable/bg_pill_dark"
                 android:padding="7dp"
                 android:src="@drawable/ic_nav_user"
-                app:tint="@color/bg_white" />
+                app:tint="@color/bg_white" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -298,7 +302,9 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:src="@drawable/ic_search"
-                    app:tint="@color/landlord_text_muted" />
+                    app:tint="@color/landlord_text_muted" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
                 <EditText
                     android:id="@+id/et_search_dashboard"
@@ -318,7 +324,9 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:src="@drawable/ic_tune"
-                    app:tint="@color/landlord_text_secondary" />
+                    app:tint="@color/landlord_text_secondary" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
             </LinearLayout>
 
             <!-- Filter Tabs -->

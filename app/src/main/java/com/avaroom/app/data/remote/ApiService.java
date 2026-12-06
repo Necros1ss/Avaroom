@@ -41,10 +41,6 @@ public interface ApiService {
     @POST("api/auth/login")
     Call<ApiResponse<AuthResponse>> login(@Body LoginRequest request);
 
-    // Overload login hỗ trợ Map request nếu có màn hình nào cần
-    @POST("api/auth/login")
-    Call<ApiResponse<Map<String, Object>>> loginWithMap(@Body Map<String, String> request);
-
     @POST("api/auth/forgot-password")
     Call<ApiResponse<Object>> forgotPassword(@Body ForgotPasswordRequest request);
 
@@ -64,7 +60,7 @@ public interface ApiService {
     Call<ApiResponse<Object>> logout(@Header("Authorization") String token, @Body Map<String, String> body);
 
     /** Đổi mật khẩu cho người dùng đã đăng nhập */
-    @POST("api/auth/change-password")
+    @PUT("api/auth/change-password")
     Call<ApiResponse<Object>> changePassword(
             @Header("Authorization") String token,
             @Body Map<String, String> body
@@ -100,6 +96,70 @@ public interface ApiService {
     Call<ApiResponse<Map<String, Object>>> updateStudentProfile(
             @Header("Authorization") String token,
             @Body Map<String, Object> body
+    );
+
+    /** Xác thực thẻ sinh viên qua Backend eKYC */
+    @Multipart
+    @POST("api/student/ekyc")
+    Call<ApiResponse<Map<String, Object>>> uploadStudentEkyc(
+            @Header("Authorization") String token,
+            @Part MultipartBody.Part card
+    );
+
+    /** Danh sách trường đại học */
+    @GET("api/universities")
+    Call<ApiResponse<List<Map<String, Object>>>> getUniversities(@Query("keyword") String keyword);
+
+    /** Gợi ý phòng bằng AI cho sinh viên */
+    @GET("api/recommendations/rooms")
+    Call<ApiResponse<Map<String, Object>>> getRecommendedRooms(
+            @Header("Authorization") String token,
+            @Query("limit") int limit
+    );
+
+    /** Lấy và cập nhật nhu cầu tìm phòng cho AI Gợi ý */
+    @GET("api/student/preferences")
+    Call<ApiResponse<Map<String, Object>>> getStudentPreferences(@Header("Authorization") String token);
+
+    @PUT("api/student/preferences")
+    Call<ApiResponse<Map<String, Object>>> updateStudentPreferences(
+            @Header("Authorization") String token,
+            @Body Map<String, Object> body
+    );
+
+    // ==================== ROOMMATE POSTS ====================
+    @GET("api/student/roommate-posts")
+    Call<ApiResponse<List<com.avaroom.app.data.model.response.RoommatePost>>> getRoommatePosts(
+            @Header("Authorization") String token,
+            @Query("search") String search,
+            @Query("gender") String gender,
+            @Query("max_price") Long maxPrice
+    );
+
+    @GET("api/student/roommate-posts/by-room/{roomId}")
+    Call<ApiResponse<com.avaroom.app.data.model.response.RoommatePost>> getMyRoommatePostByRoom(
+            @Header("Authorization") String token,
+            @Path("roomId") long roomId
+    );
+
+    @POST("api/student/roommate-posts")
+    Call<ApiResponse<com.avaroom.app.data.model.response.RoommatePost>> createRoommatePost(
+            @Header("Authorization") String token,
+            @Body com.avaroom.app.data.model.response.RoommatePost body
+    );
+
+    @PUT("api/student/roommate-posts/{id}")
+    Call<ApiResponse<com.avaroom.app.data.model.response.RoommatePost>> updateRoommatePost(
+            @Header("Authorization") String token,
+            @Path("id") long postId,
+            @Body com.avaroom.app.data.model.response.RoommatePost body
+    );
+
+    @PATCH("api/student/roommate-posts/{id}/status")
+    Call<ApiResponse<com.avaroom.app.data.model.response.RoommatePost>> updateRoommatePostStatus(
+            @Header("Authorization") String token,
+            @Path("id") long postId,
+            @Body Map<String, String> body
     );
 
     // ==================== STUDENT APPOINTMENTS ====================
@@ -149,7 +209,19 @@ public interface ApiService {
             @Body Map<String, String> body
     );
 
+    /** Đổi ngày/giờ lịch hẹn */
+    @PATCH("api/student/appointments/{id}/reschedule")
+    Call<ApiResponse<Map<String, Object>>> rescheduleStudentAppointment(
+            @Header("Authorization") String token,
+            @Path("id") long id,
+            @Body Map<String, String> body
+    );
+
     // ==================== LANDLORD ENDPOINTS ====================
+    // Public Landlord Profile (cho sinh viên xem)
+    @GET("api/landlord/public/{id}")
+    Call<ApiResponse<Map<String, Object>>> getPublicLandlordProfile(@Path("id") long landlordId);
+
     // Landlord Profile
     @GET("api/landlord/profile")
     Call<ApiResponse<LandlordProfileResponse>> getLandlordProfile(@Header("Authorization") String token);
@@ -159,7 +231,17 @@ public interface ApiService {
 
     // Landlord Stats
     @GET("api/landlord/stats")
-    Call<ApiResponse<Map<String, Object>>> getLandlordStats(@Header("Authorization") String token);
+    Call<ApiResponse<Map<String, Object>>> getLandlordStats(
+            @Header("Authorization") String token,
+            @Query("period") String period
+    );
+
+    @PATCH("api/landlord/appointments/{id}/reschedule")
+    Call<ApiResponse<Map<String, Object>>> rescheduleLandlordAppointment(
+            @Header("Authorization") String token,
+            @Path("id") long id,
+            @Body Map<String, String> body
+    );
 
     // Landlord Appointments
     @GET("api/landlord/appointments")
@@ -176,7 +258,7 @@ public interface ApiService {
 
     @Multipart
     @POST("api/landlord/ekyc")
-    Call<ApiResponse<EkycResponse>> uploadLandlordEkyc(
+    Call<ApiResponse<EkycResponse.EkycData>> uploadLandlordEkyc(
             @Header("Authorization") String token,
             @Part MultipartBody.Part frontImage,
             @Part MultipartBody.Part backImage
@@ -220,6 +302,29 @@ public interface ApiService {
     @GET("api/chat/unread-count")
     Call<ApiResponse<Map<String, Object>>> getUnreadCount(@Header("Authorization") String token);
 
+    // ==================== NOTIFICATIONS ENDPOINTS ====================
+    @GET("api/notifications")
+    Call<ApiResponse<Map<String, Object>>> getNotifications(
+            @Header("Authorization") String token,
+            @Query("page") int page,
+            @Query("limit") int limit
+    );
+
+    @PATCH("api/notifications/{id}/read")
+    Call<ApiResponse<Map<String, Object>>> markNotificationRead(
+            @Header("Authorization") String token,
+            @Path("id") long id
+    );
+
+    @PATCH("api/notifications/read-all")
+    Call<ApiResponse<Object>> markAllNotificationsRead(@Header("Authorization") String token);
+
+    @POST("api/notifications/device-token")
+    Call<ApiResponse<Object>> registerDeviceToken(
+            @Header("Authorization") String token,
+            @Body Map<String, String> body
+    );
+
     // ==================== ROOM ENDPOINTS ====================
 
     /**
@@ -259,6 +364,14 @@ public interface ApiService {
             @Header("Authorization") String token,
             @Path("id") long reviewId,
             @Body Map<String, String> body
+    );
+
+    /** Chủ trọ upload ảnh phòng trọ */
+    @Multipart
+    @POST("api/rooms/upload-images")
+    Call<ApiResponse<Map<String, Object>>> uploadRoomImages(
+            @Header("Authorization") String token,
+            @Part List<MultipartBody.Part> images
     );
 
     /** Chủ trọ tạo bài đăng phòng mới */

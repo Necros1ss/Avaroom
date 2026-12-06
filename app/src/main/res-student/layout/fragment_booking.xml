@@ -19,8 +19,8 @@
 
         <FrameLayout
             android:id="@+id/btn_back_booking"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -99,7 +99,9 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="match_parent"
                                     android:scaleType="centerCrop"
-                                    android:src="@drawable/student_img_room_1" />
+                                    android:src="@drawable/student_img_room_1" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
                                 <View
                                     android:layout_width="match_parent"
                                     android:layout_height="match_parent"
@@ -115,7 +117,7 @@
                                     android:paddingVertical="2dp"
                                     android:text="AVR-90412 • Mẫu"
                                     android:textColor="@color/student_white"
-                                    android:textSize="9sp" />
+                                    android:textSize="11sp" />
                             </FrameLayout>
                         </androidx.cardview.widget.CardView>
 
@@ -264,9 +266,9 @@
                             android:paddingVertical="10dp"
                             android:clickable="true"
                             android:focusable="true">
-                            <TextView android:id="@+id/tv_date_day_name_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hôm nay" android:textColor="#CCFFFFFF" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_day_name_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hôm nay" android:textColor="#CCFFFFFF" android:textSize="11sp" />
                             <TextView android:id="@+id/tv_date_number_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="13" android:textColor="@color/student_white" android:textSize="20sp" android:textStyle="bold" />
-                            <TextView android:id="@+id/tv_date_sub_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 3" android:textColor="#CCFFFFFF" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_sub_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 3" android:textColor="#CCFFFFFF" android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- Day 2 -->
@@ -282,9 +284,9 @@
                             android:paddingVertical="10dp"
                             android:clickable="true"
                             android:focusable="true">
-                            <TextView android:id="@+id/tv_date_day_name_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ngày mai" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_day_name_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ngày mai" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                             <TextView android:id="@+id/tv_date_number_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="14" android:textColor="@color/student_booking_text_dark" android:textSize="20sp" android:textStyle="bold" />
-                            <TextView android:id="@+id/tv_date_sub_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 4" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_sub_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 4" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- Day 3 -->
@@ -300,9 +302,9 @@
                             android:paddingVertical="10dp"
                             android:clickable="true"
                             android:focusable="true">
-                            <TextView android:id="@+id/tv_date_day_name_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Năm" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_day_name_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Năm" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                             <TextView android:id="@+id/tv_date_number_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="15" android:textColor="@color/student_booking_text_dark" android:textSize="20sp" android:textStyle="bold" />
-                            <TextView android:id="@+id/tv_date_sub_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 5" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_sub_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 5" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- Day 4 -->
@@ -318,9 +320,9 @@
                             android:paddingVertical="10dp"
                             android:clickable="true"
                             android:focusable="true">
-                            <TextView android:id="@+id/tv_date_day_name_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Sáu" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_day_name_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Sáu" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                             <TextView android:id="@+id/tv_date_number_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="16" android:textColor="@color/student_booking_text_dark" android:textSize="20sp" android:textStyle="bold" />
-                            <TextView android:id="@+id/tv_date_sub_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 6" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_sub_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 6" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- Day 5 -->
@@ -336,9 +338,9 @@
                             android:paddingVertical="10dp"
                             android:clickable="true"
                             android:focusable="true">
-                            <TextView android:id="@+id/tv_date_day_name_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Bảy" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_day_name_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Bảy" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                             <TextView android:id="@+id/tv_date_number_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="17" android:textColor="@color/student_booking_text_dark" android:textSize="20sp" android:textStyle="bold" />
-                            <TextView android:id="@+id/tv_date_sub_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 7" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" />
+                            <TextView android:id="@+id/tv_date_sub_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Th 7" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </HorizontalScrollView>
@@ -400,7 +402,7 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌅" android:textSize="12sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="SÁNG" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="SÁNG" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -447,7 +449,7 @@
                                 android:paddingVertical="10dp"
                                 android:text="Kín lịch"
                                 android:textColor="@color/student_booking_disabled"
-                                android:textSize="10sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- CHIỀU -->
@@ -458,8 +460,8 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="CHIỀU" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" android:textStyle="bold" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Giờ tan trường" android:textColor="@color/student_booking_accent_red" android:textSize="10sp" />
+                            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="CHIỀU" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Giờ tan trường" android:textColor="@color/student_booking_accent_red" android:textSize="11sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -536,7 +538,7 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="12sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="TỐI" android:textColor="@color/student_booking_text_muted" android:textSize="10sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="TỐI" android:textColor="@color/student_booking_text_muted" android:textSize="11sp" android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -583,7 +585,7 @@
                                 android:paddingVertical="10dp"
                                 android:text="--:--"
                                 android:textColor="@color/student_booking_disabled"
-                                android:textSize="10sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
@@ -666,7 +668,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Sinh viên • Tài khoản đã xác thực"
                                     android:textColor="@color/student_booking_text_muted"
-                                    android:textSize="10sp" />
+                                    android:textSize="11sp" />
                             </LinearLayout>
 
                             <TextView
@@ -678,7 +680,7 @@
                                 android:paddingVertical="4dp"
                                 android:text="Tự điền"
                                 android:textColor="@color/student_booking_text_dark"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -689,7 +691,7 @@
                             android:layout_marginTop="16dp"
                             android:text="Lời nhắn gửi chủ trọ (Tùy chọn):"
                             android:textColor="@color/student_booking_text_muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
 
                         <EditText
                             android:id="@+id/et_booking_message"

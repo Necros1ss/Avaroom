@@ -1,17 +1,35 @@
 package com.avaroom.app.ui.student;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+
 import com.avaroom.app.R;
+import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.AppointmentResponse;
+import com.avaroom.app.data.remote.RetrofitClient;
+import com.avaroom.app.utils.TokenManager;
+
+import java.text.NumberFormat;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class AppointmentDetailFragment extends Fragment {
+
+    private AppointmentResponse currentAppt;
 
     @Nullable
     @Override
@@ -23,39 +41,121 @@ public class AppointmentDetailFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Back button ==> Navigate up
+        if (getArguments() != null) {
+            currentAppt = (AppointmentResponse) getArguments().getSerializable("appointment_data");
+            long apptId = getArguments().getLong("appointment_id", currentAppt != null ? currentAppt.getId() : -1L);
+            if (currentAppt != null) bindAppointment(view, currentAppt);
+            if (apptId > 0) loadAppointmentDetail(view, apptId);
+        }
+
         View btnBack = view.findViewById(R.id.btn_back_appointment_detail);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         }
 
-        // Room detail card / 360 view
+        View.OnClickListener openRoomDetail = v -> {
+            long roomId = currentAppt != null && currentAppt.getRoom() != null ? currentAppt.getRoom().getId() : -1L;
+            if (roomId <= 0) {
+                Toast.makeText(requireContext(), "Không tìm thấy mã phòng", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Bundle args = new Bundle();
+            args.putLong("room_id", roomId);
+            Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_roomDetail, args);
+        };
+
         View cardRoom = view.findViewById(R.id.card_room_detail_appointment);
-        if (cardRoom != null) {
-            cardRoom.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_roomDetail));
-        }
+        if (cardRoom != null) cardRoom.setOnClickListener(openRoomDetail);
 
         View btn360 = view.findViewById(R.id.btn_view_360);
-        if (btn360 != null) {
-            btn360.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_roomDetail));
-        }
+        if (btn360 != null) btn360.setOnClickListener(openRoomDetail);
 
-        // Directions map
         View btnMap = view.findViewById(R.id.btn_directions_map);
         if (btnMap != null) {
             btnMap.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_map));
         }
 
-        // Call host
         View btnCall = view.findViewById(R.id.btn_call_host_detail);
         if (btnCall != null) {
-            btnCall.setOnClickListener(v -> Toast.makeText(requireContext(), "Đang kết nối gọi cho chủ trọ...", Toast.LENGTH_SHORT).show());
+            btnCall.setOnClickListener(v -> {
+                String phone = currentAppt != null && currentAppt.getLandlord() != null
+                        ? currentAppt.getLandlord().getPhoneNumber() : null;
+                if (phone != null && !phone.trim().isEmpty()) {
+                    startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.trim())));
+                } else {
+                    Toast.makeText(requireContext(), "Chủ trọ chưa cập nhật số điện thoại", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
 
-        // Chat host
         View btnChat = view.findViewById(R.id.btn_chat_host_detail);
         if (btnChat != null) {
-            btnChat.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_chat));
+            btnChat.setOnClickListener(v -> {
+                long landlordId = currentAppt != null && currentAppt.getLandlord() != null ? currentAppt.getLandlord().getId() : -1L;
+                long roomId = currentAppt != null && currentAppt.getRoom() != null ? currentAppt.getRoom().getId() : -1L;
+                String partnerName = currentAppt != null && currentAppt.getLandlord() != null ? currentAppt.getLandlord().getFullName() : "Chủ trọ";
+                String roomTitle = currentAppt != null && currentAppt.getRoom() != null ? currentAppt.getRoom().getTitle() : "";
+                com.avaroom.app.utils.RoomActionHelper.openChatWithLandlord(
+                        this, landlordId, roomId, partnerName, roomTitle, R.id.action_appointmentDetail_to_chat);
+            });
+        }
+    }
+
+    private void loadAppointmentDetail(View view, long id) {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || token.isEmpty()) return;
+        RetrofitClient.getApiService().getStudentAppointmentDetail(token, id)
+                .enqueue(new Callback<ApiResponse<AppointmentResponse>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<AppointmentResponse>> call,
+                                           @NonNull Response<ApiResponse<AppointmentResponse>> response) {
+                        if (!isAdded() || getView() == null) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                            currentAppt = response.body().getData();
+                            bindAppointment(view, currentAppt);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<AppointmentResponse>> call, @NonNull Throwable t) {}
+                });
+    }
+
+    private void bindAppointment(View view, AppointmentResponse appt) {
+        TextView tvStatus = view.findViewById(R.id.tv_appt_detail_status);
+        TextView tvCode = view.findViewById(R.id.tv_appt_detail_code);
+        TextView tvTime = view.findViewById(R.id.tv_appt_detail_time);
+        TextView tvDate = view.findViewById(R.id.tv_appt_detail_date);
+        TextView tvRoomTitle = view.findViewById(R.id.tv_appt_detail_room_title);
+        TextView tvPrice = view.findViewById(R.id.tv_appt_detail_price);
+        TextView tvAddress = view.findViewById(R.id.tv_appt_detail_address);
+
+        if (tvStatus != null) {
+            String st = appt.getStatus() != null ? appt.getStatus() : "";
+            switch (st) {
+                case "CONFIRMED": tvStatus.setText("Chủ trọ đã xác nhận"); break;
+                case "PENDING": tvStatus.setText("Đang chờ xác nhận"); break;
+                case "COMPLETED": tvStatus.setText("Đã hoàn thành"); break;
+                case "CANCELLED": tvStatus.setText("Đã hủy"); break;
+                case "REJECTED": tvStatus.setText("Bị từ chối"); break;
+                default: tvStatus.setText(st); break;
+            }
+        }
+        if (tvCode != null) tvCode.setText("#AVR-" + appt.getId());
+        if (tvTime != null) {
+            String start = appt.getStartTime() != null ? appt.getStartTime() : "--:--";
+            tvTime.setText(start.length() >= 5 ? start.substring(0, 5) : start);
+        }
+        if (tvDate != null) {
+            tvDate.setText(appt.getAppointmentDate() != null ? appt.getAppointmentDate() : "");
+        }
+        if (appt.getRoom() != null) {
+            if (tvRoomTitle != null && appt.getRoom().getTitle() != null) tvRoomTitle.setText(appt.getRoom().getTitle());
+            if (tvAddress != null && appt.getRoom().getAddress() != null) tvAddress.setText(appt.getRoom().getAddress());
+            if (tvPrice != null && appt.getRoom().getPrice() > 0) {
+                long p = (long) appt.getRoom().getPrice();
+                tvPrice.setText(NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(p) + "đ");
+            }
         }
     }
 }

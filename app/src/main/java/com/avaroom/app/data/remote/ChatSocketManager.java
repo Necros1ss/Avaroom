@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-import io.socket.client.Ack;
+import io.socket.client.AckWithTimeout;
 import io.socket.client.IO;
 import io.socket.client.Socket;
 import retrofit2.Call;
@@ -90,6 +90,13 @@ public final class ChatSocketManager {
 
     public boolean isConnected() {
         return socket != null && socket.connected();
+    }
+
+    /** Kết nối lại bằng JWT mới sau khi refresh token nếu socket đã từng được khởi tạo. */
+    public synchronized void reconnectIfInitialized(@NonNull Context context) {
+        if (socket != null) {
+            ensureConnected(context);
+        }
     }
 
     /** Đảm bảo Socket.IO đang kết nối bằng JWT của user hiện tại. */
@@ -215,16 +222,24 @@ public final class ChatSocketManager {
                 JSONObject payload = new JSONObject();
                 payload.put("conversation_id", conversationId);
                 payload.put("content", content);
-                socket.emit("send_message", payload, (Ack) args -> {
-                    JSONObject res = (args != null && args.length > 0 && args[0] instanceof JSONObject)
-                            ? (JSONObject) args[0] : null;
-                    if (res != null && res.optBoolean("success", false)) {
-                        JSONObject data = res.optJSONObject("data");
-                        Map<String, Object> msgMap = data != null ? jsonToMessageMap(data) : null;
-                        mainHandler.post(() -> callback.onResult(msgMap, null));
-                    } else {
-                        String msg = res != null ? res.optString("message", "") : "";
-                        sendMessageViaRest(conversationId, content, callback, msg);
+                socket.emit("send_message", payload, new AckWithTimeout(8000) {
+                    @Override
+                    public void onSuccess(Object... args) {
+                        JSONObject res = (args != null && args.length > 0 && args[0] instanceof JSONObject)
+                                ? (JSONObject) args[0] : null;
+                        if (res != null && res.optBoolean("success", false)) {
+                            JSONObject data = res.optJSONObject("data");
+                            Map<String, Object> msgMap = data != null ? jsonToMessageMap(data) : null;
+                            mainHandler.post(() -> callback.onResult(msgMap, null));
+                        } else {
+                            String msg = res != null ? res.optString("message", "Gửi tin nhắn thất bại") : "Gửi tin nhắn thất bại";
+                            mainHandler.post(() -> callback.onResult(null, msg));
+                        }
+                    }
+
+                    @Override
+                    public void onTimeout() {
+                        sendMessageViaRest(conversationId, content, callback, null);
                     }
                 });
                 return;
@@ -293,6 +308,14 @@ public final class ChatSocketManager {
         s.on(Socket.EVENT_DISCONNECT, args -> mainHandler.post(() -> {
             for (Listener l : listeners) l.onDisconnected();
         }));
+
+        s.on(Socket.EVENT_CONNECT_ERROR, args -> {
+            if (appContext == null) return;
+            String latest = TokenManager.getAccessToken(appContext);
+            if (latest != null && !latest.isEmpty() && !latest.equals(currentToken)) {
+                ensureConnected(appContext);
+            }
+        });
 
         s.on("new_message", args -> {
             if (args == null || args.length == 0 || !(args[0] instanceof JSONObject)) return;

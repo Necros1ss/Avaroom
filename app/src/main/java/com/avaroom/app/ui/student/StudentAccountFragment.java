@@ -17,19 +17,28 @@ import androidx.navigation.Navigation;
 import com.avaroom.app.MainActivity;
 import com.avaroom.app.R;
 import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.AppointmentResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentStudentAccountBinding;
+import com.avaroom.app.utils.TokenManager;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public class StudentAccountFragment extends Fragment {
 
     private FragmentStudentAccountBinding binding;
+    private final List<AppointmentResponse> rentingAppointments = new ArrayList<>();
+    private RoommatePostViewModel roommateViewModel;
 
     @Nullable
     @Override
@@ -58,14 +67,42 @@ public class StudentAccountFragment extends Fragment {
 
         // Click Đang thuê
         if (binding.cardStatRenting != null) {
-            binding.cardStatRenting.setOnClickListener(v ->
+            binding.cardStatRenting.setOnClickListener(v -> {
+                if (rentingAppointments.isEmpty()) {
                     new AlertDialog.Builder(requireContext())
                             .setTitle("Phòng đang thuê")
                             .setMessage("Bạn chưa có phòng đang thuê nào.")
                             .setPositiveButton("Tìm phòng", (d, w) ->
                                     Navigation.findNavController(v).navigate(R.id.studentHomeFragment))
                             .setNegativeButton("Đóng", null)
-                            .show());
+                            .show();
+                    return;
+                }
+                if (roommateViewModel == null) {
+                    roommateViewModel = new androidx.lifecycle.ViewModelProvider(requireActivity())
+                            .get(RoommatePostViewModel.class);
+                }
+                AppointmentResponse.AppointmentRoom firstRoom = rentingAppointments.get(0).getRoom();
+                String token = TokenManager.getToken(requireContext());
+                if (token == null || token.isEmpty()) {
+                    showMyRentedSheet(v, firstRoom, roommateViewModel.getCachedActivePost(firstRoom.getId()));
+                    return;
+                }
+                roommateViewModel.fetchRoommatePostByRoom(token, firstRoom.getId(),
+                        new RoommatePostViewModel.ActionCallback() {
+                            @Override
+                            public void onSuccess(@Nullable com.avaroom.app.data.model.response.RoommatePost post) {
+                                if (!isAdded() || getView() == null) return;
+                                showMyRentedSheet(v, firstRoom, post);
+                            }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                if (!isAdded() || getView() == null) return;
+                                showMyRentedSheet(v, firstRoom, roommateViewModel.getCachedActivePost(firstRoom.getId()));
+                            }
+                        });
+            });
         }
 
         // Click eKYC Menu
@@ -152,19 +189,38 @@ public class StudentAccountFragment extends Fragment {
                 });
 
         RetrofitClient.getApiService().getStudentAppointments(token, null, 1, 50)
-                .enqueue(new Callback<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData>() {
+                .enqueue(new Callback<AppointmentResponse.AppointmentsListData>() {
                     @Override
-                    public void onResponse(@NonNull Call<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData> call,
-                                           @NonNull Response<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData> response) {
+                    public void onResponse(@NonNull Call<AppointmentResponse.AppointmentsListData> call,
+                                           @NonNull Response<AppointmentResponse.AppointmentsListData> response) {
                         if (binding == null || !isAdded()) return;
                         if (response.isSuccessful() && response.body() != null) {
-                            int count = response.body().getData() != null ? response.body().getData().size() : 0;
-                            binding.tvStatAppointmentsCount.setText(String.format(java.util.Locale.getDefault(), "%02d", count));
+                            List<AppointmentResponse> list = response.body().getData();
+                            int count = list != null ? list.size() : 0;
+                            binding.tvStatAppointmentsCount.setText(String.format(Locale.getDefault(), "%02d", count));
+
+                            // shortcut: derives renting rooms from COMPLETED appointments whose room_status is RENTED (up to 50); switch to a contracts table when added
+                            rentingAppointments.clear();
+                            Set<Long> seenRoomIds = new HashSet<>();
+                            if (list != null) {
+                                for (AppointmentResponse appt : list) {
+                                    AppointmentResponse.AppointmentRoom r = appt.getRoom();
+                                    if ("COMPLETED".equals(appt.getStatus())
+                                            && r != null
+                                            && "RENTED".equals(r.getRoomStatus())
+                                            && seenRoomIds.add(r.getId())) {
+                                        rentingAppointments.add(appt);
+                                    }
+                                }
+                            }
+                            if (binding.tvStatRentingCount != null) {
+                                binding.tvStatRentingCount.setText(String.format(Locale.getDefault(), "%02d", rentingAppointments.size()));
+                            }
                         }
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentsListData> call, @NonNull Throwable t) {}
+                    public void onFailure(@NonNull Call<AppointmentResponse.AppointmentsListData> call, @NonNull Throwable t) {}
                 });
     }
 
@@ -205,7 +261,7 @@ public class StudentAccountFragment extends Fragment {
                             studentInfo += (studentInfo.isEmpty() ? "" : " • ") + "Niên khóa: " + academicYear;
                         }
                         binding.tvUniversityInfo.setText(studentInfo.isEmpty()
-                                ? "Thông tin học tập chưa cập nhật" : studentInfo);
+                                ? "Chưa xác thực thẻ sinh viên" : studentInfo);
                     }
                 } else {
                     // Fallback: đọc từ SharedPreferences nếu API không trả dữ liệu
@@ -237,6 +293,63 @@ public class StudentAccountFragment extends Fragment {
 
     private String stringValue(Object value) {
         return value instanceof String ? ((String) value).trim() : "";
+    }
+
+    private void showMyRentedSheet(View v,
+                                   @NonNull AppointmentResponse.AppointmentRoom firstRoom,
+                                   @Nullable com.avaroom.app.data.model.response.RoommatePost activePost) {
+        MyRentedRoomBottomSheet.show(requireContext(), firstRoom, activePost,
+                new MyRentedRoomBottomSheet.Actions() {
+                    @Override
+                    public void onOpenCreateRoommatePost() {
+                        openRoommatePostScreen(v, firstRoom, false);
+                    }
+
+                    @Override
+                    public void onOpenEditRoommatePost() {
+                        openRoommatePostScreen(v, firstRoom, true);
+                    }
+
+                    @Override
+                    public void onConfirmCloseRoommatePost(@NonNull Runnable onClosedSuccess) {
+                        String token = TokenManager.getToken(requireContext());
+                        if (token == null || activePost == null) return;
+                        roommateViewModel.updatePostStatus(token, activePost.getId(), firstRoom.getId(),
+                                com.avaroom.app.data.model.response.RoommatePost.Status.CLOSED,
+                                new RoommatePostViewModel.ActionCallback() {
+                                    @Override
+                                    public void onSuccess(@Nullable com.avaroom.app.data.model.response.RoommatePost post) {
+                                        if (!isAdded()) return;
+                                        onClosedSuccess.run();
+                                        Toast.makeText(requireContext(), "Đã đóng tin tìm bạn ở ghép!", Toast.LENGTH_SHORT).show();
+                                    }
+
+                                    @Override
+                                    public void onError(@NonNull String message) {
+                                        if (!isAdded()) return;
+                                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                    }
+
+                    @Override
+                    public void onViewAppointments() {
+                        if (isAdded() && getView() != null) {
+                            Navigation.findNavController(v).navigate(R.id.action_account_to_appointments);
+                        }
+                    }
+                });
+    }
+
+    private void openRoommatePostScreen(View v, @Nullable AppointmentResponse.AppointmentRoom room, boolean isEdit) {
+        if (!isAdded() || getView() == null || room == null) return;
+        Bundle args = new Bundle();
+        args.putLong("room_id", room.getId());
+        args.putString("room_title", room.getTitle() != null ? room.getTitle() : "Phòng đang thuê");
+        args.putString("room_address", room.getAddress() != null ? room.getAddress() : "");
+        args.putLong("room_price", Math.round(room.getPrice()));
+        args.putBoolean("is_edit_mode", isEdit);
+        Navigation.findNavController(v).navigate(R.id.action_account_to_createRoommatePost, args);
     }
 
     @Override
