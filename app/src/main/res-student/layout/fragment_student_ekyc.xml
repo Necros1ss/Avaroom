@@ -24,8 +24,8 @@
 
             <FrameLayout
                 android:id="@+id/btn_back_ekyc"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/student_detail_bg_card_highlight"
                 android:backgroundTint="#E5EEFF">
                 <TextView
@@ -100,7 +100,9 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:scaleType="centerCrop"
-                                android:src="@drawable/student_img_room_1" />
+                                android:src="@drawable/student_img_room_1" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
                             <TextView
                                 android:layout_width="18dp"
                                 android:layout_height="18dp"
@@ -125,7 +127,7 @@
                                 android:id="@+id/tv_student_name"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Nguyễn Thanh Tùng"
+                                android:text="Đang tải hồ sơ..."
                                 android:textColor="@color/student_text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -135,7 +137,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="K66 Viện CNTT • ĐH Bách Khoa Hà Nội"
+                                android:text="Thông tin học tập chưa cập nhật"
                                 android:textColor="@color/student_text_secondary"
                                 android:textSize="11sp" />
 
@@ -145,13 +147,14 @@
                                 android:layout_marginTop="6dp"
                                 android:orientation="horizontal">
                                 <TextView
+                                    android:id="@+id/tv_student_code"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:background="@drawable/student_bg_chip_outline"
                                     android:backgroundTint="#EFF4FF"
                                     android:paddingHorizontal="8dp"
                                     android:paddingVertical="2dp"
-                                    android:text="MSSV: 20210892"
+                                    android:text="MSSV: —"
                                     android:textColor="@color/student_text_primary"
                                     android:textSize="10sp"
                                     android:textStyle="bold" />
@@ -397,7 +400,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:text="NGUYỄN THANH TÙNG"
+                            android:text="Chưa cập nhật"
                             android:textColor="@color/student_text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -420,10 +423,11 @@
                                 android:textColor="@color/student_text_muted"
                                 android:textSize="11sp" />
                             <TextView
+                                android:id="@+id/tv_personal_student_code"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="001204******"
+                                android:text="—"
                                 android:textColor="@color/student_text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -436,14 +440,15 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Ngày sinh"
+                                android:text="Email"
                                 android:textColor="@color/student_text_muted"
                                 android:textSize="11sp" />
                             <TextView
+                                android:id="@+id/tv_personal_email"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="15/08/2003"
+                                android:text="Chưa cập nhật"
                                 android:textColor="@color/student_text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -463,14 +468,15 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Quê quán"
+                                android:text="Số điện thoại"
                                 android:textColor="@color/student_text_muted"
                                 android:textSize="11sp" />
                             <TextView
+                                android:id="@+id/tv_personal_phone"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="Hải Phòng"
+                                android:text="Chưa cập nhật"
                                 android:textColor="@color/student_text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -483,14 +489,15 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Nơi thường trú"
+                                android:text="Niên khóa"
                                 android:textColor="@color/student_text_muted"
                                 android:textSize="11sp" />
                             <TextView
+                                android:id="@+id/tv_personal_academic_year"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="Hai Bà Trưng, Hà Nội"
+                                android:text="Chưa cập nhật"
                                 android:textColor="@color/student_text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />

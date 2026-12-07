@@ -19,8 +19,8 @@
 
         <FrameLayout
             android:id="@+id/btn_close_success"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -236,7 +236,9 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="match_parent"
                                     android:scaleType="centerCrop"
-                                    android:src="@drawable/student_img_room_1" />
+                                    android:src="@drawable/student_img_room_1" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
                             </androidx.cardview.widget.CardView>
 
                             <LinearLayout
@@ -334,7 +336,9 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="match_parent"
                                     android:scaleType="centerCrop"
-                                    tools:src="@tools:sample/avatars" />
+                                    tools:src="@tools:sample/avatars" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
                             </androidx.cardview.widget.CardView>
 
                             <LinearLayout

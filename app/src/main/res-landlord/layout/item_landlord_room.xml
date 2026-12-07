@@ -62,7 +62,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/room_studio" />
+                    android:src="@drawable/room_studio" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
                 <TextView
                     android:id="@+id/tv_room_area"

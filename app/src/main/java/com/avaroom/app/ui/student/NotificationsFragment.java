@@ -29,7 +29,6 @@ public class NotificationsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         binding.btnBackNotif.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
-
         controller = new NotificationScreenController(
                 this,
                 binding.rvNotifications,

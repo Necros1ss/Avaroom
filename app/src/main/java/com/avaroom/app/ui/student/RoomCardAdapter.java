@@ -15,7 +15,9 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Adapter hiển thị danh sách phòng trọ tại trang chủ Sinh viên.
@@ -29,10 +31,28 @@ public class RoomCardAdapter extends RecyclerView.Adapter<RoomCardAdapter.RoomVi
     }
 
     private final List<RoomResponse> rooms = new ArrayList<>();
+    private final Set<Long> savedRoomIds = new HashSet<>();
     private final OnRoomClickListener listener;
 
     public RoomCardAdapter(OnRoomClickListener listener) {
         this.listener = listener;
+    }
+
+    public void setSavedRoomIds(Set<Long> ids) {
+        savedRoomIds.clear();
+        if (ids != null) savedRoomIds.addAll(ids);
+        notifyDataSetChanged();
+    }
+
+    public void setRoomSaved(long roomId, boolean isSaved) {
+        if (isSaved) savedRoomIds.add(roomId);
+        else savedRoomIds.remove(roomId);
+        for (int i = 0; i < rooms.size(); i++) {
+            if (rooms.get(i).getId() == roomId) {
+                notifyItemChanged(i);
+                break;
+            }
+        }
     }
 
     public void setRooms(List<RoomResponse> newRooms) {
@@ -124,10 +144,15 @@ public class RoomCardAdapter extends RecyclerView.Adapter<RoomCardAdapter.RoomVi
 
             // Click nút lưu ❤️
             if (btnSave != null) {
+                boolean isSaved = savedRoomIds.contains(room.getId());
+                btnSave.setText(isSaved ? "❤️" : "🤍");
                 btnSave.setOnClickListener(v -> {
-                    boolean nowSaved = "❤️".equals(btnSave.getText().toString());
-                    btnSave.setText(nowSaved ? "🤍" : "❤️");
-                    if (listener != null) listener.onSaveToggle(room, !nowSaved);
+                    boolean nowSaved = savedRoomIds.contains(room.getId());
+                    boolean willSave = !nowSaved;
+                    if (willSave) savedRoomIds.add(room.getId());
+                    else savedRoomIds.remove(room.getId());
+                    btnSave.setText(willSave ? "❤️" : "🤍");
+                    if (listener != null) listener.onSaveToggle(room, willSave);
                 });
             }
         }

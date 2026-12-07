@@ -119,6 +119,15 @@ public class TokenManager {
     /** Cập nhật access token sau khi refresh thành công. */
     public static void updateAccessToken(Context context, String accessToken) {
         getPrefs(context).edit().putString(KEY_ACCESS_TOKEN, accessToken).apply();
+        ChatSocketManager.getInstance().reconnectIfInitialized(context);
+    }
+
+    /** Cập nhật thông tin hồ sơ cơ bản lưu cục bộ. */
+    public static void updateUserProfile(Context context, String fullName, String email) {
+        SharedPreferences.Editor editor = getPrefs(context).edit();
+        if (fullName != null) editor.putString(KEY_USER_NAME, fullName);
+        if (email != null) editor.putString(KEY_USER_EMAIL, email);
+        editor.apply();
     }
 
     /** Xóa toàn bộ session khi đăng xuất. */
@@ -150,5 +159,23 @@ public class TokenManager {
     public static boolean isLoggedIn(Context context) {
         String token = getAccessToken(context);
         return token != null && !token.isEmpty();
+    }
+
+    /** Kiểm tra đã đăng nhập đúng role; nếu không thì đưa về MainActivity. */
+    public static boolean requireRole(Activity activity, String expectedRole) {
+        if (isLoggedIn(activity) && expectedRole.equalsIgnoreCase(getUserRole(activity))) {
+            return true;
+        }
+        redirectToLogin(activity);
+        activity.finish();
+        return false;
+    }
+
+    /** Đưa người dùng về MainActivity với task mới (dùng khi 401 hoặc sai role). */
+    public static void redirectToLogin(Context context) {
+        if (context == null) return;
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        context.startActivity(intent);
     }
 }

@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T07:55:00.000Z",
+  "title": "Design System: Avaroom",
+  "extensions": {
+    "colorMeta": {
+      "deep-navy": {
+        "role": "primary",
+        "displayName": "Deep Navy",
+        "canonical": "#0D1C2E",
+        "tonalRamp": ["#050B12", "#091420", "#0D1C2E", "#1C334D", "#335273", "#5C7C9E", "#A3BBD4", "#E6EFF8"]
+      },
+      "ink-black": {
+        "role": "primary",
+        "displayName": "Ink Black",
+        "canonical": "#040505",
+        "tonalRamp": ["#040505", "#141618", "#26292D", "#40444A", "#636870", "#8D939C", "#C2C6CC", "#ECEEF0"]
+      },
+      "price-crimson": {
+        "role": "secondary",
+        "displayName": "Price Crimson",
+        "canonical": "#B51822",
+        "tonalRamp": ["#4A080C", "#780E15", "#B51822", "#D6333E", "#E8616A", "#F2949A", "#FBC7CA", "#FFF0F1"]
+      },
+      "blush-tint": {
+        "role": "secondary",
+        "displayName": "Blush Tint",
+        "canonical": "#FFDAD7",
+        "tonalRamp": ["#5C1A16", "#8A2B24", "#B8443B", "#D96D65", "#ED9B95", "#F8BEB9", "#FFDAD7", "#FFF3F2"]
+      },
+      "verified-emerald": {
+        "role": "tertiary",
+        "displayName": "Verified Emerald",
+        "canonical": "#10B981",
+        "tonalRamp": ["#043B29", "#075E41", "#0A875D", "#10B981", "#38CC99", "#74DFBA", "#B5F0DC", "#E9FBF5"]
+      },
+      "emerald-tint": {
+        "role": "tertiary",
+        "displayName": "Emerald Tint",
+        "canonical": "#DCFCE7",
+        "tonalRamp": ["#0D4523", "#186E39", "#289953", "#49BE75", "#7ED89F", "#B0ECC5", "#DCFCE7", "#F2FEF6"]
+      },
+      "rating-amber": {
+        "role": "tertiary",
+        "displayName": "Rating Amber",
+        "canonical": "#F59E0B",
+        "tonalRamp": ["#4D2F02", "#7D4E04", "#B57307", "#F59E0B", "#F9B63E", "#FCD07D", "#FDE6B8", "#FFF8EB"]
+      },
+      "ice-tint": {
+        "role": "tertiary",
+        "displayName": "Ice Tint",
+        "canonical": "#EFF4FF",
+        "tonalRamp": ["#13244A", "#1E3A78", "#2E54A8", "#4D74CC", "#7B9CE3", "#B0C6F5", "#DCE8FF", "#EFF4FF"]
+      },
+      "warm-cream": {
+        "role": "neutral",
+        "displayName": "Warm Cream",
+        "canonical": "#FDF9F2",
+        "tonalRamp": ["#332E26", "#544C40", "#7A7060", "#A19685", "#C4B9A8", "#E0D8CA", "#F2ECE1", "#FDF9F2"]
+      },
+      "cool-ice": {
+        "role": "neutral",
+        "displayName": "Cool Ice",
+        "canonical": "#F8F9FF",
+        "tonalRamp": ["#202330", "#393E54", "#585F7D", "#7D85A6", "#A4ACC9", "#CAD0E6", "#E6EAFA", "#F8F9FF"]
+      },
+      "surface-white": {
+        "role": "neutral",
+        "displayName": "Surface White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#242424", "#454545", "#6B6B6B", "#919191", "#B5B5B5", "#D6D6D6", "#F0F0F0", "#FFFFFF"]
+      },
+      "text-charcoal": {
+        "role": "neutral",
+        "displayName": "Text Charcoal",
+        "canonical": "#1A202C",
+        "tonalRamp": ["#0C0F14", "#1A202C", "#2D3748", "#4A5568", "#718096", "#A0AEC0", "#CBD5E0", "#EDF2F7"]
+      },
+      "text-slate": {
+        "role": "neutral",
+        "displayName": "Text Slate",
+        "canonical": "#45474C",
+        "tonalRamp": ["#1A1B1D", "#2E3033", "#45474C", "#62656B", "#85888F", "#ABAEB5", "#D1D3D8", "#F0F1F3"]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "#718096",
+        "tonalRamp": ["#1F2630", "#36404F", "#526075", "#718096", "#93A0B3", "#B5BFC9", "#D7DEE6", "#F2F5F8"]
+      },
+      "border-warm": {
+        "role": "neutral",
+        "displayName": "Border Warm",
+        "canonical": "#E6E2DB",
+        "tonalRamp": ["#302D29", "#524D46", "#787268", "#9E978B", "#C2BBB0", "#D9D4CB", "#E6E2DB", "#F7F5F2"]
+      },
+      "border-cool": {
+        "role": "neutral",
+        "displayName": "Border Cool",
+        "canonical": "#E2E8F0",
+        "tonalRamp": ["#212833", "#3B4657", "#5A6980", "#7F90A8", "#A6B5C9", "#C9D4E3", "#E2E8F0", "#F5F7FA"]
+      },
+      "chip-mist": {
+        "role": "neutral",
+        "displayName": "Chip Mist",
+        "canonical": "#F0F4F8",
+        "tonalRamp": ["#1F2830", "#384654", "#576B7D", "#7C92A6", "#A5B8C9", "#CAD7E3", "#E2EAF2", "#F0F4F8"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Onboarding headlines (28sp) and top-level screen titles (24sp)." },
+      "headline": { "displayName": "Headline", "purpose": "Section headers and major card group titles." },
+      "title": { "displayName": "Title", "purpose": "Room card titles, primary button labels, and modal titles." },
+      "body": { "displayName": "Body", "purpose": "Primary descriptions, listing details, and form inputs." },
+      "label": { "displayName": "Label", "purpose": "Bottom navigation labels, pill chips, verified badges, and uppercase eyebrows." }
+    },
+    "shadows": [
+      { "name": "subtle-card-lift", "value": "0 2px 6px rgba(13, 28, 46, 0.06)", "purpose": "2dp elevation for static preview cards and onboarding hero cards." },
+      { "name": "interactive-listing-lift", "value": "0 6px 16px rgba(13, 28, 46, 0.10)", "purpose": "6dp elevation for tappable room listing cards in discovery feeds." },
+      { "name": "persistent-bar-lift", "value": "0 -2px 12px rgba(13, 28, 46, 0.08)", "purpose": "8dp elevation for the 60dp bottom navigation bar and sticky CTA bars." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Standard Android Material transition easing for ripples, sheets, and tab switches." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-compact", "value": "360px" },
+      { "name": "mobile-standard", "value": "412px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width Deep Navy CTA for onboarding, auth, booking, and listing submission.",
+      "html": "<button class=\"ds-btn-primary\">Tiếp tục →</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 320px; height: 54px; padding: 0 20px; background: #0D1C2E; color: #FFFFFF; font-family: Roboto, sans-serif; font-size: 16px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; transition: background 0.15s ease, transform 0.1s ease; } .ds-btn-primary:hover { background: #162B45; } .ds-btn-primary:active { transform: scale(0.99); } .ds-btn-primary:focus-visible { outline: 2px solid #0D1C2E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined Warm Cream secondary action for sign-in and alternate paths.",
+      "html": "<button class=\"ds-btn-secondary\">Tôi đã có tài khoản • Đăng nhập</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 320px; height: 54px; padding: 0 20px; background: #FDF9F2; color: #1A202C; font-family: Roboto, sans-serif; font-size: 15px; font-weight: 700; border: 1.5px solid #1A202C; border-radius: 12px; cursor: pointer; transition: background 0.15s ease; } .ds-btn-secondary:hover { background: #F1EDE6; } .ds-btn-secondary:focus-visible { outline: 2px solid #0D1C2E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Crisp white 12dp-rounded text field with 1dp cool border.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Tìm gần ĐH Bách Khoa, Kinh Tế...\" />",
+      "css": ".ds-input { width: 100%; max-width: 320px; padding: 12px 16px; background: #FFFFFF; color: #040505; font-family: Roboto, sans-serif; font-size: 14px; border: 1px solid #E2E8F0; border-radius: 12px; transition: border-color 0.15s ease; } .ds-input::placeholder { color: #718096; } .ds-input:focus { outline: none; border-color: #0D1C2E; }"
+    },
+    {
+      "name": "Fact Pill Chip",
+      "kind": "chip",
+      "refersTo": "chip-pill",
+      "description": "Fully rounded pill badge for campus distance, utility rates, and filter tags.",
+      "html": "<div class=\"ds-chip-row\"><span class=\"ds-chip\">ĐH Bách Khoa · 850m</span><span class=\"ds-chip ds-chip--active\">Phòng chính chủ</span></div>",
+      "css": ".ds-chip-row { display: inline-flex; gap: 8px; flex-wrap: wrap; } .ds-chip { display: inline-flex; align-items: center; padding: 6px 12px; background: #F0F4F8; color: #040505; font-family: Roboto, sans-serif; font-size: 12px; font-weight: 700; border-radius: 100px; } .ds-chip--active { background: #040505; color: #FFFFFF; }"
+    },
+    {
+      "name": "Room Listing Card",
+      "kind": "card",
+      "refersTo": "room-card",
+      "description": "Signature 20dp-rounded listing card with verified badge, area/rating overlays, and Price Crimson rent.",
+      "html": "<article class=\"ds-room-card\"><div class=\"ds-room-media\"><span class=\"ds-room-verified\">Đã xác thực</span><div class=\"ds-room-overlays\"><span class=\"ds-room-overlay-pill\">28 m²</span><span class=\"ds-room-overlay-pill\">4.8 ★</span></div></div><div class=\"ds-room-body\"><div class=\"ds-room-title\">Studio gần ĐH Bách Khoa</div><div class=\"ds-room-price\">3.200.000 đ/tháng</div><div class=\"ds-room-meta\">Điện 3.5k/kWh · Nước 50k/người</div></div></article>",
+      "css": ".ds-room-card { width: 100%; max-width: 320px; background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 16px rgba(13, 28, 46, 0.10); font-family: Roboto, sans-serif; } .ds-room-media { position: relative; height: 140px; background: linear-gradient(135deg, #DCE9FF, #EFF4FF); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; } .ds-room-verified { align-self: flex-start; padding: 4px 10px; background: #040505; color: #FFFFFF; font-size: 11px; font-weight: 700; border-radius: 100px; } .ds-room-overlays { display: flex; justify-content: space-between; } .ds-room-overlay-pill { padding: 2px 8px; background: rgba(0, 0, 0, 0.6); color: #FFFFFF; font-size: 11px; border-radius: 100px; } .ds-room-body { padding: 16px; display: flex; flex-direction: column; gap: 4px; } .ds-room-title { color: #1A202C; font-size: 16px; font-weight: 700; } .ds-room-price { color: #B51822; font-size: 18px; font-weight: 700; } .ds-room-meta { color: #45474C; font-size: 12px; }"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "60dp persistent 4-tab Android bottom navigation bar with active Ink Black state.",
+      "html": "<nav class=\"ds-bottom-nav\"><a class=\"ds-nav-item ds-nav-item--active\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5z\"/></svg><span>Trang chủ</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z\"/><circle cx=\"12\" cy=\"11\" r=\"2.5\"/></svg><span>Lân cận</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg><span>Tin nhắn</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c0-4 3.6-7 8-7s8 3 8 7\"/></svg><span>Tài khoản</span></a></nav>",
+      "css": ".ds-bottom-nav { display: flex; width: 100%; max-width: 360px; height: 60px; background: #FFFFFF; box-shadow: 0 -2px 12px rgba(13, 28, 46, 0.08); font-family: Roboto, sans-serif; } .ds-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #45474C; text-decoration: none; font-size: 11px; transition: color 0.15s ease; } .ds-nav-item:hover { color: #040505; } .ds-nav-item--active { color: #040505; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Verified Campus Ledger",
+    "overview": "Avaroom is designed as a crisp, honest, structured housing dossier for Vietnamese university students and independent landlords. Rather than mimicking the chaotic density of traditional classifieds boards, every screen organizes rent, utility rates, campus distance, and verification status into calm, scannable blocks where facts are never buried.\n\nThe visual language balances approachability with operational clarity through a deliberate dual-canvas split: welcoming Warm Cream frames onboarding and authentication, while Cool Ice backs high-frequency discovery, map, booking, and landlord management flows. Crisp white cards, solid Deep Navy primary actions, and disciplined Price Crimson accents create a grounded, calm atmosphere that lets real room photography and transparent pricing speak for themselves.\n\nWe explicitly reject cluttered classifieds-board density, neon promotional banners, and fake-urgency badges. Trust is earned through clear structure, legible numbers, and restrained visual hierarchy.",
+    "keyCharacteristics": [
+      "Dual-canvas architecture: Warm Cream for welcome/auth, Cool Ice for operational student and landlord flows",
+      "Solid Deep Navy primary CTAs and high-contrast Ink Black active states",
+      "Price Crimson reserved strictly for rent figures, price tags, and urgent alerts",
+      "Generously rounded white cards (20dp–24dp) paired with pill-shaped fact chips",
+      "Layered, structural depth using 1dp hairline borders by default and Material elevation only on interactive cards and navigation"
+    ],
+    "rules": [
+      {
+        "name": "The Price Crimson Rule",
+        "body": "Reserve Price Crimson exclusively for rent numbers, price tags, and critical warnings. Never use it for generic primary buttons or decorative banners—its rarity makes prices scannable in a single glance.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Canvas Rule",
+        "body": "Use Warm Cream for onboarding and authentication flows, and Cool Ice for operational student and landlord screens. Keep cards crisp Surface White on both canvases so hierarchy stays consistent across modules.",
+        "section": "colors"
+      },
+      {
+        "name": "The Diacritic Breathing Room Rule",
+        "body": "Pair Vietnamese display and body copy with generous line spacing (at least 3–4dp extra line spacing on multi-line titles and descriptions) so stacked diacritics never collide across lines.",
+        "section": "typography"
+      },
+      {
+        "name": "The Structural Lift Rule",
+        "body": "Keep informational containers flat with a 1dp border. Reserve 6dp–8dp Material elevation for tappable listing cards and persistent navigation bars so elevation always signals interactivity or chrome.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Warm Cream (warm-cream) for onboarding/auth and Cool Ice (cool-ice) for operational student/landlord screens, with Surface White cards on top.",
+      "Do reserve Price Crimson (price-crimson) for rent prices, price tags, and critical alerts so costs stand out immediately.",
+      "Do pair 20dp–24dp card radii with 12dp button/input radii and 100dp pill chips to maintain clear shape hierarchy.",
+      "Do use 1dp hairline borders for flat informational containers and reserve 6dp–8dp elevation for interactive cards and persistent navigation bars."
+    ],
+    "donts": [
+      "Don't pack screens with cluttered classifieds-board density, neon promotional banners, or fake-urgency countdown badges.",
+      "Don't use Price Crimson for general primary CTAs—primary actions stay Deep Navy (deep-navy).",
+      "Don't invent or display fabricated traction stats (such as placeholder user counts or ratings) as verified social proof.",
+      "Don't mix sharp corners (0dp) or oversized shadows onto flat form controls and utility chips."
+    ]
+  }
+}

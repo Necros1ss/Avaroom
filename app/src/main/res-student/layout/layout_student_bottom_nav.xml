@@ -20,7 +20,9 @@
             android:id="@+id/iv_nav_home"
             android:layout_width="22dp"
             android:layout_height="22dp"
-            android:src="@drawable/ic_nav_home" />
+            android:src="@drawable/ic_nav_home" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/tv_nav_home"
@@ -45,7 +47,9 @@
             android:id="@+id/iv_nav_map"
             android:layout_width="22dp"
             android:layout_height="22dp"
-            android:src="@drawable/ic_nav_map" />
+            android:src="@drawable/ic_nav_map" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/tv_nav_map"
@@ -74,7 +78,9 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_nav_chat" />
+                android:src="@drawable/ic_nav_chat" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
             <TextView
                 android:id="@+id/tv_nav_chat_badge"
@@ -88,7 +94,7 @@
                 android:minWidth="16dp"
                 android:paddingHorizontal="4dp"
                 android:textColor="#FFFFFF"
-                android:textSize="9sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </FrameLayout>
@@ -115,7 +121,9 @@
             android:id="@+id/iv_nav_account"
             android:layout_width="22dp"
             android:layout_height="22dp"
-            android:src="@drawable/ic_nav_user" />
+            android:src="@drawable/ic_nav_user" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/tv_nav_account"

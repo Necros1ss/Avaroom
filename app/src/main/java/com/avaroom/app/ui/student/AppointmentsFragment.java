@@ -235,6 +235,7 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
                 .enqueue(new Callback<ApiResponse<Object>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                             Toast.makeText(requireContext(), "Đã hủy lịch hẹn", Toast.LENGTH_SHORT).show();
                             loadAppointments();
@@ -245,6 +246,7 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         Toast.makeText(requireContext(), "Lỗi mạng: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -262,7 +264,12 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
 
     @Override
     public void onChatClick(AppointmentResponse appointment) {
-        Navigation.findNavController(requireView()).navigate(R.id.action_appointments_to_chat);
+        long landlordId = appointment.getLandlord() != null ? appointment.getLandlord().getId() : -1L;
+        long roomId = appointment.getRoom() != null ? appointment.getRoom().getId() : -1L;
+        String partnerName = appointment.getLandlord() != null ? appointment.getLandlord().getFullName() : "Chủ trọ";
+        String roomTitle = appointment.getRoom() != null ? appointment.getRoom().getTitle() : "";
+        com.avaroom.app.utils.RoomActionHelper.openChatWithLandlord(
+                this, landlordId, roomId, partnerName, roomTitle, R.id.action_appointments_to_chat);
     }
 
     @Override

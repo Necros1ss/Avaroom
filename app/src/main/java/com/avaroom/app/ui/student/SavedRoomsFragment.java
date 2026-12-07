@@ -119,6 +119,9 @@ public class SavedRoomsFragment extends Fragment {
                             List<RoomResponse> rooms = response.body().getData();
                             savedRoomsList.clear();
                             savedRoomsList.addAll(rooms);
+                            java.util.Set<Long> savedIds = new java.util.HashSet<>();
+                            for (RoomResponse r : rooms) savedIds.add(r.getId());
+                            roomAdapter.setSavedRoomIds(savedIds);
                             roomAdapter.setRooms(savedRoomsList);
 
                             // Cập nhật số lượng trên tag
@@ -169,6 +172,8 @@ public class SavedRoomsFragment extends Fragment {
             if (savedRoomsList.isEmpty()) {
                 showEmptyState(true, "Chưa có phòng nào được lưu");
             }
+        }, () -> {
+            if (roomAdapter != null) roomAdapter.setRoomSaved(room.getId(), true);
         });
     }
 

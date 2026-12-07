@@ -1,6 +1,8 @@
 package com.avaroom.app.ui.landlord;
 
 import android.app.AlertDialog;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,6 +30,7 @@ import retrofit2.Response;
 public class AppointmentDetailFragment extends Fragment {
 
     private long appointmentId = -1L;
+    private String currentStudentPhone = null;
     private TextView tvStatus, tvCode, tvTime, tvRoomCode, tvRoomTitle, tvRoomPrice;
     private TextView tvStudentName, tvStudentPhone, tvStudentNote;
     private View layoutBottomActions;
@@ -70,6 +73,22 @@ public class AppointmentDetailFragment extends Fragment {
         View btnReject = view.findViewById(R.id.btn_reject_detail);
         if (btnReject != null) {
             btnReject.setOnClickListener(v -> showRejectDialog(v));
+        }
+
+        View btnCall = view.findViewById(R.id.btn_detail_call);
+        if (btnCall != null) {
+            btnCall.setOnClickListener(v -> {
+                if (currentStudentPhone != null && !currentStudentPhone.trim().isEmpty()) {
+                    startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + currentStudentPhone.trim())));
+                } else {
+                    Toast.makeText(requireContext(), "Chưa có số điện thoại sinh viên", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        View btnChat = view.findViewById(R.id.btn_detail_chat);
+        if (btnChat != null) {
+            btnChat.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_chat));
         }
 
         if (appointmentId > 0) {
@@ -128,6 +147,7 @@ public class AppointmentDetailFragment extends Fragment {
         }
 
         if (appt.getStudent() != null) {
+            currentStudentPhone = appt.getStudent().getPhoneNumber();
             if (tvStudentName != null) tvStudentName.setText(appt.getStudent().getFullName());
             String contact = appt.getStudent().getPhoneNumber() != null ? appt.getStudent().getPhoneNumber() : "";
             if (appt.getStudent().getEmail() != null && !appt.getStudent().getEmail().isEmpty()) {

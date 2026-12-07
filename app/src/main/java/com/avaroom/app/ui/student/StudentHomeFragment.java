@@ -41,6 +41,7 @@ public class StudentHomeFragment extends Fragment {
     private static final int PAGE_SIZE = 10;
     private boolean isLoading = false;
     private boolean hasMorePages = true;
+    private boolean isAiMode = false;
 
     @Nullable
     @Override
@@ -98,7 +99,22 @@ public class StudentHomeFragment extends Fragment {
 
         // Pull-to-refresh (nếu layout có SwipeRefreshLayout id=swipe_refresh)
         if (binding.swipeRefresh != null) {
-            binding.swipeRefresh.setOnRefreshListener(() -> loadRooms(true));
+            binding.swipeRefresh.setOnRefreshListener(() -> {
+                loadRooms(true);
+                com.avaroom.app.utils.RoomActionHelper.loadSavedRoomIds(this, roomAdapter);
+            });
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (roomAdapter != null) {
+            com.avaroom.app.utils.RoomActionHelper.loadSavedRoomIds(this, roomAdapter);
+        }
+        if (binding != null) {
+            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
+                    requireContext(), binding.tvNotifBadgeHome);
         }
     }
 
@@ -129,6 +145,7 @@ public class StudentHomeFragment extends Fragment {
                     public void onResponse(@NonNull Call<ApiResponse<RoomResponse.RoomsData>> call,
                                            @NonNull Response<ApiResponse<RoomResponse.RoomsData>> response) {
                         isLoading = false;
+                        if (!isAdded() || binding == null) return;
                         binding.progressBarHome.setVisibility(View.GONE);
                         if (binding.swipeRefresh != null) binding.swipeRefresh.setRefreshing(false);
 
@@ -173,6 +190,7 @@ public class StudentHomeFragment extends Fragment {
                     public void onFailure(@NonNull Call<ApiResponse<RoomResponse.RoomsData>> call,
                                           @NonNull Throwable t) {
                         isLoading = false;
+                        if (!isAdded() || binding == null) return;
                         binding.progressBarHome.setVisibility(View.GONE);
                         if (binding.swipeRefresh != null) binding.swipeRefresh.setRefreshing(false);
                         Log.e(TAG, "Lỗi kết nối getRooms: " + t.getMessage(), t);
@@ -210,6 +228,90 @@ public class StudentHomeFragment extends Fragment {
             binding.btnProfileHome.setOnClickListener(v ->
                     Navigation.findNavController(v).navigate(R.id.action_home_to_ekyc));
         }
+
+        // Cài đặt nhu cầu tìm trọ cho AI Gợi ý
+        if (binding.tvLocationSub != null) {
+            binding.tvLocationSub.setOnClickListener(v -> StudentPreferencesDialog.show(this, () -> {
+                if (isAiMode) loadRecommendedRooms();
+            }));
+        }
+
+        // Gợi ý phòng bằng AI
+        if (binding.btnAiRecommend != null) {
+            binding.btnAiRecommend.setOnClickListener(v -> {
+                isAiMode = !isAiMode;
+                if (isAiMode) {
+                    binding.btnAiRecommend.setText("📋 Mới nhất");
+                    if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("✨ Gợi ý AI dành cho bạn");
+                    loadRecommendedRooms();
+                } else {
+                    binding.btnAiRecommend.setText("✨ Gợi ý AI");
+                    if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("Bài đăng mới nhất hôm nay");
+                    loadRooms(true);
+                }
+            });
+        }
+    }
+
+    private void loadRecommendedRooms() {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(requireContext(), "Vui lòng đăng nhập để xem gợi ý AI", Toast.LENGTH_SHORT).show();
+            isAiMode = false;
+            binding.btnAiRecommend.setText("✨ Gợi ý AI");
+            return;
+        }
+        isLoading = true;
+        hasMorePages = false;
+        binding.progressBarHome.setVisibility(View.VISIBLE);
+        binding.tvEmptyState.setVisibility(View.GONE);
+
+        RetrofitClient.getApiService().getRecommendedRooms(token, 10)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        isLoading = false;
+                        if (!isAdded() || binding == null) return;
+                        binding.progressBarHome.setVisibility(View.GONE);
+                        if (binding.swipeRefresh != null) binding.swipeRefresh.setRefreshing(false);
+
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            Object raw = response.body().getData().get("recommendations");
+                            if (raw == null) raw = response.body().getData().get("rooms");
+                            com.google.gson.Gson gson = new com.google.gson.Gson();
+                            List<RoomResponse> recRooms = new java.util.ArrayList<>();
+                            if (raw instanceof List) {
+                                for (Object item : (List<?>) raw) {
+                                    if (item instanceof Map) {
+                                        Object roomObj = ((Map<?, ?>) item).containsKey("room")
+                                                ? ((Map<?, ?>) item).get("room")
+                                                : item;
+                                        RoomResponse r = gson.fromJson(gson.toJsonTree(roomObj), RoomResponse.class);
+                                        if (r != null && r.getId() > 0) recRooms.add(r);
+                                    }
+                                }
+                            }
+                            roomAdapter.setRooms(recRooms);
+                            boolean isEmpty = recRooms.isEmpty();
+                            binding.tvEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+                            binding.rvRoomList.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+                            if (isEmpty) binding.tvEmptyState.setText("Chưa có gợi ý phù hợp. Hãy xem thêm phòng!");
+                        } else {
+                            Toast.makeText(requireContext(), "Không thể tải gợi ý AI (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        isLoading = false;
+                        if (!isAdded() || binding == null) return;
+                        binding.progressBarHome.setVisibility(View.GONE);
+                        if (binding.swipeRefresh != null) binding.swipeRefresh.setRefreshing(false);
+                        Toast.makeText(requireContext(), "Lỗi kết nối gợi ý AI: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void openSearchWithKeyword(View v) {
@@ -223,16 +325,9 @@ public class StudentHomeFragment extends Fragment {
 
     private void toggleSaveRoom(long roomId, boolean willSave)
     {
-        com.avaroom.app.utils.RoomActionHelper.toggleSaveRoom(this, roomId, willSave, null);
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (binding != null) {
-            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
-                    requireContext(), binding.tvNotifBadgeHome);
-        }
+        com.avaroom.app.utils.RoomActionHelper.toggleSaveRoom(this, roomId, willSave, null, () -> {
+            if (roomAdapter != null) roomAdapter.setRoomSaved(roomId, !willSave);
+        });
     }
 
     @Override

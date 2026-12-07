@@ -136,23 +136,57 @@ public class PostDetailFragment extends Fragment {
         }
         layout.addView(inputPrice);
 
+        final EditText inputDesc = new EditText(getContext());
+        inputDesc.setHint("Mô tả phòng trọ");
+        inputDesc.setMinLines(2);
+        if (currentRoom != null && currentRoom.getDescription() != null) {
+            inputDesc.setText(currentRoom.getDescription());
+        }
+        layout.addView(inputDesc);
+
+        final String[] statusKeys = {"AVAILABLE", "RENTED", "HIDDEN"};
+        final String[] statusLabels = {"Còn trống (AVAILABLE)", "Đã cho thuê (RENTED)", "Ẩn tin (HIDDEN)"};
+        final android.widget.Spinner spStatus = new android.widget.Spinner(getContext());
+        spStatus.setAdapter(new android.widget.ArrayAdapter<>(getContext(),
+                android.R.layout.simple_spinner_dropdown_item, statusLabels));
+        if (currentRoom != null && currentRoom.getStatus() != null) {
+            for (int i = 0; i < statusKeys.length; i++) {
+                if (statusKeys[i].equalsIgnoreCase(currentRoom.getStatus())) {
+                    spStatus.setSelection(i);
+                    break;
+                }
+            }
+        }
+        layout.addView(spStatus);
+
         builder.setView(layout);
 
         builder.setPositiveButton("Lưu", (dialog, which) -> {
             String newTitle = inputTitle.getText().toString().trim();
             String priceRaw = inputPrice.getText().toString().replaceAll("[^0-9]", "");
+            String newDesc = inputDesc.getText().toString().trim();
+            String newStatus = statusKeys[spStatus.getSelectedItemPosition()];
             if (newTitle.isEmpty() || priceRaw.isEmpty()) {
                 Toast.makeText(requireContext(), "Vui lòng nhập tiêu đề và giá hợp lệ", Toast.LENGTH_SHORT).show();
                 return;
             }
-            updateRoomOnServer(newTitle, Long.parseLong(priceRaw));
+            try {
+                long newPrice = Long.parseLong(priceRaw);
+                if (newPrice <= 0) {
+                    Toast.makeText(requireContext(), "Giá thuê phải lớn hơn 0", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                updateRoomOnServer(newTitle, newPrice, newDesc, newStatus);
+            } catch (NumberFormatException e) {
+                Toast.makeText(requireContext(), "Giá thuê không hợp lệ", Toast.LENGTH_SHORT).show();
+            }
         });
 
         builder.setNegativeButton("Hủy", (dialog, which) -> dialog.cancel());
         builder.show();
     }
 
-    private void updateRoomOnServer(String newTitle, long newPrice) {
+    private void updateRoomOnServer(String newTitle, long newPrice, String newDesc, String newStatus) {
         String token = TokenManager.getToken(requireContext());
         if (token == null) {
             Toast.makeText(requireContext(), "Vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
@@ -162,6 +196,8 @@ public class PostDetailFragment extends Fragment {
         Map<String, Object> body = new HashMap<>();
         body.put("title", newTitle);
         body.put("price", newPrice);
+        body.put("description", newDesc);
+        body.put("room_status", newStatus);
 
         RetrofitClient.getApiService().updateRoom(token, roomId, body).enqueue(new Callback<ApiResponse<RoomResponse>>() {
             @Override
@@ -169,8 +205,7 @@ public class PostDetailFragment extends Fragment {
                                    @NonNull Response<ApiResponse<RoomResponse>> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    if (tvDetailTitle != null) tvDetailTitle.setText(newTitle);
-                    if (tvDetailPrice != null) tvDetailPrice.setText(formatPrice(newPrice));
+                    loadRoomDetail();
                     Toast.makeText(requireContext(), "Cập nhật thông tin phòng trọ thành công!", Toast.LENGTH_SHORT).show();
                 } else {
                     String msg = (response.body() != null && response.body().getMessage() != null)

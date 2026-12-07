@@ -61,7 +61,14 @@
         android:name="com.avaroom.app.ui.landlord.LandlordAppointmentsFragment"
         android:label="Lịch hẹn">
         <action android:id="@+id/action_appointments_to_detail" app:destination="@id/appointmentDetailFragment" />
+        <action android:id="@+id/action_appointments_to_reschedule" app:destination="@id/changeAppointmentFragment" />
     </fragment>
+
+    <!-- Đề xuất đổi giờ lịch hẹn (tái dùng chung cho Chủ trọ) -->
+    <fragment
+        android:id="@+id/changeAppointmentFragment"
+        android:name="com.avaroom.app.ui.student.ChangeAppointmentFragment"
+        android:label="Đổi lịch hẹn" />
 
     <!-- Chi tiết lịch hẹn -->
     <fragment

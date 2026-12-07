@@ -29,8 +29,8 @@
                 android:gravity="center_vertical">
                 <FrameLayout
                     android:id="@+id/btn_back_chat"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/student_detail_bg_card_highlight"
                     android:backgroundTint="#E5EEFF">
                     <TextView

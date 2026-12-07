@@ -42,7 +42,7 @@
                 android:paddingVertical="3dp"
                 android:text="CHỦ TRỌ"
                 android:textColor="@color/bg_white"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -57,9 +57,10 @@
 
             <FrameLayout
                 android:id="@+id/btn_profile_notifications"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:clickable="true"
+                android:contentDescription="Thông báo"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackgroundBorderless">
 
@@ -67,6 +68,8 @@
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:padding="6dp"
                     android:src="@drawable/ic_bell"
                     app:tint="@color/landlord_ink" />
@@ -76,8 +79,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="15dp"
                     android:layout_gravity="top|end"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginEnd="2dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="6dp"
                     android:background="@drawable/student_bg_chip_red"
                     android:gravity="center"
                     android:minWidth="15dp"
@@ -96,7 +99,9 @@
                 android:background="@drawable/bg_pill_dark"
                 android:padding="7dp"
                 android:src="@drawable/ic_nav_user"
-                app:tint="@color/bg_white" />
+                app:tint="@color/bg_white" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -150,7 +155,9 @@
                             android:padding="13dp"
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_nav_user"
-                            app:tint="@color/bg_white" />
+                            app:tint="@color/bg_white" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -526,7 +533,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="@drawable/bg_card_rounded"
-                            android:scaleType="centerCrop" />
+                            android:scaleType="centerCrop" 
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
 
                         <LinearLayout
                             android:layout_width="match_parent"

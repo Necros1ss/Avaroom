@@ -6,6 +6,10 @@ import android.view.View;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
@@ -24,8 +28,23 @@ public class StudentMainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (!com.avaroom.app.utils.TokenManager.requireRole(this, "STUDENT")) return;
         RetrofitClient.init(this);
         setContentView(R.layout.activity_student_main);
+
+        View rootView = findViewById(android.R.id.content);
+        if (rootView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                Insets insets = windowInsets.getInsets(
+                        WindowInsetsCompat.Type.systemBars()
+                                | WindowInsetsCompat.Type.displayCutout()
+                                | WindowInsetsCompat.Type.ime()
+                );
+                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
 
         bottomNavLayout = findViewById(R.id.include_bottom_nav_student);
         tvNavHome = findViewById(R.id.tv_nav_home);
@@ -101,6 +120,14 @@ public class StudentMainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         com.avaroom.app.data.remote.ChatSocketManager.getInstance().removeListener(badgeSocketListener);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) {
+            com.avaroom.app.data.remote.ChatSocketManager.getInstance().disconnect();
+        }
     }
 
     private void updateActiveTab(int activeDestinationId) {

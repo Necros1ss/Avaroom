@@ -174,7 +174,7 @@
                             android:id="@+id/tv_user_name"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nguyễn Thanh Tùng"
+                            android:text="Đang tải hồ sơ..."
                             android:textColor="@color/student_text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -184,7 +184,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="tung.nt@hust.edu.vn"
+                            android:text=""
                             android:textColor="@color/student_text_secondary"
                             android:textSize="12sp" />
 
@@ -206,7 +206,7 @@
                                 android:id="@+id/tv_university_info"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="ĐH Bách Khoa HN • K66"
+                                android:text="Thông tin học tập chưa cập nhật"
                                 android:textColor="@color/student_text_secondary"
                                 android:textSize="11sp"
                                 android:textStyle="normal" />

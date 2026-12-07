@@ -1,8 +1,6 @@
 package com.avaroom.app.ui.auth;
 
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +13,7 @@ import androidx.navigation.Navigation;
 import com.avaroom.app.R;
 import com.avaroom.app.data.model.request.VerifyOtpRequest;
 import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.data.model.response.AuthResponse;
 import com.avaroom.app.data.model.response.VerifyOtpResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentOtpBinding;
@@ -69,6 +68,7 @@ public class OtpFragment extends Fragment {
             RetrofitClient.getApiService().verifyOtp(request).enqueue(new Callback<ApiResponse<VerifyOtpResponse>>() {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<VerifyOtpResponse>> call, @NonNull Response<ApiResponse<VerifyOtpResponse>> response) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnConfirmOtp.setEnabled(true);
                     if (response.isSuccessful() && response.body() != null && response.body().isSuccess() && response.body().getData() != null) {
                         VerifyOtpResponse resData = response.body().getData();
@@ -76,18 +76,27 @@ public class OtpFragment extends Fragment {
                         if ("REGISTER".equals(otpFlow)) {
                             // LUỒNG 1: ĐĂNG KÝ
                             // Lưu session nếu server trả về token
-                            if (resData.getTokens() != null) {
-                                String userRole = resData.getUser() != null ? resData.getUser().getRole() : role;
-                                saveSession(resData.getTokens().getAccessToken(), resData.getTokens().getRefreshToken(), userRole);
+                            if (resData.getTokens() != null && resData.getUser() != null) {
+                                AuthResponse.UserData userData = resData.getUser();
+                                com.avaroom.app.utils.TokenManager.saveSession(
+                                        requireContext(),
+                                        resData.getTokens().getAccessToken(),
+                                        resData.getTokens().getRefreshToken(),
+                                        userData.getRole(),
+                                        userData.getFullName(),
+                                        userData.getEmail(),
+                                        userData.getId()
+                                );
                             }
 
                             Toast.makeText(requireContext(), "Xác thực tài khoản thành công!", Toast.LENGTH_SHORT).show();
 
                             // Điều hướng vào màn hình chính phù hợp theo Role
+                            String userRole = resData.getUser() != null ? resData.getUser().getRole() : role;
                             Intent intent;
-                            if ("LANDLORD".equalsIgnoreCase(role)) {
+                            if ("LANDLORD".equalsIgnoreCase(userRole)) {
                                 Bundle bundle = new Bundle();
-                                bundle.putString("USER_ROLE", role);
+                                bundle.putString("USER_ROLE", userRole);
                                 Navigation.findNavController(v).navigate(R.id.action_otpFragment_to_ekycFragment, bundle);
                             } else {
                                 intent = new Intent(requireActivity(), StudentMainActivity.class);
@@ -114,22 +123,14 @@ public class OtpFragment extends Fragment {
 
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<VerifyOtpResponse>> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnConfirmOtp.setEnabled(true);
-                    Toast.makeText(requireContext(), "Lỗi mạng: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + (t.getMessage() != null ? t.getMessage() : ""), Toast.LENGTH_SHORT).show();
                 }
             });
         });
 
         binding.btnBackOtp.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
-    }
-
-    private void saveSession(String accessToken, String refreshToken, String userRole) {
-        SharedPreferences pref = requireContext().getSharedPreferences("AvaroomAuth", Context.MODE_PRIVATE);
-        pref.edit()
-                .putString("ACCESS_TOKEN", accessToken)
-                .putString("REFRESH_TOKEN", refreshToken)
-                .putString("USER_ROLE", userRole)
-                .apply();
     }
 
     @Override

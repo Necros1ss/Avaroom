@@ -274,6 +274,7 @@ public class BookingFragment extends Fragment {
                 .enqueue(new Callback<AppointmentResponse.OccupiedSlotsData>() {
                     @Override
                     public void onResponse(@NonNull Call<AppointmentResponse.OccupiedSlotsData> call, @NonNull Response<AppointmentResponse.OccupiedSlotsData> response) {
+                        if (!isAdded() || binding == null) return;
                         occupiedTimes.clear();
                         if (response.isSuccessful() && response.body() != null && response.body().getOccupiedSlots() != null) {
                             for (AppointmentResponse.OccupiedSlotResponse slot : response.body().getOccupiedSlots()) {
@@ -477,6 +478,7 @@ public class BookingFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<AppointmentResponse>> call, @NonNull Response<ApiResponse<AppointmentResponse>> response) {
                         setSubmittingState(false);
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                             Toast.makeText(requireContext(), "Đặt lịch xem phòng thành công!", Toast.LENGTH_SHORT).show();
                             
@@ -512,6 +514,7 @@ public class BookingFragment extends Fragment {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<AppointmentResponse>> call, @NonNull Throwable t) {
                         setSubmittingState(false);
+                        if (!isAdded() || binding == null) return;
                         Toast.makeText(requireContext(), "Lỗi kết nối mạng: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });

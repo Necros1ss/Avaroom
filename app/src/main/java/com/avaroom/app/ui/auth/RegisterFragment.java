@@ -103,35 +103,47 @@ public class RegisterFragment extends Fragment {
 
             if (fullName.isEmpty()) {
                 binding.etFullname.setError("Vui lòng nhập họ và tên");
+                binding.etFullname.requestFocus();
                 return;
             }
             if (email.isEmpty()) {
                 binding.etEmail.setError("Vui lòng nhập email");
+                binding.etEmail.requestFocus();
+                return;
+            }
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.etEmail.setError("Email không đúng định dạng");
+                binding.etEmail.requestFocus();
                 return;
             }
             if (password.length() < 6) {
                 binding.etPassword.setError("Mật khẩu tối thiểu 6 ký tự");
+                binding.etPassword.requestFocus();
                 return;
             }
             if (!password.equals(confirmPass)) {
                 binding.etConfirmPassword.setError("Mật khẩu xác nhận không khớp");
+                binding.etConfirmPassword.requestFocus();
+                return;
+            }
+            if (!binding.cbAgree.isChecked()) {
+                Toast.makeText(requireContext(), "Vui lòng đồng ý với Điều khoản và Chính sách bảo mật", Toast.LENGTH_SHORT).show();
                 return;
             }
             binding.btnRegisterSubmit.setEnabled(false);
+            binding.btnRegisterSubmit.setText("ĐANG XỬ LÝ...");
+
             RegisterRequest request = new RegisterRequest(fullName, email, password, phone, role, address);
 
             RetrofitClient.getApiService().register(request).enqueue(new Callback<ApiResponse<Object>>() {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                    if (!isAdded() || getView() == null) return;
                     binding.btnRegisterSubmit.setEnabled(true);
+                    binding.btnRegisterSubmit.setText("TIẾP TỤC & NHẬN MÃ OTP →");
                     if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                         Toast.makeText(requireContext(), "Mã OTP đã được gửi về email của bạn!", Toast.LENGTH_SHORT).show();
-                        // Đóng gói email, role và flow type truyền sang OtpFragment
-                        Bundle bundle = new Bundle();
-                        bundle.putString("EMAIL_KEY", email);
-                        bundle.putString("OTP_FLOW", "REGISTER");
-                        bundle.putString("ROLE_KEY", role);
-                        Navigation.findNavController(v).navigate(R.id.action_register_to_otpFragment, bundle);
+                        navigateToOtp(email, role);
                     } else {
                         String errorMsg = response.body() != null ? response.body().getMessage() : "Đăng ký thất bại";
                         try {
@@ -146,7 +158,9 @@ public class RegisterFragment extends Fragment {
                 }
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnRegisterSubmit.setEnabled(true);
+                    binding.btnRegisterSubmit.setText("TIẾP TỤC & NHẬN MÃ OTP →");
                     Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
@@ -159,17 +173,26 @@ public class RegisterFragment extends Fragment {
         });
     }
 
+    private void navigateToOtp(String email, String role) {
+        if (!isAdded() || getView() == null) return;
+        Bundle bundle = new Bundle();
+        bundle.putString("EMAIL_KEY", email);
+        bundle.putString("OTP_FLOW", "REGISTER");
+        bundle.putString("ROLE_KEY", role);
+        Navigation.findNavController(requireView()).navigate(R.id.action_register_to_otpFragment, bundle);
+    }
+
     private void updateRoleCardState(CardView card, TextView icon, TextView title, TextView subtitle, boolean isSelected) {
         if (isSelected) {
             card.setCardBackgroundColor(Color.parseColor("#1A202C"));
             title.setTextColor(Color.parseColor("#FFFFFF"));
             subtitle.setTextColor(Color.parseColor("#D1D5DB"));
-            icon.setBackgroundColor(Color.parseColor("#FFFFFF"));
+            icon.setBackgroundColor(Color.TRANSPARENT);
         } else {
             card.setCardBackgroundColor(Color.parseColor("#FFFFFF"));
             title.setTextColor(Color.parseColor("#1A202C"));
             subtitle.setTextColor(Color.parseColor("#718096"));
-            icon.setBackgroundColor(Color.parseColor("#F3F4F6"));
+            icon.setBackgroundColor(Color.TRANSPARENT);
         }
     }
     private void setRole(boolean landlord) {
@@ -215,6 +238,8 @@ public class RegisterFragment extends Fragment {
         }
     }
 
+    private static final java.util.regex.Pattern SPECIAL_CHAR_PATTERN = java.util.regex.Pattern.compile("[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?]");
+
     private void updatePasswordStrength(String pass) {
         int colorActive = ContextCompat.getColor(requireContext(), R.color.accent_green);
         int colorDefault = ContextCompat.getColor(requireContext(), R.color.border_subtle);
@@ -223,7 +248,7 @@ public class RegisterFragment extends Fragment {
         binding.strengthBar1.setBackgroundColor(len >= 2 ? colorActive : colorDefault);
         binding.strengthBar2.setBackgroundColor(len >= 6 ? colorActive : colorDefault);
         binding.strengthBar3.setBackgroundColor(len >= 8 ? colorActive : colorDefault);
-        binding.strengthBar4.setBackgroundColor(len >= 10 && pass.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*") ? colorActive : colorDefault);
+        binding.strengthBar4.setBackgroundColor(len >= 10 && SPECIAL_CHAR_PATTERN.matcher(pass).find() ? colorActive : colorDefault);
     }
 
     @Override

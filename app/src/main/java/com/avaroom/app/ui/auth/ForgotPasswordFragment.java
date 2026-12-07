@@ -51,6 +51,7 @@ public class ForgotPasswordFragment extends Fragment {
             RetrofitClient.getApiService().forgotPassword(request).enqueue(new Callback<ApiResponse<Object>>() {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnSubmitForgot.setEnabled(true);
                     if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                         Toast.makeText(requireContext(), "Mã OTP đã được gửi đến email của bạn!", Toast.LENGTH_SHORT).show();
@@ -66,6 +67,7 @@ public class ForgotPasswordFragment extends Fragment {
                 }
                 @Override
                 public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
                     binding.btnSubmitForgot.setEnabled(true);
                     Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }

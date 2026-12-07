@@ -68,11 +68,21 @@ public class SearchResultFragment extends Fragment {
 
             @Override
             public void onSaveToggle(RoomResponse room, boolean isSaved) {
-                RoomActionHelper.toggleSaveRoom(SearchResultFragment.this, room.getId(), isSaved, null);
+                RoomActionHelper.toggleSaveRoom(SearchResultFragment.this, room.getId(), isSaved, null, () -> {
+                    if (adapter != null) adapter.setRoomSaved(room.getId(), !isSaved);
+                });
             }
         });
         binding.rvSearchResults.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvSearchResults.setAdapter(adapter);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (adapter != null) {
+            RoomActionHelper.loadSavedRoomIds(this, adapter);
+        }
     }
 
     private void setupSortDropdown() {
@@ -118,6 +128,13 @@ public class SearchResultFragment extends Fragment {
             putIfPresent(filters, "min_price", args.getString("min_price"));
             putIfPresent(filters, "max_price", args.getString("max_price"));
             putIfPresent(filters, "room_type", args.getString("room_type"));
+            putIfPresent(filters, "university_id", args.getString("university_id"));
+            putIfPresent(filters, "radius_km", args.getString("radius_km"));
+            putIfPresent(filters, "amenities", args.getString("amenities"));
+            putIfPresent(filters, "has_wifi", args.getString("has_wifi"));
+            putIfPresent(filters, "has_kitchen", args.getString("has_kitchen"));
+            putIfPresent(filters, "has_parking", args.getString("has_parking"));
+            putIfPresent(filters, "has_security", args.getString("has_security"));
         }
 
         binding.progressSearch.setVisibility(View.VISIBLE);

@@ -116,6 +116,7 @@ public class MapFragment extends Fragment {
 
     private void setupMapbox() {
         binding.mapView.getMapboxMap().loadStyleUri(Style.MAPBOX_STREETS, style -> {
+            if (!isAdded() || binding == null) return;
             moveCamera(DEFAULT_LNG, DEFAULT_LAT, 12.0);
             if (hasLocationPermission()) {
                 enableLocationPuck();

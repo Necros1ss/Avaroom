@@ -1,8 +1,6 @@
 package com.avaroom.app.ui.auth;
 
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
@@ -99,28 +97,22 @@ public class LoginFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AuthResponse>> call,
                                    @NonNull Response<ApiResponse<AuthResponse>> response) {
+                if (!isAdded() || binding == null) return;
                 binding.btnLoginSubmit.setEnabled(true);
 
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     AuthResponse authData = response.body().getData();
 
-                    if (authData != null && authData.getTokens() != null) {
-                        saveSession(
+                    if (authData != null && authData.getTokens() != null && authData.getUser() != null) {
+                        com.avaroom.app.utils.TokenManager.saveSession(
+                                requireContext(),
                                 authData.getTokens().getAccessToken(),
                                 authData.getTokens().getRefreshToken(),
-                                authData.getUser().getRole()
+                                authData.getUser().getRole(),
+                                authData.getUser().getFullName(),
+                                authData.getUser().getEmail(),
+                                authData.getUser().getId()
                         );
-                        if (authData.getUser() != null) {
-                            com.avaroom.app.utils.TokenManager.saveSession(
-                                    requireContext(),
-                                    authData.getTokens().getAccessToken(),
-                                    authData.getTokens().getRefreshToken(),
-                                    authData.getUser().getRole(),
-                                    authData.getUser().getFullName(),
-                                    authData.getUser().getEmail(),
-                                    authData.getUser().getId()
-                            );
-                        }
                         Toast.makeText(requireContext(), "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
                         // 5. Phân luồng giao diện theo Vai trò (STUDENT vs LANDLORD)
                         navigateByRole(authData.getUser().getRole());
@@ -133,11 +125,10 @@ public class LoginFragment extends Fragment {
                         errorMsg = "Không thể kết nối tới máy chủ. Vui lòng thử lại sau!";
                     } else if (statusCode == 500) {
                         errorMsg = "Lỗi hệ thống máy chủ (500). Vui lòng thử lại sau!";
-                    } else if (statusCode == 429) {
-                        errorMsg = "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút!";
                     } else {
-                        // 2. Với các mã lỗi 400, 401, 403: đọc message từ errorBody()
-                        errorMsg = "Email hoặc mật khẩu không chính xác";
+                        errorMsg = statusCode == 429
+                                ? "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau."
+                                : "Email hoặc mật khẩu không chính xác";
                         try {
                             if (response.errorBody() != null) {
                                 String errJson = response.errorBody().string();
@@ -157,18 +148,11 @@ public class LoginFragment extends Fragment {
 
             @Override
             public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
+                if (!isAdded() || binding == null) return;
                 binding.btnLoginSubmit.setEnabled(true);
                 Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
-    }
-    private void saveSession(String accessToken, String refreshToken, String role) {
-        SharedPreferences pref = requireContext().getSharedPreferences("AvaroomAuth", Context.MODE_PRIVATE);
-        pref.edit()
-                .putString("ACCESS_TOKEN", accessToken)
-                .putString("REFRESH_TOKEN", refreshToken)
-                .putString("USER_ROLE", role)
-                .apply();
     }
     private void navigateByRole(String role) {
         Intent intent;

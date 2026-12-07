@@ -37,14 +37,14 @@ public class StatsFragment extends Fragment {
 
         binding.btnBackStats.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         setupTabs();
-        loadStats();
+        loadStats("month");
     }
 
-    private void loadStats() {
+    private void loadStats(String period) {
         String token = TokenManager.getToken(requireContext());
         if (token == null) return;
 
-        RetrofitClient.getApiService().getLandlordStats(token).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+        RetrofitClient.getApiService().getLandlordStats(token, period).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                    @NonNull Response<ApiResponse<Map<String, Object>>> response) {
@@ -53,12 +53,13 @@ public class StatsFragment extends Fragment {
                         && response.body().getData() != null) {
                     Map<String, Object> d = response.body().getData();
                     int totalRooms = asInt(d.get("total_rooms"));
+                    int totalViews = asInt(d.get("total_views"));
                     int pending = asInt(d.get("pending_appointments"));
                     int confirmed = asInt(d.get("confirmed_appointments"));
                     int completed = asInt(d.get("completed_appointments"));
 
                     binding.tvStat1Value.setText(String.valueOf(totalRooms));
-                    binding.tvStat1Desc.setText("Lịch hẹn đã hoàn thành: " + completed);
+                    binding.tvStat1Desc.setText("Tổng lượt xem: " + totalViews + " • Hoàn thành: " + completed);
                     binding.tvStat2Value.setText(String.valueOf(pending));
                     binding.tvStat2Desc.setText("Đã xác nhận: " + confirmed + " • Hoàn thành: " + completed);
                 } else {
@@ -79,10 +80,10 @@ public class StatsFragment extends Fragment {
     }
 
     private void setupTabs() {
-        binding.tabMonth.setOnClickListener(v -> selectTab(binding.tabMonth));
-        binding.tabWeek.setOnClickListener(v -> selectTab(binding.tabWeek));
-        binding.tabQuarter.setOnClickListener(v -> selectTab(binding.tabQuarter));
-        binding.tabYear.setOnClickListener(v -> selectTab(binding.tabYear));
+        binding.tabMonth.setOnClickListener(v -> { selectTab(binding.tabMonth); loadStats("month"); });
+        binding.tabWeek.setOnClickListener(v -> { selectTab(binding.tabWeek); loadStats("week"); });
+        binding.tabQuarter.setOnClickListener(v -> { selectTab(binding.tabQuarter); loadStats("quarter"); });
+        binding.tabYear.setOnClickListener(v -> { selectTab(binding.tabYear); loadStats("year"); });
     }
 
     private void selectTab(TextView selectedTab) {

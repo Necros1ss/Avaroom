@@ -31,12 +31,12 @@ public class RetrofitClient {
     public static OkHttpClient getHttpClient() {
         if (httpClient == null) {
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+            logging.setLevel(BuildConfig.DEBUG ? HttpLoggingInterceptor.Level.BODY : HttpLoggingInterceptor.Level.NONE);
 
             httpClient = new OkHttpClient.Builder()
-                    .connectTimeout(60, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS)
-                    .writeTimeout(60, TimeUnit.SECONDS)
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS)
                     .authenticator((route, response) -> refreshTokenOn401(response))
                     .addInterceptor(logging)
                     .build();
@@ -65,7 +65,7 @@ public class RetrofitClient {
 
             String refreshToken = TokenManager.getRefreshToken(appContext);
             if (refreshToken == null || refreshToken.isEmpty()) {
-                TokenManager.clearSession(appContext);
+                forceLogoutAndRedirect();
                 return null;
             }
 
@@ -85,9 +85,16 @@ public class RetrofitClient {
             } catch (Exception ignored) {
             }
 
-            TokenManager.clearSession(appContext);
+            forceLogoutAndRedirect();
             return null;
         }
+    }
+
+    private static void forceLogoutAndRedirect() {
+        if (appContext == null) return;
+        TokenManager.clearSession(appContext);
+        new android.os.Handler(android.os.Looper.getMainLooper())
+                .post(() -> TokenManager.redirectToLogin(appContext));
     }
 
     public static ApiService getApiService() {
