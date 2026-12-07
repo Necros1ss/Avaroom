@@ -222,4 +222,13 @@ public class PostDetailFragment extends Fragment {
             }
         });
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        tvDetailTitle = null;
+        tvDetailAddress = null;
+        tvDetailPrice = null;
+        tvDetailAreaType = null;
+    }
 }

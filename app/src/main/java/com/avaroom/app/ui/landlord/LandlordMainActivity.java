@@ -32,6 +32,7 @@ public class LandlordMainActivity extends AppCompatActivity {
         getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.bg_white));
         if (!com.avaroom.app.utils.TokenManager.requireRole(this, "LANDLORD")) return;
         RetrofitClient.init(this);
+        com.avaroom.app.utils.FcmTokenHelper.syncToken(this);
         setContentView(R.layout.activity_landlord_main);
 
         View rootView = findViewById(android.R.id.content);

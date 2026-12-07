@@ -102,6 +102,7 @@ public class RoomDetailFragment extends Fragment {
                 .enqueue(new Callback<Map<String, Object>>() {
                     @Override
                     public void onResponse(@NonNull Call<Map<String, Object>> call, @NonNull Response<Map<String, Object>> response) {
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null) {
                             Object isSavedObj = response.body().get("is_saved");
                             if (isSavedObj instanceof Boolean) {
@@ -112,6 +113,7 @@ public class RoomDetailFragment extends Fragment {
                     }
                     @Override
                     public void onFailure(@NonNull Call<Map<String, Object>> call, @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         Log.e(TAG, "Lỗi kiểm tra trạng thái lưu phòng: " + t.getMessage());
                     }
                 });
@@ -125,6 +127,7 @@ public class RoomDetailFragment extends Fragment {
                 .enqueue(new Callback<Map<String, Object>>() {
                     @Override
                     public void onResponse(@NonNull Call<Map<String, Object>> call, @NonNull Response<Map<String, Object>> response) {
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null) {
                             Object hasBookedObj = response.body().get("has_booked");
                             if (hasBookedObj instanceof Boolean) {
@@ -135,6 +138,7 @@ public class RoomDetailFragment extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<Map<String, Object>> call, @NonNull Throwable t) {
+                        if (!isAdded() || binding == null) return;
                         Log.e(TAG, "Lỗi kiểm tra lịch hẹn đã đặt: " + t.getMessage());
                     }
                 });
@@ -152,9 +156,27 @@ public class RoomDetailFragment extends Fragment {
         }
 
         // Giá tiền format "3.800.000"
+        NumberFormat numFmt = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
         if (binding.tvDetailPrice != null) {
-            NumberFormat numFmt = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
             binding.tvDetailPrice.setText(numFmt.format(room.getPrice()));
+        }
+        if (binding.tvDetailDeposit != null) {
+            Long dep = room.getDeposit();
+            binding.tvDetailDeposit.setText(dep != null && dep > 0
+                    ? "Tiền cọc: " + numFmt.format(dep) + " đ"
+                    : "Tiền cọc: Không cọc / Thỏa thuận");
+        }
+        if (binding.tvDetailElectricity != null) {
+            binding.tvDetailElectricity.setText(formatFee(numFmt, room.getElectricityCost(), "Thỏa thuận"));
+        }
+        if (binding.tvDetailWater != null) {
+            binding.tvDetailWater.setText(formatFee(numFmt, room.getWaterCost(), "Thỏa thuận"));
+        }
+        if (binding.tvDetailInternet != null) {
+            binding.tvDetailInternet.setText(formatFee(numFmt, room.getInternetCost(), "Miễn phí"));
+        }
+        if (binding.tvDetailParking != null) {
+            binding.tvDetailParking.setText(formatFee(numFmt, room.getParkingFee(), "Miễn phí"));
         }
 
         // Diện tích
@@ -251,6 +273,7 @@ public class RoomDetailFragment extends Fragment {
 
         // Chỉnh chiều rộng ảnh gallery khớp với màn hình
         binding.scrollGallery.post(() -> {
+            if (binding == null || !isAdded()) return;
             int width = binding.scrollGallery.getWidth();
             if (width > 0) {
                 View[] galleryImages = {binding.ivGallery0, binding.ivGallery1, binding.ivGallery2, binding.ivGallery3, binding.ivGallery4};
@@ -309,6 +332,10 @@ public class RoomDetailFragment extends Fragment {
 
         // Nhắn chủ trọ
         binding.btnChatHost.setOnClickListener(v -> startChatWithLandlord());
+
+        if (binding.btnReportRoom != null) {
+            binding.btnReportRoom.setOnClickListener(v -> showReportRoomDialog());
+        }
 
         binding.btnViewReviews.setOnClickListener(v -> {
             if (currentRoomId <= 0) {
@@ -417,7 +444,11 @@ public class RoomDetailFragment extends Fragment {
                             String landlordName = currentRoom.getLandlord() != null
                                     ? currentRoom.getLandlord().getFullName()
                                     : null;
+                            String landlordPhone = currentRoom.getLandlord() != null
+                                    ? currentRoom.getLandlord().getPhoneNumber()
+                                    : null;
                             args.putString("partner_name", landlordName != null && !landlordName.isEmpty() ? landlordName : "Chủ trọ");
+                            args.putString("partner_phone", landlordPhone != null ? landlordPhone : "");
                             args.putString("room_title", currentRoom.getTitle() != null ? currentRoom.getTitle() : "");
                             androidx.navigation.NavController nav = Navigation.findNavController(requireView());
                             if (nav.getCurrentDestination() != null
@@ -438,8 +469,97 @@ public class RoomDetailFragment extends Fragment {
                 });
     }
 
+    private String formatFee(NumberFormat fmt, @Nullable Long val, String fallbackLabel) {
+        if (val == null || val <= 0) return fallbackLabel;
+        return fmt.format(val) + " đ ";
+    }
+
     private void toggleSaveRoom(long roomId, boolean willSave) {
-        com.avaroom.app.utils.RoomActionHelper.toggleSaveRoom(this, roomId, willSave, null);
+        com.avaroom.app.utils.RoomActionHelper.toggleSaveRoom(this, roomId, willSave, null, () -> {
+            if (!isAdded() || binding == null) return;
+            isSaved = !willSave;
+            updateSaveButtonUi(isSaved, false);
+        });
+    }
+
+    private void showReportRoomDialog() {
+        if (!isAdded() || currentRoomId <= 0) return;
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(requireContext(), "Vui lòng đăng nhập để báo cáo tin đăng", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final String[] reasonCodes = {
+                "FAKE_POST", "SCAM_DEPOSIT", "INACCURATE_PHOTOS",
+                "INCORRECT_PRICING", "HARASSMENT", "OTHER"
+        };
+        final String[] reasonLabels = {
+                "Tin đăng giả / không có thật",
+                "Dấu hiệu lừa đảo tiền cọc",
+                "Ảnh không đúng thực tế",
+                "Giá phòng / điện nước sai lệch",
+                "Quấy rối / nội dung không phù hợp",
+                "Lý do khác"
+        };
+        final int[] selectedIndex = {0};
+
+        android.widget.EditText etDesc = new android.widget.EditText(requireContext());
+        etDesc.setHint("Nhập mô tả chi tiết (tối thiểu 5 ký tự)...");
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        etDesc.setPadding(pad, pad, pad, pad);
+
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(requireContext())
+                .setTitle("Báo cáo tin đăng vi phạm")
+                .setSingleChoiceItems(reasonLabels, 0, (d, which) -> selectedIndex[0] = which)
+                .setView(etDesc)
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Gửi báo cáo", null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
+            String desc = etDesc.getText() != null ? etDesc.getText().toString().trim() : "";
+            if (desc.length() < 5) {
+                etDesc.setError("Vui lòng mô tả ít nhất 5 ký tự");
+                return;
+            }
+            if (desc.length() > 1000) {
+                etDesc.setError("Mô tả tối đa 1000 ký tự");
+                return;
+            }
+            btn.setEnabled(false);
+
+            java.util.Map<String, Object> body = new java.util.HashMap<>();
+            body.put("reported_room_id", currentRoomId);
+            body.put("reason", reasonCodes[selectedIndex[0]]);
+            body.put("description", desc);
+
+            RetrofitClient.getApiService().createReport(token, body).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                @Override
+                public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                       @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                    if (!isAdded() || binding == null) return;
+                    if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                        dialog.dismiss();
+                        Toast.makeText(requireContext(), "Đã gửi báo cáo vi phạm. Cảm ơn bạn!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        btn.setEnabled(true);
+                        String msg = response.body() != null && response.body().getMessage() != null
+                                ? response.body().getMessage()
+                                : "Không thể gửi báo cáo (" + response.code() + ")";
+                        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                    if (!isAdded() || binding == null) return;
+                    btn.setEnabled(true);
+                    Toast.makeText(requireContext(), "Lỗi kết nối khi gửi báo cáo", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }));
+        dialog.show();
     }
 
     @Override

@@ -31,6 +31,7 @@ public class StudentMainActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         if (!com.avaroom.app.utils.TokenManager.requireRole(this, "STUDENT")) return;
         RetrofitClient.init(this);
+        com.avaroom.app.utils.FcmTokenHelper.syncToken(this);
         setContentView(R.layout.activity_student_main);
 
         View rootView = findViewById(android.R.id.content);

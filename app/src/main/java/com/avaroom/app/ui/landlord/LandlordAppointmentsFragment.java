@@ -400,4 +400,19 @@ public class LandlordAppointmentsFragment extends Fragment {
             }
         }
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        dayLayouts = null;
+        progressAppointments = null;
+        layoutEmptyAppts = null;
+        tvKpiViewing = null;
+        tvKpiHold = null;
+        btnToggleDay = null;
+        btnToggleWeek = null;
+        if (rvAppointments != null) rvAppointments.setAdapter(null);
+        rvAppointments = null;
+        adapter = null;
+    }
 }

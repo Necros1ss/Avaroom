@@ -1,9 +1,7 @@
 package com.avaroom.app.ui.student;
 
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -142,7 +140,20 @@ public class StudentAccountFragment extends Fragment {
 
         // Click Đăng xuất
         if (binding.menuLogout != null) {
-            binding.menuLogout.setOnClickListener(v -> com.avaroom.app.utils.TokenManager.logout(requireActivity()));
+            binding.menuLogout.setOnClickListener(v -> TokenManager.logout(requireActivity()));
+        }
+
+        if (binding.menuPrivacyPolicy != null) {
+            binding.menuPrivacyPolicy.setOnClickListener(v ->
+                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.PRIVACY_POLICY_URL));
+        }
+        if (binding.menuTermsOfService != null) {
+            binding.menuTermsOfService.setOnClickListener(v ->
+                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.TERMS_URL));
+        }
+        if (binding.btnDeleteAccount != null) {
+            binding.btnDeleteAccount.setOnClickListener(v ->
+                    TokenManager.confirmAndDeleteAccount(this));
         }
 
         // Notification bell ==> Notifications Fragment
@@ -229,8 +240,8 @@ public class StudentAccountFragment extends Fragment {
     }
 
     private void loadUserProfile() {
-        SharedPreferences pref = requireContext().getSharedPreferences("AvaroomAuth", Context.MODE_PRIVATE);
-        String token = "Bearer " + pref.getString("ACCESS_TOKEN", "");
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || token.isEmpty()) return;
         RetrofitClient.getApiService().getMe(token).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
@@ -268,31 +279,27 @@ public class StudentAccountFragment extends Fragment {
                                 ? "Chưa xác thực thẻ sinh viên" : studentInfo);
                     }
                 } else {
-                    // Fallback: đọc từ SharedPreferences nếu API không trả dữ liệu
-                    String fullName = pref.getString("USER_NAME", null);
-                    String email = pref.getString("USER_EMAIL", null);
-                    if (binding.tvUserName != null && fullName != null && !fullName.isEmpty()) {
-                        binding.tvUserName.setText(fullName);
-                    }
-                    if (binding.tvUserEmail != null && email != null && !email.isEmpty()) {
-                        binding.tvUserEmail.setText(email);
-                    }
+                    applyCachedProfileFallback();
                 }
             }
             @Override
             public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
                 if (!isAdded() || binding == null) return;
-                // Fallback: đọc từ SharedPreferences khi lỗi mạng
-                String fullName = pref.getString("USER_NAME", null);
-                String email = pref.getString("USER_EMAIL", null);
-                if (binding.tvUserName != null && fullName != null && !fullName.isEmpty()) {
-                    binding.tvUserName.setText(fullName);
-                }
-                if (binding.tvUserEmail != null && email != null && !email.isEmpty()) {
-                    binding.tvUserEmail.setText(email);
-                }
+                applyCachedProfileFallback();
             }
         });
+    }
+
+    private void applyCachedProfileFallback() {
+        if (!isAdded() || binding == null) return;
+        String fullName = TokenManager.getUserName(requireContext());
+        String email = TokenManager.getUserEmail(requireContext());
+        if (binding.tvUserName != null && fullName != null && !fullName.isEmpty()) {
+            binding.tvUserName.setText(fullName);
+        }
+        if (binding.tvUserEmail != null && email != null && !email.isEmpty()) {
+            binding.tvUserEmail.setText(email);
+        }
     }
 
     private String stringValue(Object value) {

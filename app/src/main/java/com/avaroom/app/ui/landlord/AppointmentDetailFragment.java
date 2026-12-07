@@ -233,4 +233,19 @@ public class AppointmentDetailFragment extends Fragment {
                     }
                 });
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        tvStatus = null;
+        tvCode = null;
+        tvTime = null;
+        tvRoomCode = null;
+        tvRoomTitle = null;
+        tvRoomPrice = null;
+        tvStudentName = null;
+        tvStudentPhone = null;
+        tvStudentNote = null;
+        layoutBottomActions = null;
+    }
 }

@@ -75,7 +75,6 @@ public class StudentHomeFragment extends Fragment {
 
             @Override
             public void onSaveToggle(RoomResponse room, boolean isSaved) {
-                // TODO: Gọi API lưu/bỏ lưu phòng khi feature saved rooms được xây dựng
                 toggleSaveRoom(room.getId(), isSaved);
             }
         });
@@ -100,7 +99,11 @@ public class StudentHomeFragment extends Fragment {
         // Pull-to-refresh (nếu layout có SwipeRefreshLayout id=swipe_refresh)
         if (binding.swipeRefresh != null) {
             binding.swipeRefresh.setOnRefreshListener(() -> {
-                loadRooms(true);
+                if (isAiMode) {
+                    loadRecommendedRooms();
+                } else {
+                    loadRooms(true);
+                }
                 com.avaroom.app.utils.RoomActionHelper.loadSavedRoomIds(this, roomAdapter);
             });
         }
@@ -234,6 +237,12 @@ public class StudentHomeFragment extends Fragment {
             binding.tvLocationSub.setOnClickListener(v -> StudentPreferencesDialog.show(this, () -> {
                 if (isAiMode) loadRecommendedRooms();
             }));
+        }
+
+        // Tìm bạn ở ghép
+        if (binding.btnRoommateFeed != null) {
+            binding.btnRoommateFeed.setOnClickListener(v ->
+                    Navigation.findNavController(v).navigate(R.id.action_home_to_roommateFeed));
         }
 
         // Gợi ý phòng bằng AI

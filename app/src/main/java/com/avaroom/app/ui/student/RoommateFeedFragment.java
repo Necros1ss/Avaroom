@@ -63,11 +63,25 @@ public class RoommateFeedFragment extends Fragment {
 
         RecyclerView rv = view.findViewById(R.id.rv_roommate_posts);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new PostAdapter(posts, post -> {
-            if (post.getRentedRoomId() > 0 && getView() != null) {
-                Bundle args = new Bundle();
-                args.putLong("room_id", post.getRentedRoomId());
-                Navigation.findNavController(getView()).navigate(R.id.action_roommateFeed_to_roomDetail, args);
+        adapter = new PostAdapter(posts, new PostAdapter.OnPostClick() {
+            @Override
+            public void onOpenRoom(RoommatePost post) {
+                if (post.getRentedRoomId() > 0 && getView() != null) {
+                    Bundle args = new Bundle();
+                    args.putLong("room_id", post.getRentedRoomId());
+                    Navigation.findNavController(getView()).navigate(R.id.action_roommateFeed_to_roomDetail, args);
+                }
+            }
+
+            @Override
+            public void onChat(RoommatePost post) {
+                com.avaroom.app.utils.RoomActionHelper.openChatWithLandlord(
+                        RoommateFeedFragment.this,
+                        post.getHostUserId(),
+                        post.getRentedRoomId(),
+                        "Bạn ở ghép",
+                        post.getTitle(),
+                        R.id.action_roommateFeed_to_chat);
             }
         });
         rv.setAdapter(adapter);
@@ -133,7 +147,10 @@ public class RoommateFeedFragment extends Fragment {
     }
 
     private static class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
-        interface OnPostClick { void onClick(RoommatePost post); }
+        interface OnPostClick {
+            void onOpenRoom(RoommatePost post);
+            void onChat(RoommatePost post);
+        }
         private final List<RoommatePost> data;
         private final OnPostClick listener;
         private final NumberFormat nf = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
@@ -160,14 +177,15 @@ public class RoommateFeedFragment extends Fragment {
             h.tvMoveIn.setText(p.getMoveInDate() != null && !p.getMoveInDate().isEmpty() ? p.getMoveInDate() : "Vào ở ngay");
             h.tvDesc.setText(p.getDescription() != null ? p.getDescription() : "");
             h.tvDesc.setVisibility(p.getDescription() != null && !p.getDescription().isEmpty() ? View.VISIBLE : View.GONE);
-            h.itemView.setOnClickListener(v -> listener.onClick(p));
+            h.itemView.setOnClickListener(v -> listener.onOpenRoom(p));
+            h.btnChat.setOnClickListener(v -> listener.onChat(p));
         }
 
         @Override
         public int getItemCount() { return data.size(); }
 
         static class VH extends RecyclerView.ViewHolder {
-            final TextView tvTitle, tvPrice, tvGender, tvNeeded, tvMoveIn, tvDesc;
+            final TextView tvTitle, tvPrice, tvGender, tvNeeded, tvMoveIn, tvDesc, btnChat;
             VH(@NonNull View v) {
                 super(v);
                 tvTitle = v.findViewById(R.id.tv_rm_title);
@@ -176,7 +194,20 @@ public class RoommateFeedFragment extends Fragment {
                 tvNeeded = v.findViewById(R.id.tv_rm_needed);
                 tvMoveIn = v.findViewById(R.id.tv_rm_move_in);
                 tvDesc = v.findViewById(R.id.tv_rm_desc);
+                btnChat = v.findViewById(R.id.btn_rm_chat);
             }
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        etSearch = null;
+        chipAll = null;
+        chipMale = null;
+        chipFemale = null;
+        tvEmpty = null;
+        progressBar = null;
+        adapter = null;
     }
 }

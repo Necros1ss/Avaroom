@@ -13,6 +13,8 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,6 +37,8 @@ import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentMapBinding;
 import com.mapbox.geojson.Point;
 import com.mapbox.maps.CameraOptions;
+import com.mapbox.maps.CameraState;
+import com.mapbox.maps.CoordinateBounds;
 import com.mapbox.maps.Style;
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor;
 import com.mapbox.maps.plugin.Plugin;
@@ -68,6 +72,9 @@ public class MapFragment extends Fragment {
     private FragmentMapBinding binding;
     private PointAnnotationManager pointAnnotationManager;
     private final Map<String, RoomResponse> markerRoomMap = new HashMap<>();
+    private final Map<String, String> activeFilters = new HashMap<>();
+    private final Handler mapHandler = new Handler(Looper.getMainLooper());
+    private final Runnable reloadRunnable = this::loadRoomsOnMap;
     private RoomResponse selectedRoom;
     private boolean hasUserMovedCamera = false;
 
@@ -100,9 +107,23 @@ public class MapFragment extends Fragment {
         setupMapbox();
         setupSearch();
 
+        getParentFragmentManager().setFragmentResultListener("map_filter_result", getViewLifecycleOwner(), (requestKey, result) -> {
+            activeFilters.clear();
+            for (String key : result.keySet()) {
+                String value = result.getString(key);
+                if (value != null && !value.isEmpty()) {
+                    activeFilters.put(key, value);
+                }
+            }
+            loadRoomsOnMap();
+        });
+
         binding.btnMyLocation.setOnClickListener(v -> requestOrMoveToCurrentLocation());
-        binding.btnFilterMap.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_map_to_filter));
+        binding.btnFilterMap.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putBoolean("from_map", true);
+            Navigation.findNavController(v).navigate(R.id.action_map_to_filter, args);
+        });
 
         View.OnClickListener openDetail = v -> {
             if (selectedRoom == null) return;
@@ -153,6 +174,8 @@ public class MapFragment extends Fragment {
 
                     @Override
                     public void onMoveEnd(@NonNull MoveGestureDetector detector) {
+                        mapHandler.removeCallbacks(reloadRunnable);
+                        mapHandler.postDelayed(reloadRunnable, 350);
                     }
                 });
             }
@@ -161,21 +184,39 @@ public class MapFragment extends Fragment {
     }
 
     private void loadRoomsOnMap() {
-        Map<String, String> params = new HashMap<>();
-        params.put("limit", "50");
+        if (binding == null || !isAdded() || pointAnnotationManager == null) return;
+        Map<String, String> params = new HashMap<>(activeFilters);
+        params.put("limit", "100");
 
-        RetrofitClient.getApiService().getRooms(params).enqueue(new retrofit2.Callback<ApiResponse<RoomResponse.RoomsData>>() {
+        CameraState cs = binding.mapView.getMapboxMap().getCameraState();
+        CameraOptions cameraOptions = new CameraOptions.Builder()
+                .center(cs.getCenter())
+                .padding(cs.getPadding())
+                .zoom(cs.getZoom())
+                .bearing(cs.getBearing())
+                .pitch(cs.getPitch())
+                .build();
+        CoordinateBounds bounds = binding.mapView.getMapboxMap().coordinateBoundsForCamera(cameraOptions);
+        if (!bounds.getInfiniteBounds()) {
+            Point sw = bounds.getSouthwest();
+            Point ne = bounds.getNortheast();
+            params.put("sw_lat", String.valueOf(sw.latitude()));
+            params.put("sw_lng", String.valueOf(sw.longitude()));
+            params.put("ne_lat", String.valueOf(ne.latitude()));
+            params.put("ne_lng", String.valueOf(ne.longitude()));
+        }
+
+        RetrofitClient.getApiService().getRoomsOnMap(params).enqueue(new retrofit2.Callback<ApiResponse<RoomResponse.RoomsData>>() {
             @Override
             public void onResponse(@NonNull retrofit2.Call<ApiResponse<RoomResponse.RoomsData>> call,
                                    @NonNull retrofit2.Response<ApiResponse<RoomResponse.RoomsData>> response) {
                 if (binding == null || !isAdded() || pointAnnotationManager == null) return;
                 if (!response.isSuccessful() || response.body() == null || response.body().getData() == null) return;
 
-                List<RoomResponse> rooms = response.body().getData().getRooms();
-                if (rooms == null || rooms.isEmpty()) return;
-
                 pointAnnotationManager.deleteAll();
                 markerRoomMap.clear();
+                List<RoomResponse> rooms = response.body().getData().getRooms();
+                if (rooms == null || rooms.isEmpty()) return;
                 RoomResponse firstValid = null;
 
                 for (RoomResponse room : rooms) {
@@ -300,7 +341,9 @@ public class MapFragment extends Fragment {
                         double lat = center.getDouble(1);
                         requireActivity().runOnUiThread(() -> {
                             if (!isAdded() || binding == null) return;
+                            hasUserMovedCamera = true;
                             moveCamera(lng, lat, 15.5);
+                            loadRoomsOnMap();
                         });
                         return;
                     }
@@ -352,6 +395,7 @@ public class MapFragment extends Fragment {
 
         if (best != null) {
             moveCamera(best.getLongitude(), best.getLatitude(), 15.5);
+            loadRoomsOnMap();
         } else {
             Toast.makeText(requireContext(), "Chưa lấy được vị trí hiện tại, hãy bật GPS", Toast.LENGTH_SHORT).show();
         }
@@ -385,6 +429,7 @@ public class MapFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mapHandler.removeCallbacksAndMessages(null);
         pointAnnotationManager = null;
         markerRoomMap.clear();
         selectedRoom = null;

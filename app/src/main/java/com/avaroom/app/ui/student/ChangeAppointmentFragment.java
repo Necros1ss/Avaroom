@@ -71,14 +71,30 @@ public class ChangeAppointmentFragment extends Fragment {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_MONTH, 1);
 
-        new DatePickerDialog(requireContext(), (dp, year, month, day) -> {
+        DatePickerDialog datePickerDialog = new DatePickerDialog(requireContext(), (dp, year, month, day) -> {
             String dateStr = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day);
             new TimePickerDialog(requireContext(), (tp, hour, minute) -> {
+                if (!isAdded() || getView() == null) return;
+                if (hour >= 23) {
+                    Toast.makeText(requireContext(), "Vui lòng chọn khung giờ trước 23:00", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Calendar nowCal = Calendar.getInstance();
+                boolean isToday = year == nowCal.get(Calendar.YEAR)
+                        && month == nowCal.get(Calendar.MONTH)
+                        && day == nowCal.get(Calendar.DAY_OF_MONTH);
+                if (isToday && (hour < nowCal.get(Calendar.HOUR_OF_DAY)
+                        || (hour == nowCal.get(Calendar.HOUR_OF_DAY) && minute <= nowCal.get(Calendar.MINUTE)))) {
+                    Toast.makeText(requireContext(), "Không thể chọn khung giờ đã qua", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 String startStr = String.format(Locale.US, "%02d:%02d", hour, minute);
-                String endStr = String.format(Locale.US, "%02d:%02d", (hour + 1) % 24, minute);
+                String endStr = String.format(Locale.US, "%02d:%02d", hour + 1, minute);
                 submitReschedule(rootView, btnConfirm, dateStr, startStr, endStr);
             }, 9, 0, true).show();
-        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        datePickerDialog.show();
     }
 
     private void submitReschedule(View rootView, Button btnConfirm, String dateStr, String startStr, String endStr) {

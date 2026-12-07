@@ -276,6 +276,21 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/btn_roommate_feed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/student_bg_chip_outline"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="🤝 Ở ghép"
+                android:textColor="@color/student_text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/btn_ai_recommend"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

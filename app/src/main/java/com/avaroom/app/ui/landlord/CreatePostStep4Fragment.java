@@ -70,7 +70,13 @@ public class CreatePostStep4Fragment extends Fragment {
             binding.tvPreviewArea.setText(area + " m²");
         }
         if (binding.tvPreviewDeposit != null) {
-            binding.tvPreviewDeposit.setText("Giá thuê: " + formattedPrice + "/tháng");
+            long deposit = args.getLong("deposit", -1L);
+            if (deposit >= 0) {
+                String formattedDeposit = NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(deposit) + " đ";
+                binding.tvPreviewDeposit.setText("Tiền cọc: " + formattedDeposit);
+            } else {
+                binding.tvPreviewDeposit.setText("Giá thuê: " + formattedPrice + "/tháng");
+            }
         }
         if (binding.tvPreviewFloor != null) {
             binding.tvPreviewFloor.setText(roomTypeLabel);
@@ -115,6 +121,11 @@ public class CreatePostStep4Fragment extends Fragment {
         request.put("district", args.getString("district", "Khác"));
         request.put("province", args.getString("province", "Hà Nội"));
         request.put("room_type", args.getString("room_type", "PRIVATE_ROOM"));
+        if (args.containsKey("deposit")) request.put("deposit", args.getLong("deposit"));
+        if (args.containsKey("electricity_cost")) request.put("electricity_cost", args.getLong("electricity_cost"));
+        if (args.containsKey("water_cost")) request.put("water_cost", args.getLong("water_cost"));
+        if (args.containsKey("internet_cost")) request.put("internet_cost", args.getLong("internet_cost"));
+        if (args.containsKey("parking_fee")) request.put("parking_fee", args.getLong("parking_fee"));
         if (args.containsKey("latitude")) request.put("latitude", args.getDouble("latitude"));
         if (args.containsKey("longitude")) request.put("longitude", args.getDouble("longitude"));
         if (args.containsKey("has_wifi")) request.put("has_wifi", args.getBoolean("has_wifi"));
@@ -151,68 +162,69 @@ public class CreatePostStep4Fragment extends Fragment {
     private void uploadLocalImagesThenCreate(View view, String token, Map<String, Object> request,
                                              java.util.List<String> localUris,
                                              java.util.List<String> publicUrls) {
-        java.util.List<okhttp3.MultipartBody.Part> parts = new java.util.ArrayList<>();
-        for (int i = 0; i < localUris.size(); i++) {
-            try {
+        final android.content.Context appCtx = requireContext().getApplicationContext();
+        final int maxPhotos = Math.min(localUris.size(), 10);
+        com.avaroom.app.utils.ImageCompressUtils.runAsync(() -> {
+            java.util.List<okhttp3.MultipartBody.Part> parts = new java.util.ArrayList<>();
+            for (int i = 0; i < maxPhotos; i++) {
                 android.net.Uri uri = android.net.Uri.parse(localUris.get(i));
-                java.io.InputStream is = requireContext().getContentResolver().openInputStream(uri);
-                if (is == null) continue;
-                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                int len;
-                while ((len = is.read(buf)) != -1) baos.write(buf, 0, len);
-                is.close();
-                String mime = requireContext().getContentResolver().getType(uri);
-                if (mime == null || !mime.startsWith("image/")) mime = "image/jpeg";
-                okhttp3.RequestBody body = okhttp3.RequestBody.create(baos.toByteArray(), okhttp3.MediaType.parse(mime));
-                parts.add(okhttp3.MultipartBody.Part.createFormData("images", "room_" + i + ".jpg", body));
-            } catch (Exception ignored) {}
-        }
-
-        if (parts.isEmpty()) {
-            if (!publicUrls.isEmpty()) {
-                request.put("images", publicUrls);
-                request.put("image_urls", publicUrls);
+                byte[] compressed = com.avaroom.app.utils.ImageCompressUtils.compressUriToJpeg(
+                        appCtx, uri, 1600, 80, 2 * 1024 * 1024
+                );
+                if (compressed != null && compressed.length > 0) {
+                    okhttp3.RequestBody body = okhttp3.RequestBody.create(compressed, okhttp3.MediaType.parse("image/jpeg"));
+                    parts.add(okhttp3.MultipartBody.Part.createFormData("images", "room_" + i + ".jpg", body));
+                }
             }
-            submitCreateRoom(view, token, request);
-            return;
-        }
 
-        RetrofitClient.getApiService().uploadRoomImages(token, parts)
-                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
-                    @Override
-                    @SuppressWarnings("unchecked")
-                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
-                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                        if (!isAdded() || binding == null) return;
-                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
-                                && response.body().getData() != null) {
-                            Object rawUrls = response.body().getData().get("urls");
-                            if (rawUrls instanceof java.util.List) {
-                                for (Object u : (java.util.List<?>) rawUrls) {
-                                    if (u != null) publicUrls.add(String.valueOf(u));
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!isAdded() || binding == null) return;
+                if (parts.isEmpty()) {
+                    if (!publicUrls.isEmpty()) {
+                        request.put("images", publicUrls);
+                        request.put("image_urls", publicUrls);
+                    }
+                    submitCreateRoom(view, token, request);
+                    return;
+                }
+
+                RetrofitClient.getApiService().uploadRoomImages(token, parts)
+                        .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                            @Override
+                            @SuppressWarnings("unchecked")
+                            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                                if (!isAdded() || binding == null) return;
+                                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                        && response.body().getData() != null) {
+                                    Object rawUrls = response.body().getData().get("urls");
+                                    if (rawUrls instanceof java.util.List) {
+                                        for (Object u : (java.util.List<?>) rawUrls) {
+                                            if (u != null) publicUrls.add(String.valueOf(u));
+                                        }
+                                    }
+                                    if (!publicUrls.isEmpty()) {
+                                        request.put("images", publicUrls);
+                                        request.put("image_urls", publicUrls);
+                                    }
+                                    submitCreateRoom(view, token, request);
+                                } else {
+                                    isPublishing = false;
+                                    binding.btnPublishPost.setEnabled(true);
+                                    Toast.makeText(requireContext(), "Tải ảnh phòng thất bại (" + response.code() + ")", Toast.LENGTH_LONG).show();
                                 }
                             }
-                            if (!publicUrls.isEmpty()) {
-                                request.put("images", publicUrls);
-                                request.put("image_urls", publicUrls);
-                            }
-                            submitCreateRoom(view, token, request);
-                        } else {
-                            isPublishing = false;
-                            binding.btnPublishPost.setEnabled(true);
-                            Toast.makeText(requireContext(), "Tải ảnh phòng thất bại (" + response.code() + ")", Toast.LENGTH_LONG).show();
-                        }
-                    }
 
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
-                        if (!isAdded() || binding == null) return;
-                        isPublishing = false;
-                        binding.btnPublishPost.setEnabled(true);
-                        Toast.makeText(requireContext(), "Lỗi tải ảnh: " + t.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                });
+                            @Override
+                            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                                if (!isAdded() || binding == null) return;
+                                isPublishing = false;
+                                binding.btnPublishPost.setEnabled(true);
+                                Toast.makeText(requireContext(), "Lỗi tải ảnh: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                            }
+                        });
+            });
+        });
     }
 
     private void submitCreateRoom(View view, String token, Map<String, Object> request) {

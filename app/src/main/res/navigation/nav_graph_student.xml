@@ -26,6 +26,7 @@
         android:name="com.avaroom.app.ui.student.RoommateFeedFragment"
         android:label="Tìm bạn ở ghép">
         <action android:id="@+id/action_roommateFeed_to_roomDetail" app:destination="@id/roomDetailFragment" />
+        <action android:id="@+id/action_roommateFeed_to_chat" app:destination="@id/chatFragment" />
     </fragment>
 
     <!-- Chi tiết phòng trọ -->

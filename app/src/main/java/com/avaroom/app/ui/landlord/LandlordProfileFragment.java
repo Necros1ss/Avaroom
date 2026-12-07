@@ -72,6 +72,21 @@ public class LandlordProfileFragment extends Fragment {
         if (menuLogout != null) {
             menuLogout.setOnClickListener(v -> TokenManager.logout(requireActivity()));
         }
+
+        View menuPrivacy = view.findViewById(R.id.menu_landlord_privacy);
+        if (menuPrivacy != null) {
+            menuPrivacy.setOnClickListener(v ->
+                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.PRIVACY_POLICY_URL));
+        }
+        View menuTerms = view.findViewById(R.id.menu_landlord_terms);
+        if (menuTerms != null) {
+            menuTerms.setOnClickListener(v ->
+                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.TERMS_URL));
+        }
+        View btnDelete = view.findViewById(R.id.btn_landlord_delete_account);
+        if (btnDelete != null) {
+            btnDelete.setOnClickListener(v -> TokenManager.confirmAndDeleteAccount(this));
+        }
     }
 
     private void bindNav(View root, int viewId, int destId) {
@@ -102,7 +117,7 @@ public class LandlordProfileFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<LandlordProfileResponse>> call,
                                            @NonNull Response<ApiResponse<LandlordProfileResponse>> response) {
-                        if (!isAdded()) return;
+                        if (!isAdded() || getView() == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
                                 && response.body().getData() != null) {
                             LandlordProfileResponse p = response.body().getData();
@@ -164,7 +179,7 @@ public class LandlordProfileFragment extends Fragment {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<List<RoomResponse>>> call,
                                    @NonNull Response<ApiResponse<List<RoomResponse>>> response) {
-                if (!isAdded()) return;
+                if (!isAdded() || getView() == null) return;
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
                         && response.body().getData() != null) {
                     List<RoomResponse> rooms = response.body().getData();
@@ -204,5 +219,24 @@ public class LandlordProfileFragment extends Fragment {
             @Override
             public void onFailure(@NonNull Call<ApiResponse<List<RoomResponse>>> call, @NonNull Throwable t) {}
         });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        tvName = null;
+        tvPhone = null;
+        tvEmail = null;
+        tvVerifiedBadge = null;
+        tvTotalRooms = null;
+        tvOccupancy = null;
+        tvRevenue = null;
+        tvPendingBadge = null;
+        tvFeaturedDistrict = null;
+        tvFeaturedTitle = null;
+        tvFeaturedMeta = null;
+        ivAvatar = null;
+        ivFeaturedRoom = null;
+        cardFeaturedRoom = null;
     }
 }

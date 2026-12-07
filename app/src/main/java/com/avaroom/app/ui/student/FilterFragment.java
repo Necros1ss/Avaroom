@@ -76,7 +76,12 @@ public class FilterFragment extends Fragment {
                 args.putString("amenities", android.text.TextUtils.join(",", extraAmenities));
             }
 
-            Navigation.findNavController(v).navigate(R.id.action_filter_to_searchResult, args);
+            if (getArguments() != null && getArguments().getBoolean("from_map", false)) {
+                getParentFragmentManager().setFragmentResult("map_filter_result", args);
+                Navigation.findNavController(v).navigateUp();
+            } else {
+                Navigation.findNavController(v).navigate(R.id.action_filter_to_searchResult, args);
+            }
         });
     }
     // Handle filter type selection
@@ -201,6 +206,10 @@ public class FilterFragment extends Fragment {
         // Đưa thanh kéo về 1.5km
         binding.seekRadius.setProgress(1200);
         selectPricePreset(1);
+        selectedUniversityId = -1L;
+        if (binding.tvTargetUniversity != null) {
+            binding.tvTargetUniversity.setText("Tất cả khu vực");
+        }
         // Bỏ chọn tất cả tiện ích
         View[] amenityViews = {binding.amenity247, binding.amenityNoOwner, binding.amenityEv, binding.amenityCooking, binding.amenityFridge, binding.amenityBalcony, binding.amenityWifi};
         for (View item : amenityViews) {

@@ -53,14 +53,11 @@ public class CreatePostStep1Fragment extends Fragment {
 
         binding.btnBackStep1.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
-        binding.chipTypeStudio.setOnClickListener(v -> selectRoomType(binding.chipTypeStudio, "MINI_APARTMENT"));
-        binding.chipTypeDuplex.setOnClickListener(v -> selectRoomType(binding.chipTypeDuplex, "PRIVATE_ROOM"));
-        binding.chipTypeMini.setOnClickListener(v -> selectRoomType(binding.chipTypeMini, "PRIVATE_ROOM"));
-
-        binding.btnSaveDraft.setOnClickListener(v -> {
-            Toast.makeText(requireContext(), "Đã lưu nháp tin đăng!", Toast.LENGTH_SHORT).show();
-            Navigation.findNavController(v).navigateUp();
-        });
+        binding.chipTypeMini.setOnClickListener(v -> selectRoomType(binding.chipTypeMini, "MINI_APARTMENT"));
+        binding.chipTypePrivate.setOnClickListener(v -> selectRoomType(binding.chipTypePrivate, "PRIVATE_ROOM"));
+        binding.chipTypeShared.setOnClickListener(v -> selectRoomType(binding.chipTypeShared, "SHARED_ROOM"));
+        binding.chipTypeDorm.setOnClickListener(v -> selectRoomType(binding.chipTypeDorm, "DORMITORY"));
+        binding.chipTypeHouse.setOnClickListener(v -> selectRoomType(binding.chipTypeHouse, "WHOLE_HOUSE"));
 
         binding.btnNextStep2.setOnClickListener(v -> {
             Bundle args = buildStep1Bundle();
@@ -109,8 +106,10 @@ public class CreatePostStep1Fragment extends Fragment {
                     @Override
                     public void onFailure(@NonNull okhttp3.Call call, @NonNull java.io.IOException e) {
                         if (!isAdded()) return;
-                        requireActivity().runOnUiThread(() ->
-                                Toast.makeText(requireContext(), "Không thể tìm tọa độ địa chỉ", Toast.LENGTH_SHORT).show());
+                        requireActivity().runOnUiThread(() -> {
+                            if (!isAdded() || binding == null) return;
+                            Toast.makeText(requireContext(), "Không thể tìm tọa độ địa chỉ", Toast.LENGTH_SHORT).show();
+                        });
                     }
 
                     @Override
@@ -140,8 +139,10 @@ public class CreatePostStep1Fragment extends Fragment {
                                     return;
                                 }
                             }
-                            requireActivity().runOnUiThread(() ->
-                                    Toast.makeText(requireContext(), "Không tìm thấy vị trí phù hợp trên bản đồ", Toast.LENGTH_SHORT).show());
+                            requireActivity().runOnUiThread(() -> {
+                                if (!isAdded() || binding == null) return;
+                                Toast.makeText(requireContext(), "Không tìm thấy vị trí phù hợp trên bản đồ", Toast.LENGTH_SHORT).show();
+                            });
                         } catch (Exception ignored) {}
                     }
                 });
@@ -198,7 +199,13 @@ public class CreatePostStep1Fragment extends Fragment {
 
     private void selectRoomType(TextView selected, String roomType) {
         selectedRoomType = roomType;
-        TextView[] chips = {binding.chipTypeStudio, binding.chipTypeDuplex, binding.chipTypeMini};
+        TextView[] chips = {
+                binding.chipTypeMini,
+                binding.chipTypePrivate,
+                binding.chipTypeShared,
+                binding.chipTypeDorm,
+                binding.chipTypeHouse
+        };
         for (TextView chip : chips) {
             boolean active = chip == selected;
             chip.setBackgroundResource(active ? R.drawable.bg_button_primary : R.drawable.bg_chip_pill);
@@ -245,12 +252,28 @@ public class CreatePostStep1Fragment extends Fragment {
         args.putString("room_type", selectedRoomType);
         args.putDouble("latitude", pinnedLat);
         args.putDouble("longitude", pinnedLng);
+        putOptionalLong(args, "deposit", binding.etPostDeposit);
+        putOptionalLong(args, "electricity_cost", binding.etPostElectricity);
+        putOptionalLong(args, "water_cost", binding.etPostWater);
+        putOptionalLong(args, "internet_cost", binding.etPostInternet);
+        putOptionalLong(args, "parking_fee", binding.etPostParking);
         return args;
+    }
+
+    private void putOptionalLong(Bundle args, String key, @Nullable android.widget.EditText field) {
+        if (field == null || field.getText() == null) return;
+        String raw = field.getText().toString().replaceAll("[^0-9]", "");
+        if (raw.isEmpty()) return;
+        try {
+            args.putLong(key, Long.parseLong(raw));
+        } catch (NumberFormatException ignored) {}
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        pinAnnotationManager = null;
+        pinBitmap = null;
         binding = null;
     }
 }

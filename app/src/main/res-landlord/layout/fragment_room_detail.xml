@@ -219,17 +219,18 @@
                             android:paddingHorizontal="12dp"
                             android:paddingVertical="6dp"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:orientation="horizontal"
+                            android:visibility="gone">
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="🎥"
+                                android:text="📷"
                                 android:textSize="12sp" />
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="4dp"
-                                android:text="Video 360°"
+                                android:text="Ảnh phòng"
                                 android:textColor="@color/student_white"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -483,6 +484,16 @@
                                 android:textColor="@color/student_detail_text_muted"
                                 android:textSize="14sp" />
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_detail_deposit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Tiền cọc: Thỏa thuận"
+                            android:textColor="@color/student_detail_text_muted"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/btn_view_reviews"
@@ -1334,6 +1345,22 @@
                             android:textSize="13sp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
+
+                <TextView
+                    android:id="@+id/btn_report_room"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="🚩 Báo cáo tin đăng vi phạm"
+                    android:textColor="@color/student_detail_text_muted"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
         </LinearLayout>

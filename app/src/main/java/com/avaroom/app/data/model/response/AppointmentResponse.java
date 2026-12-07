@@ -76,7 +76,7 @@ public class AppointmentResponse implements Serializable {
         public String getAddress() { return address; }
         public void setAddress(String address) { this.address = address; }
 
-        public String getThumbnailUrl() { return thumbnailUrl; }
+        public String getThumbnailUrl() { return com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(thumbnailUrl); }
         public void setThumbnailUrl(String thumbnailUrl) { this.thumbnailUrl = thumbnailUrl; }
 
         public String getRoomStatus() { return roomStatus; }
@@ -111,7 +111,7 @@ public class AppointmentResponse implements Serializable {
         public String getPhoneNumber() { return phoneNumber; }
         public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 
-        public String getAvatarUrl() { return avatarUrl; }
+        public String getAvatarUrl() { return com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(avatarUrl); }
         public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     }
 

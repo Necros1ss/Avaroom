@@ -33,6 +33,21 @@ public class RoomResponse implements Serializable {
     @SerializedName("price")
     private long price;
 
+    @SerializedName("deposit")
+    private Long deposit;
+
+    @SerializedName("electricity_cost")
+    private Long electricityCost;
+
+    @SerializedName("water_cost")
+    private Long waterCost;
+
+    @SerializedName("internet_cost")
+    private Long internetCost;
+
+    @SerializedName("parking_fee")
+    private Long parkingFee;
+
     @SerializedName("area")
     private float area;
 
@@ -97,6 +112,11 @@ public class RoomResponse implements Serializable {
     public String getDistrict() { return district; }
     public String getCity() { return city; }
     public long getPrice() { return price; }
+    public Long getDeposit() { return deposit; }
+    public Long getElectricityCost() { return electricityCost; }
+    public Long getWaterCost() { return waterCost; }
+    public Long getInternetCost() { return internetCost; }
+    public Long getParkingFee() { return parkingFee; }
     public float getArea() { return area; }
     public String getRoomType() { return roomType; }
     public int getMaxOccupants() { return maxOccupants; }
@@ -106,8 +126,15 @@ public class RoomResponse implements Serializable {
     public boolean isHasPrivateBathroom() { return hasPrivateBathroom; }
     public boolean isHasKitchen() { return hasKitchen; }
     public boolean isHasSecurity() { return hasSecurity; }
-    public String getThumbnailUrl() { return thumbnailUrl; }
-    public List<String> getImageUrls() { return imageUrls; }
+    public String getThumbnailUrl() { return com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(thumbnailUrl); }
+    public List<String> getImageUrls() {
+        if (imageUrls == null) return null;
+        java.util.List<String> resolved = new java.util.ArrayList<>(imageUrls.size());
+        for (String u : imageUrls) {
+            resolved.add(com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(u));
+        }
+        return resolved;
+    }
     public String getStatus() { return status; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
@@ -158,7 +185,7 @@ public class RoomResponse implements Serializable {
 
         public long getId() { return id; }
         public String getFullName() { return fullName; }
-        public String getAvatarUrl() { return avatarUrl; }
+        public String getAvatarUrl() { return com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(avatarUrl); }
         public String getPhoneNumber() { return phoneNumber; }
     }
 
