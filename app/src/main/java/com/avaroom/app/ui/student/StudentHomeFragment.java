@@ -112,6 +112,10 @@ public class StudentHomeFragment extends Fragment {
         if (roomAdapter != null) {
             com.avaroom.app.utils.RoomActionHelper.loadSavedRoomIds(this, roomAdapter);
         }
+        if (binding != null) {
+            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
+                    requireContext(), binding.tvNotifBadgeHome);
+        }
     }
 
     // ── Lấy danh sách phòng từ API ─────────────────────────────────────────────

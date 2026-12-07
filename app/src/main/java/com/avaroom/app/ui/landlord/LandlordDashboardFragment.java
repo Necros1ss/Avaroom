@@ -51,6 +51,8 @@ public class LandlordDashboardFragment extends Fragment {
 
         binding.btnCreatePost.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_dashboard_to_createPost));
+        binding.btnDashboardNotifications.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.action_dashboard_to_notifications));
 
         setupRecyclerView();
         setupTabs();
@@ -62,6 +64,10 @@ public class LandlordDashboardFragment extends Fragment {
         super.onResume();
         fetchMyRooms();
         fetchDashboardStats();
+        if (binding != null) {
+            com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
+                    requireContext(), binding.tvNotifBadgeDashboard);
+        }
     }
 
     private void setupSearch() {

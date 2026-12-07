@@ -8,8 +8,13 @@ import com.avaroom.app.data.model.request.VerifyOtpRequest;
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.model.response.AppointmentResponse;
 import com.avaroom.app.data.model.response.AuthResponse;
+import com.avaroom.app.data.model.response.DeleteNotificationData;
 import com.avaroom.app.data.model.response.EkycResponse;
 import com.avaroom.app.data.model.response.LandlordProfileResponse;
+import com.avaroom.app.data.model.response.NotificationItem;
+import com.avaroom.app.data.model.response.NotificationsData;
+import com.avaroom.app.data.model.response.ReadAllNotificationsData;
+import com.avaroom.app.data.model.response.UnreadCountData;
 import com.avaroom.app.data.model.response.VerifyOtpResponse;
 
 import java.util.List;
@@ -399,4 +404,37 @@ public interface ApiService {
     /** Chủ trọ lấy danh sách phòng của mình */
     @GET("api/rooms/landlord/my-rooms")
     Call<ApiResponse<List<RoomResponse>>> getMyRooms(@Header("Authorization") String token);
+
+    // ==================== NOTIFICATION ENDPOINTS ====================
+
+    @GET("api/notifications")
+    Call<ApiResponse<NotificationsData>> getNotifications(
+            @Header("Authorization") String token,
+            @Query("page") int page,
+            @Query("limit") int limit,
+            @Query("is_read") Boolean isRead,
+            @Query("type") String type
+    );
+
+    @GET("api/notifications/unread-count")
+    Call<ApiResponse<UnreadCountData>> getUnreadNotificationCount(
+            @Header("Authorization") String token
+    );
+
+    @PATCH("api/notifications/{id}/read")
+    Call<ApiResponse<NotificationItem>> markNotificationAsRead(
+            @Header("Authorization") String token,
+            @Path("id") long id
+    );
+
+    @PATCH("api/notifications/read-all")
+    Call<ApiResponse<ReadAllNotificationsData>> markAllNotificationsAsRead(
+            @Header("Authorization") String token
+    );
+
+    @DELETE("api/notifications/{id}")
+    Call<ApiResponse<DeleteNotificationData>> deleteNotification(
+            @Header("Authorization") String token,
+            @Path("id") long id
+    );
 }

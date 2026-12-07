@@ -4,36 +4,19 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.avaroom.app.R;
-import com.avaroom.app.data.model.response.ApiResponse;
-import com.avaroom.app.data.remote.RetrofitClient;
-import com.avaroom.app.utils.NotificationAdapter;
-import com.avaroom.app.utils.RoomActionHelper;
-import com.avaroom.app.utils.TokenManager;
-
-import java.util.List;
-import java.util.Map;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.avaroom.app.utils.NotificationUiHelper.NotificationScreenController;
 
 public class LandlordNotificationsFragment extends Fragment {
 
-    private NotificationAdapter adapter;
-    private ProgressBar progressBar;
-    private TextView tvEmpty;
+    private NotificationScreenController controller;
 
     @Nullable
     @Override
@@ -50,92 +33,72 @@ public class LandlordNotificationsFragment extends Fragment {
             btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         }
 
-        View btnMarkAll = view.findViewById(R.id.btn_mark_all_read_landlord);
-        if (btnMarkAll != null) {
-            btnMarkAll.setOnClickListener(v -> markAllRead());
-        }
-
-        progressBar = view.findViewById(R.id.progress_landlord_notif);
-        tvEmpty = view.findViewById(R.id.tv_empty_landlord_notif);
         RecyclerView rv = view.findViewById(R.id.rv_landlord_notifications);
+        SwipeRefreshLayout swipeRefresh = view.findViewById(R.id.swipe_refresh_landlord_notif);
+        View progressView = view.findViewById(R.id.progress_landlord_notif);
+        View emptyView = view.findViewById(R.id.layout_empty_landlord_notif);
+        View errorView = view.findViewById(R.id.layout_error_landlord_notif);
+        TextView tvError = view.findViewById(R.id.tv_error_landlord_notif);
+        View btnRetry = view.findViewById(R.id.btn_retry_landlord_notif);
+        TextView btnMarkAll = view.findViewById(R.id.btn_mark_all_read_landlord);
 
-        adapter = new NotificationAdapter(item -> {
-            long id = RoomActionHelper.parseLongId(item.get("id"));
-            if (id > 0 && !Boolean.TRUE.equals(item.get("is_read"))) {
-                item.put("is_read", Boolean.TRUE);
-                adapter.notifyDataSetChanged();
-                String token = TokenManager.getToken(requireContext());
-                if (token != null) {
-                    RetrofitClient.getApiService().markNotificationRead(token, id)
-                            .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
-                                @Override public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> c, @NonNull Response<ApiResponse<Map<String, Object>>> r) {}
-                                @Override public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> c, @NonNull Throwable t) {}
-                            });
-                }
-            }
-        });
+        controller = new NotificationScreenController(
+                this, rv, swipeRefresh, progressView, emptyView, errorView, tvError, btnRetry, btnMarkAll);
 
-        if (rv != null) {
-            rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-            rv.setAdapter(adapter);
+        setupFilters(view);
+    }
+
+    private void setupFilters(@NonNull View view) {
+        TextView chipAll = view.findViewById(R.id.chip_landlord_all);
+        TextView chipUnread = view.findViewById(R.id.chip_landlord_unread);
+        TextView chipAppt = view.findViewById(R.id.chip_landlord_appointment);
+        TextView chipRoom = view.findViewById(R.id.chip_landlord_room);
+        TextView chipChat = view.findViewById(R.id.chip_landlord_chat);
+        TextView[] allChips = {chipAll, chipUnread, chipAppt, chipRoom, chipChat};
+
+        if (chipAll != null) {
+            chipAll.setOnClickListener(v -> {
+                NotificationScreenController.updateChipSelection(chipAll, allChips);
+                controller.applyFilter(null, null);
+            });
         }
-
-        loadNotifications();
+        if (chipUnread != null) {
+            chipUnread.setOnClickListener(v -> {
+                NotificationScreenController.updateChipSelection(chipUnread, allChips);
+                controller.applyFilter(Boolean.FALSE, null);
+            });
+        }
+        if (chipAppt != null) {
+            chipAppt.setOnClickListener(v -> {
+                NotificationScreenController.updateChipSelection(chipAppt, allChips);
+                controller.applyFilter(null, "APPOINTMENT");
+            });
+        }
+        if (chipRoom != null) {
+            chipRoom.setOnClickListener(v -> {
+                NotificationScreenController.updateChipSelection(chipRoom, allChips);
+                controller.applyFilter(null, "ROOM_APPROVAL");
+            });
+        }
+        if (chipChat != null) {
+            chipChat.setOnClickListener(v -> {
+                NotificationScreenController.updateChipSelection(chipChat, allChips);
+                controller.applyFilter(null, "CHAT_MESSAGE");
+            });
+        }
     }
 
-    @SuppressWarnings("unchecked")
-    private void loadNotifications() {
-        String token = TokenManager.getToken(requireContext());
-        if (token == null || token.isEmpty()) return;
-
-        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
-        if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
-
-        RetrofitClient.getApiService().getNotifications(token, 1, 30)
-                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
-                    @Override
-                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
-                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                        if (!isAdded() || getView() == null) return;
-                        if (progressBar != null) progressBar.setVisibility(View.GONE);
-                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
-                                && response.body().getData() != null) {
-                            Object raw = response.body().getData().get("notifications");
-                            List<Map<String, Object>> list = raw instanceof List ? (List<Map<String, Object>>) raw : null;
-                            adapter.setItems(list);
-                            if (tvEmpty != null) {
-                                tvEmpty.setVisibility((list == null || list.isEmpty()) ? View.VISIBLE : View.GONE);
-                            }
-                        } else if (tvEmpty != null) {
-                            tvEmpty.setVisibility(View.VISIBLE);
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
-                        if (!isAdded() || getView() == null) return;
-                        if (progressBar != null) progressBar.setVisibility(View.GONE);
-                        if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
-                    }
-                });
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (controller != null) {
+            controller.loadNotifications(true);
+        }
     }
 
-    private void markAllRead() {
-        String token = TokenManager.getToken(requireContext());
-        if (token == null) return;
-        RetrofitClient.getApiService().markAllNotificationsRead(token)
-                .enqueue(new Callback<ApiResponse<Object>>() {
-                    @Override
-                    public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
-                        if (!isAdded() || getView() == null) return;
-                        if (response.isSuccessful()) {
-                            Toast.makeText(requireContext(), "Đã đánh dấu tất cả là đã đọc", Toast.LENGTH_SHORT).show();
-                            loadNotifications();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {}
-                });
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        controller = null;
     }
 }
