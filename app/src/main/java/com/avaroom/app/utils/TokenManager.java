@@ -1,10 +1,20 @@
 package com.avaroom.app.utils;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.util.Base64;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
 
 import com.avaroom.app.MainActivity;
 import com.avaroom.app.data.model.response.ApiResponse;
@@ -15,23 +25,65 @@ import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class TokenManager {
-    // Phải dùng đúng tên pref và key này để tương thích với LoginFragment (origin/main)
-    private static final String PREF_NAME = "AvaroomAuth";
+    private static final String LEGACY_PREF_NAME = "AvaroomAuth";
+    private static final String SECURE_PREF_NAME = "AvaroomAuthSecure";
     private static final String KEY_ACCESS_TOKEN = "ACCESS_TOKEN";
     private static final String KEY_REFRESH_TOKEN = "REFRESH_TOKEN";
     private static final String KEY_USER_ROLE = "USER_ROLE";
     private static final String KEY_USER_NAME = "USER_NAME";
     private static final String KEY_USER_EMAIL = "USER_EMAIL";
     private static final String KEY_USER_ID = "USER_ID";
+    private static final String KEY_REQUIRES_EKYC = "REQUIRES_EKYC";
+
+    private static volatile SharedPreferences cachedPrefs;
 
     private static SharedPreferences getPrefs(Context context) {
-        return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        if (cachedPrefs != null) return cachedPrefs;
+        synchronized (TokenManager.class) {
+            if (cachedPrefs != null) return cachedPrefs;
+            Context appCtx = context.getApplicationContext();
+            try {
+                MasterKey masterKey = new MasterKey.Builder(appCtx)
+                        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                        .build();
+                SharedPreferences securePrefs = EncryptedSharedPreferences.create(
+                        appCtx,
+                        SECURE_PREF_NAME,
+                        masterKey,
+                        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                );
+                migrateLegacyPrefsIfNeeded(appCtx, securePrefs);
+                cachedPrefs = securePrefs;
+            } catch (Exception e) {
+                cachedPrefs = appCtx.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE);
+            }
+            return cachedPrefs;
+        }
+    }
+
+    private static void migrateLegacyPrefsIfNeeded(Context appCtx, SharedPreferences securePrefs) {
+        SharedPreferences legacy = appCtx.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE);
+        Map<String, ?> all = legacy.getAll();
+        if (all == null || all.isEmpty()) return;
+
+        SharedPreferences.Editor editor = securePrefs.edit();
+        for (Map.Entry<String, ?> entry : all.entrySet()) {
+            Object val = entry.getValue();
+            if (val instanceof String) editor.putString(entry.getKey(), (String) val);
+            else if (val instanceof Long) editor.putLong(entry.getKey(), (Long) val);
+            else if (val instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) val);
+            else if (val instanceof Integer) editor.putInt(entry.getKey(), (Integer) val);
+        }
+        editor.apply();
+        legacy.edit().clear().apply();
     }
 
     /**
@@ -64,6 +116,14 @@ public class TokenManager {
         return getPrefs(context).getString(KEY_USER_EMAIL, null);
     }
 
+    public static void setRequiresEkyc(Context context, boolean requiresEkyc) {
+        getPrefs(context).edit().putBoolean(KEY_REQUIRES_EKYC, requiresEkyc).apply();
+    }
+
+    public static boolean isRequiresEkyc(Context context) {
+        return getPrefs(context).getBoolean(KEY_REQUIRES_EKYC, false);
+    }
+
     /** Lấy user_id hiện tại từ prefs hoặc decode payload JWT access_token nếu chưa lưu sẵn. */
     public static long getUserId(Context context) {
         if (context == null) return -1L;
@@ -88,10 +148,6 @@ public class TokenManager {
         return -1L;
     }
 
-    /**
-     * Lưu session sau khi đăng nhập thành công.
-     * Dùng cùng key với LoginFragment trên origin/main.
-     */
     public static void saveSession(Context context, String accessToken,
                                    String refreshToken, String role) {
         saveSession(context, accessToken, refreshToken, role, null, null, -1L);
@@ -116,10 +172,20 @@ public class TokenManager {
         editor.apply();
     }
 
+    /** Cập nhật access_token và refresh_token mới sau khi rotate thành công. */
+    public static void updateTokens(Context context, String accessToken, @Nullable String refreshToken) {
+        SharedPreferences.Editor editor = getPrefs(context).edit()
+                .putString(KEY_ACCESS_TOKEN, accessToken);
+        if (refreshToken != null && !refreshToken.isEmpty()) {
+            editor.putString(KEY_REFRESH_TOKEN, refreshToken);
+        }
+        editor.apply();
+        ChatSocketManager.getInstance().reconnectIfInitialized(context);
+    }
+
     /** Cập nhật access token sau khi refresh thành công. */
     public static void updateAccessToken(Context context, String accessToken) {
-        getPrefs(context).edit().putString(KEY_ACCESS_TOKEN, accessToken).apply();
-        ChatSocketManager.getInstance().reconnectIfInitialized(context);
+        updateTokens(context, accessToken, null);
     }
 
     /** Cập nhật thông tin hồ sơ cơ bản lưu cục bộ. */
@@ -163,7 +229,8 @@ public class TokenManager {
 
     /** Kiểm tra đã đăng nhập đúng role; nếu không thì đưa về MainActivity. */
     public static boolean requireRole(Activity activity, String expectedRole) {
-        if (isLoggedIn(activity) && expectedRole.equalsIgnoreCase(getUserRole(activity))) {
+        if (isLoggedIn(activity) && !isRequiresEkyc(activity)
+                && expectedRole.equalsIgnoreCase(getUserRole(activity))) {
             return true;
         }
         redirectToLogin(activity);
@@ -177,5 +244,56 @@ public class TokenManager {
         Intent intent = new Intent(context, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
+    }
+
+    /** Mở liên kết pháp lý (Chính sách bảo mật / Điều khoản) bằng trình duyệt mặc định. */
+    public static void openExternalUrl(@NonNull Fragment fragment, @Nullable String url) {
+        if (!fragment.isAdded() || url == null || url.trim().isEmpty()) return;
+        try {
+            fragment.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(fragment.requireContext(), "Không tìm thấy trình duyệt để mở liên kết", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Hiển thị hộp thoại xác nhận và xóa tài khoản hiện tại theo chuẩn Google Play. */
+    public static void confirmAndDeleteAccount(@NonNull Fragment fragment) {
+        if (!fragment.isAdded()) return;
+        new AlertDialog.Builder(fragment.requireContext())
+                .setTitle("Xóa tài khoản vĩnh viễn")
+                .setMessage("Toàn bộ phiên đăng nhập, thông tin cá nhân và tin đăng/bài viết đang hoạt động của bạn sẽ bị xóa hoặc ẩn vĩnh viễn. Hành động này không thể hoàn tác.")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Xác nhận xóa", (dialog, which) -> executeDeleteAccount(fragment))
+                .show();
+    }
+
+    private static void executeDeleteAccount(@NonNull Fragment fragment) {
+        if (!fragment.isAdded()) return;
+        Context appCtx = fragment.requireContext().getApplicationContext();
+        String token = getToken(appCtx);
+        if (token == null || token.isEmpty()) {
+            redirectToLogin(appCtx);
+            return;
+        }
+        RetrofitClient.getApiService().deleteAccount(token).enqueue(new Callback<ApiResponse<Object>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                if (response.isSuccessful()) {
+                    ChatSocketManager.getInstance().disconnect();
+                    clearSession(appCtx);
+                    Toast.makeText(appCtx, "Tài khoản đã được xóa", Toast.LENGTH_SHORT).show();
+                    redirectToLogin(appCtx);
+                } else if (fragment.isAdded()) {
+                    Toast.makeText(fragment.requireContext(), "Không thể xóa tài khoản (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                if (fragment.isAdded()) {
+                    Toast.makeText(fragment.requireContext(), "Lỗi kết nối khi xóa tài khoản", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 }

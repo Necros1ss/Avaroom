@@ -2,6 +2,7 @@ package com.avaroom.app.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,6 +30,7 @@ public class OtpFragment extends Fragment {
     private String email = "";
     private String otpFlow = "FORGOT_PASSWORD"; // "REGISTER" hoặc "FORGOT_PASSWORD"
     private String role = "STUDENT";
+    private CountDownTimer resendTimer;
 
     @Nullable
     @Override
@@ -75,7 +77,7 @@ public class OtpFragment extends Fragment {
 
                         if ("REGISTER".equals(otpFlow)) {
                             // LUỒNG 1: ĐĂNG KÝ
-                            // Lưu session nếu server trả về token
+                            String userRole = resData.getUser() != null ? resData.getUser().getRole() : role;
                             if (resData.getTokens() != null && resData.getUser() != null) {
                                 AuthResponse.UserData userData = resData.getUser();
                                 com.avaroom.app.utils.TokenManager.saveSession(
@@ -87,12 +89,16 @@ public class OtpFragment extends Fragment {
                                         userData.getEmail(),
                                         userData.getId()
                                 );
+                                com.avaroom.app.utils.TokenManager.setRequiresEkyc(
+                                        requireContext(),
+                                        "LANDLORD".equalsIgnoreCase(userRole)
+                                );
+                                com.avaroom.app.utils.FcmTokenHelper.syncToken(requireContext());
                             }
 
                             Toast.makeText(requireContext(), "Xác thực tài khoản thành công!", Toast.LENGTH_SHORT).show();
 
                             // Điều hướng vào màn hình chính phù hợp theo Role
-                            String userRole = resData.getUser() != null ? resData.getUser().getRole() : role;
                             Intent intent;
                             if ("LANDLORD".equalsIgnoreCase(userRole)) {
                                 Bundle bundle = new Bundle();
@@ -131,11 +137,70 @@ public class OtpFragment extends Fragment {
         });
 
         binding.btnBackOtp.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+
+        startResendCountdown();
+        binding.btnResendOtp.setOnClickListener(v -> resendOtpCode());
+    }
+
+    private void startResendCountdown() {
+        if (resendTimer != null) resendTimer.cancel();
+        if (binding == null || !isAdded()) return;
+        binding.btnResendOtp.setEnabled(false);
+        resendTimer = new CountDownTimer(60_000L, 1_000L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                if (!isAdded() || binding == null) return;
+                long seconds = Math.max(1L, millisUntilFinished / 1000L);
+                binding.btnResendOtp.setText("Gửi lại mã OTP (" + seconds + "s)");
+                binding.btnResendOtp.setTextColor(getResources().getColor(R.color.text_secondary, null));
+            }
+
+            @Override
+            public void onFinish() {
+                if (!isAdded() || binding == null) return;
+                binding.btnResendOtp.setEnabled(true);
+                binding.btnResendOtp.setText("Gửi lại mã OTP");
+                binding.btnResendOtp.setTextColor(getResources().getColor(R.color.primary_dark, null));
+            }
+        }.start();
+    }
+
+    private void resendOtpCode() {
+        if (!isAdded() || binding == null || email.isEmpty()) return;
+        binding.btnResendOtp.setEnabled(false);
+        java.util.Map<String, String> body = new java.util.HashMap<>();
+        body.put("email", email);
+        body.put("purpose", otpFlow);
+
+        RetrofitClient.getApiService().resendOtp(body).enqueue(new Callback<ApiResponse<Object>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                if (!isAdded() || binding == null) return;
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    Toast.makeText(requireContext(), "Đã gửi lại mã OTP mới", Toast.LENGTH_SHORT).show();
+                    startResendCountdown();
+                } else {
+                    binding.btnResendOtp.setEnabled(true);
+                    Toast.makeText(requireContext(), "Không thể gửi lại mã OTP, vui lòng thử lại", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                if (!isAdded() || binding == null) return;
+                binding.btnResendOtp.setEnabled(true);
+                Toast.makeText(requireContext(), "Lỗi kết nối khi gửi lại OTP", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (resendTimer != null) {
+            resendTimer.cancel();
+            resendTimer = null;
+        }
         binding = null;
     }
 }

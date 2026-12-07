@@ -49,6 +49,9 @@ public interface ApiService {
     @POST("api/auth/forgot-password")
     Call<ApiResponse<Object>> forgotPassword(@Body ForgotPasswordRequest request);
 
+    @POST("api/auth/resend-otp")
+    Call<ApiResponse<Object>> resendOtp(@Body Map<String, String> body);
+
     @POST("api/auth/verify-otp")
     Call<ApiResponse<VerifyOtpResponse>> verifyOtp(@Body VerifyOtpRequest request);
 
@@ -57,6 +60,9 @@ public interface ApiService {
 
     @GET("api/auth/me")
     Call<ApiResponse<Map<String, Object>>> getMe(@Header("Authorization") String token);
+
+    @DELETE("api/auth/me")
+    Call<ApiResponse<Object>> deleteAccount(@Header("Authorization") String token);
 
     @POST("api/auth/refresh-token")
     Call<ApiResponse<AuthResponse.TokenData>> refreshToken(@Body Map<String, String> body);
@@ -283,6 +289,12 @@ public interface ApiService {
             @Query("limit") int limit
     );
 
+    @GET("api/chat/conversations/{conversationId}")
+    Call<ApiResponse<Map<String, Object>>> getConversationDetail(
+            @Header("Authorization") String token,
+            @Path("conversationId") long conversationId
+    );
+
     @GET("api/chat/conversations/{conversationId}/messages")
     Call<ApiResponse<Map<String, Object>>> getMessages(
             @Header("Authorization") String token,
@@ -308,22 +320,6 @@ public interface ApiService {
     Call<ApiResponse<Map<String, Object>>> getUnreadCount(@Header("Authorization") String token);
 
     // ==================== NOTIFICATIONS ENDPOINTS ====================
-    @GET("api/notifications")
-    Call<ApiResponse<Map<String, Object>>> getNotifications(
-            @Header("Authorization") String token,
-            @Query("page") int page,
-            @Query("limit") int limit
-    );
-
-    @PATCH("api/notifications/{id}/read")
-    Call<ApiResponse<Map<String, Object>>> markNotificationRead(
-            @Header("Authorization") String token,
-            @Path("id") long id
-    );
-
-    @PATCH("api/notifications/read-all")
-    Call<ApiResponse<Object>> markAllNotificationsRead(@Header("Authorization") String token);
-
     @POST("api/notifications/device-token")
     Call<ApiResponse<Object>> registerDeviceToken(
             @Header("Authorization") String token,
@@ -339,6 +335,12 @@ public interface ApiService {
      */
     @GET("api/rooms")
     Call<ApiResponse<RoomResponse.RoomsData>> getRooms(
+            @retrofit2.http.QueryMap Map<String, String> filters
+    );
+
+    /** Lấy ghim phòng gọn nhẹ cho Map View theo viewport/filter */
+    @GET("api/rooms/map")
+    Call<ApiResponse<RoomResponse.RoomsData>> getRoomsOnMap(
             @retrofit2.http.QueryMap Map<String, String> filters
     );
 
@@ -436,5 +438,11 @@ public interface ApiService {
     Call<ApiResponse<DeleteNotificationData>> deleteNotification(
             @Header("Authorization") String token,
             @Path("id") long id
+    );
+
+    @POST("api/reports")
+    Call<ApiResponse<Map<String, Object>>> createReport(
+            @Header("Authorization") String token,
+            @Body Map<String, Object> body
     );
 }

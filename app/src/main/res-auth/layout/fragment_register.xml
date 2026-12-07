@@ -71,7 +71,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:lineSpacingExtra="3dp"
-            android:text="Nhận ngay gói hỗ trợ bảo vệ cọc 100% và ưu đãi giảm cọc khi xác thực thẻ sinh viên."
+            android:text="Tìm phòng trọ minh bạch, đặt lịch xem phòng nhanh và kết nối bạn ở ghép an toàn."
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -522,8 +522,17 @@
             android:buttonTint="@color/primary_black"
             android:lineSpacingExtra="2dp"
             android:paddingStart="8dp"
-            android:text="Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật Avaroom Safe."
+            android:text="Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của Avaroom."
             android:textColor="@color/text_primary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_register_legal_links"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="32dp"
+            android:text="Xem Điều khoản dịch vụ và Chính sách bảo mật"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
         <!-- Submit Button: TIẾP TỤC & NHẬN MÃ OTP → -->

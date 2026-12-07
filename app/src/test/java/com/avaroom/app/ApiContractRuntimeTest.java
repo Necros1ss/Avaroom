@@ -33,10 +33,15 @@ public class ApiContractRuntimeTest {
 
     @Test
     public void landlordRoomAndAppointmentContracts_workAgainstLocalServer() throws Exception {
+        org.junit.Assume.assumeTrue("true".equals(System.getProperty("runLiveIntegrationTests")));
+        String testEmail = System.getenv("TEST_LANDLORD_EMAIL");
+        String testPassword = System.getenv("TEST_LANDLORD_PASSWORD");
+        org.junit.Assume.assumeTrue(testEmail != null && !testEmail.isEmpty() && testPassword != null && !testPassword.isEmpty());
+
         ApiService api = createLocalService();
 
         Response<ApiResponse<AuthResponse>> loginRes =
-                api.login(new LoginRequest("chutro@gmail.com", "1")).execute();
+                api.login(new LoginRequest(testEmail, testPassword)).execute();
         assertTrue("Login failed: " + loginRes.code(), loginRes.isSuccessful() && loginRes.body() != null && loginRes.body().isSuccess());
         String token = "Bearer " + loginRes.body().getData().getTokens().getAccessToken();
 
@@ -69,7 +74,7 @@ public class ApiContractRuntimeTest {
         assertTrue("getLandlordProfile failed: " + profileRes.code(), profileRes.isSuccessful() && profileRes.body() != null && profileRes.body().isSuccess());
         assertNotNull(profileRes.body().getData());
 
-        Response<ApiResponse<Map<String, Object>>> statsRes = api.getLandlordStats(token).execute();
+        Response<ApiResponse<Map<String, Object>>> statsRes = api.getLandlordStats(token, "month").execute();
         assertTrue("getLandlordStats failed: " + statsRes.code(), statsRes.isSuccessful() && statsRes.body() != null && statsRes.body().isSuccess());
         assertNotNull(statsRes.body().getData().get("total_rooms"));
 

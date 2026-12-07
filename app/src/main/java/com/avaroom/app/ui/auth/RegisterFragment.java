@@ -3,9 +3,13 @@ package com.avaroom.app.ui.auth;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.LinkMovementMethod;
 import android.text.method.PasswordTransformationMethod;
+import android.text.style.ClickableSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,6 +52,8 @@ public class RegisterFragment extends Fragment {
         // Role switcher giữa 2 Card Sinh viên & Chủ trọ
         binding.btnRoleStudent.setOnClickListener(v -> setRole(false));
         binding.btnRoleLandlord.setOnClickListener(v -> setRole(true));
+        setupLegalLinks();
+        setRole(false);
 
         // Toggle ẩn/hiện mật khẩu
         binding.btnTogglePass.setOnClickListener(v -> {
@@ -227,7 +233,7 @@ public class RegisterFragment extends Fragment {
             binding.btnRoleStudent.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.primary_black));
             binding.btnRoleLandlord.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_white));
             binding.tvTitleReg.setText("Tạo tài khoản\nsinh viên.");
-            binding.tvSubtitleReg.setText("Nhận ngay gói hỗ trợ bảo vệ cọc 100% và ưu đãi giảm cọc khi xác thực thẻ sinh viên.");
+            binding.tvSubtitleReg.setText("Tìm phòng trọ minh bạch, đặt lịch xem phòng nhanh và kết nối bạn ở ghép an toàn.");
 
             // Cập nhật nhãn và gợi ý form cho Sinh viên
             binding.tvLabelFullname.setText("Họ và tên sinh viên *");
@@ -249,6 +255,30 @@ public class RegisterFragment extends Fragment {
         binding.strengthBar2.setBackgroundColor(len >= 6 ? colorActive : colorDefault);
         binding.strengthBar3.setBackgroundColor(len >= 8 ? colorActive : colorDefault);
         binding.strengthBar4.setBackgroundColor(len >= 10 && SPECIAL_CHAR_PATTERN.matcher(pass).find() ? colorActive : colorDefault);
+    }
+
+    private void setupLegalLinks() {
+        String text = "Xem Điều khoản dịch vụ và Chính sách bảo mật";
+        SpannableString span = new SpannableString(text);
+        int termsStart = text.indexOf("Điều khoản dịch vụ");
+        int privacyStart = text.indexOf("Chính sách bảo mật");
+        span.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(@NonNull View widget) {
+                com.avaroom.app.utils.TokenManager.openExternalUrl(
+                        RegisterFragment.this, com.avaroom.app.BuildConfig.TERMS_URL);
+            }
+        }, termsStart, termsStart + "Điều khoản dịch vụ".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        span.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(@NonNull View widget) {
+                com.avaroom.app.utils.TokenManager.openExternalUrl(
+                        RegisterFragment.this, com.avaroom.app.BuildConfig.PRIVACY_POLICY_URL);
+            }
+        }, privacyStart, privacyStart + "Chính sách bảo mật".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        binding.tvRegisterLegalLinks.setText(span);
+        binding.tvRegisterLegalLinks.setMovementMethod(LinkMovementMethod.getInstance());
+        binding.tvRegisterLegalLinks.setHighlightColor(Color.TRANSPARENT);
     }
 
     @Override

@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         RetrofitClient.init(this);
-        if (TokenManager.isLoggedIn(this)) {
+        if (TokenManager.isLoggedIn(this) && !TokenManager.isRequiresEkyc(this)) {
             Class<?> target = "LANDLORD".equalsIgnoreCase(TokenManager.getUserRole(this))
                     ? LandlordMainActivity.class
                     : StudentMainActivity.class;

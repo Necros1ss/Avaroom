@@ -5,8 +5,10 @@ import java.util.Map;
 public class AuthResponse {
     private UserData user;
     private TokenData tokens;
+    private boolean requires_ekyc;
     public UserData getUser() { return user; }
     public TokenData getTokens() { return tokens; }
+    public boolean isRequiresEkyc() { return requires_ekyc; }
     public static class UserData {
         private long id;
         private String email;

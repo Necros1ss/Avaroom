@@ -113,9 +113,16 @@ public class LoginFragment extends Fragment {
                                 authData.getUser().getEmail(),
                                 authData.getUser().getId()
                         );
-                        Toast.makeText(requireContext(), "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
-                        // 5. Phân luồng giao diện theo Vai trò (STUDENT vs LANDLORD)
-                        navigateByRole(authData.getUser().getRole());
+                        com.avaroom.app.utils.TokenManager.setRequiresEkyc(requireContext(), authData.isRequiresEkyc());
+                        com.avaroom.app.utils.FcmTokenHelper.syncToken(requireContext());
+                        if (authData.isRequiresEkyc()) {
+                            Toast.makeText(requireContext(), "Vui lòng hoàn tất xác thực CCCD (eKYC)", Toast.LENGTH_SHORT).show();
+                            Navigation.findNavController(requireView()).navigate(R.id.action_loginFragment_to_ekycFragment);
+                        } else {
+                            Toast.makeText(requireContext(), "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
+                            // 5. Phân luồng giao diện theo Vai trò (STUDENT vs LANDLORD)
+                            navigateByRole(authData.getUser().getRole());
+                        }
                     }
                 } else {
                     String errorMsg;
