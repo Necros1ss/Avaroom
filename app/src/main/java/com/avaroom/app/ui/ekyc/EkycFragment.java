@@ -48,6 +48,9 @@ import retrofit2.Response;
 public class EkycFragment extends Fragment {
 
     private static final String TAG = "AvaroomEkyc";
+    private static final String STATE_FRONT_PATH = "state_front_path";
+    private static final String STATE_BACK_PATH = "state_back_path";
+    private static final String STATE_CAPTURING_FRONT = "state_capturing_front";
 
     private FragmentEkycBinding binding;
 
@@ -60,6 +63,7 @@ public class EkycFragment extends Fragment {
     // ActivityResultLauncher xin quyền Camera
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (!isAdded()) return;
                 if (isGranted) {
                     Log.i(TAG, "Quyền Camera đã được người dùng chấp thuận.");
                     launchCamera();
@@ -72,12 +76,18 @@ public class EkycFragment extends Fragment {
     // ActivityResultLauncher chụp ảnh lưu file
     private final ActivityResultLauncher<Uri> takePictureLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), isSuccess -> {
+                if (!isAdded()) return;
                 if (isSuccess) {
                     File targetFile = isCapturingFront ? frontPhotoFile : backPhotoFile;
                     String sideName = isCapturingFront ? "Mặt trước" : "Mặt sau";
 
                     if (targetFile != null && targetFile.exists() && targetFile.length() > 0) {
                         Log.i(TAG, "Chụp ảnh " + sideName + " thành công: " + targetFile.getAbsolutePath() + " (" + (targetFile.length() / 1024) + " KB)");
+                        isOcrCompleted = false;
+                        if (binding != null) {
+                            binding.cardOcrResult.setVisibility(View.GONE);
+                            binding.btnContinueEkyc.setText("Quét và xác thực CCCD");
+                        }
                         if (isCapturingFront) {
                             onFrontPhotoCaptured();
                         } else {
@@ -94,6 +104,26 @@ public class EkycFragment extends Fragment {
                 }
             });
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            String fp = savedInstanceState.getString(STATE_FRONT_PATH);
+            String bp = savedInstanceState.getString(STATE_BACK_PATH);
+            if (fp != null) frontPhotoFile = new File(fp);
+            if (bp != null) backPhotoFile = new File(bp);
+            isCapturingFront = savedInstanceState.getBoolean(STATE_CAPTURING_FRONT, true);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (frontPhotoFile != null) outState.putString(STATE_FRONT_PATH, frontPhotoFile.getAbsolutePath());
+        if (backPhotoFile != null) outState.putString(STATE_BACK_PATH, backPhotoFile.getAbsolutePath());
+        outState.putBoolean(STATE_CAPTURING_FRONT, isCapturingFront);
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -106,6 +136,8 @@ public class EkycFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         setupClickListeners();
+        onFrontPhotoCaptured();
+        onBackPhotoCaptured();
     }
 
     private void setupClickListeners() {
@@ -190,7 +222,8 @@ public class EkycFragment extends Fragment {
     }
 
     private void onFrontPhotoCaptured() {
-        if (frontPhotoFile != null && frontPhotoFile.exists()) {
+        if (!isAdded() || binding == null) return;
+        if (frontPhotoFile != null && frontPhotoFile.exists() && frontPhotoFile.length() > 0) {
             binding.layoutPlaceholderFront.setVisibility(View.GONE);
             binding.ivPreviewFront.setVisibility(View.VISIBLE);
             binding.tvRetakeFront.setVisibility(View.VISIBLE);
@@ -203,7 +236,8 @@ public class EkycFragment extends Fragment {
     }
 
     private void onBackPhotoCaptured() {
-        if (backPhotoFile != null && backPhotoFile.exists()) {
+        if (!isAdded() || binding == null) return;
+        if (backPhotoFile != null && backPhotoFile.exists() && backPhotoFile.length() > 0) {
             binding.layoutPlaceholderBack.setVisibility(View.GONE);
             binding.ivPreviewBack.setVisibility(View.VISIBLE);
             binding.tvRetakeBack.setVisibility(View.VISIBLE);
@@ -245,108 +279,115 @@ public class EkycFragment extends Fragment {
         binding.layoutOcrLoading.setVisibility(View.VISIBLE);
         binding.btnContinueEkyc.setEnabled(false);
 
-        // Tạo MultipartBody.Part cho mặt trước
-        RequestBody frontReqBody = RequestBody.create(MediaType.parse("image/*"), frontPhotoFile);
-        MultipartBody.Part frontPart = MultipartBody.Part.createFormData("frontImage", frontPhotoFile.getName(), frontReqBody);
+        final File frontFileRef = frontPhotoFile;
+        final File backFileRef = backPhotoFile;
+        com.avaroom.app.utils.ImageCompressUtils.runAsync(() -> {
+            byte[] frontBytes = com.avaroom.app.utils.ImageCompressUtils.compressFileToJpeg(frontFileRef, 1600, 80, 950 * 1024);
+            byte[] backBytes = com.avaroom.app.utils.ImageCompressUtils.compressFileToJpeg(backFileRef, 1600, 80, 950 * 1024);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!isAdded() || binding == null) return;
+                if (frontBytes == null || backBytes == null) {
+                    binding.layoutOcrLoading.setVisibility(View.GONE);
+                    binding.btnContinueEkyc.setEnabled(true);
+                    Toast.makeText(requireContext(), "Không thể xử lý ảnh CCCD. Vui lòng chụp lại.", Toast.LENGTH_LONG).show();
+                    return;
+                }
 
-        // Tạo MultipartBody.Part cho mặt sau
-        RequestBody backReqBody = RequestBody.create(MediaType.parse("image/*"), backPhotoFile);
-        MultipartBody.Part backPart = MultipartBody.Part.createFormData("backImage", backPhotoFile.getName(), backReqBody);
+                RequestBody frontReqBody = RequestBody.create(frontBytes, MediaType.parse("image/jpeg"));
+                MultipartBody.Part frontPart = MultipartBody.Part.createFormData("frontImage", "front.jpg", frontReqBody);
 
-        RetrofitClient.getApiService().uploadLandlordEkyc(token, frontPart, backPart)
-                .enqueue(new Callback<ApiResponse<EkycResponse.EkycData>>() {
-                    @Override
-                    public void onResponse(@NonNull Call<ApiResponse<EkycResponse.EkycData>> call, @NonNull Response<ApiResponse<EkycResponse.EkycData>> response) {
-                        if (!isAdded() || binding == null) return;
-                        binding.layoutOcrLoading.setVisibility(View.GONE);
-                        binding.btnContinueEkyc.setEnabled(true);
+                RequestBody backReqBody = RequestBody.create(backBytes, MediaType.parse("image/jpeg"));
+                MultipartBody.Part backPart = MultipartBody.Part.createFormData("backImage", "back.jpg", backReqBody);
 
-                        int statusCode = response.code();
+                RetrofitClient.getApiService().uploadLandlordEkyc(token, frontPart, backPart)
+                        .enqueue(new Callback<ApiResponse<EkycResponse.EkycData>>() {
+                            @Override
+                            public void onResponse(@NonNull Call<ApiResponse<EkycResponse.EkycData>> call, @NonNull Response<ApiResponse<EkycResponse.EkycData>> response) {
+                                if (!isAdded() || binding == null) return;
+                                binding.layoutOcrLoading.setVisibility(View.GONE);
+                                binding.btnContinueEkyc.setEnabled(true);
 
-                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                            EkycResponse.EkycData data = response.body().getData();
+                                int statusCode = response.code();
 
-                            if (data != null) {
-                                Log.i(TAG, "OCR thành công [HTTP " + statusCode + "]");
-                                displayOcrResult(data);
-                            } else {
-                                Log.e(TAG, "Lỗi dữ liệu: Server trả về HTTP 200 nhưng trường data bên trong null.");
-                                Toast.makeText(requireContext(), "Không thể trích xuất thông tin từ ảnh CCCD. Vui lòng chụp rõ nét hơn.", Toast.LENGTH_LONG).show();
-                            }
-                        } else {
-                            // Phân tích lỗi chi tiết từ HTTP status code và errorBody
-                            String errorMessage = "Lỗi xử lý xác thực CCCD (HTTP " + statusCode + ")";
-                            try {
-                                if (response.errorBody() != null) {
-                                    String errJson = response.errorBody().string();
-                                    Log.e(TAG, "Server error body [HTTP " + statusCode + "]: " + errJson);
-                                    JSONObject obj = new JSONObject(errJson);
-                                    if (obj.has("message")) {
-                                        errorMessage = obj.getString("message");
+                                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                                    EkycResponse.EkycData data = response.body().getData();
+
+                                    if (data != null) {
+                                        Log.i(TAG, "OCR thành công [HTTP " + statusCode + "]");
+                                        displayOcrResult(data);
+                                    } else {
+                                        Log.e(TAG, "Lỗi dữ liệu: Server trả về HTTP 200 nhưng trường data bên trong null.");
+                                        Toast.makeText(requireContext(), "Không thể trích xuất thông tin từ ảnh CCCD. Vui lòng chụp rõ nét hơn.", Toast.LENGTH_LONG).show();
+                                    }
+                                } else {
+                                    String errorMessage = "Lỗi xử lý xác thực CCCD (HTTP " + statusCode + ")";
+                                    try {
+                                        if (response.errorBody() != null) {
+                                            String errJson = response.errorBody().string();
+                                            Log.e(TAG, "Server error body [HTTP " + statusCode + "]: " + errJson);
+                                            JSONObject obj = new JSONObject(errJson);
+                                            if (obj.has("message")) {
+                                                errorMessage = obj.getString("message");
+                                            }
+                                        }
+                                    } catch (Exception ex) {
+                                        Log.w(TAG, "Không thể đọc nội dung errorBody: " + ex.getMessage());
+                                    }
+
+                                    switch (statusCode) {
+                                        case 400:
+                                            Toast.makeText(requireContext(), "Ảnh không hợp lệ hoặc thiếu ảnh: " + errorMessage, Toast.LENGTH_LONG).show();
+                                            break;
+                                        case 401:
+                                            Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", Toast.LENGTH_LONG).show();
+                                            break;
+                                        case 403:
+                                            Toast.makeText(requireContext(), "Bạn không có quyền thực hiện xác thực Chủ trọ.", Toast.LENGTH_LONG).show();
+                                            break;
+                                        case 413:
+                                            Toast.makeText(requireContext(), "Kích thước ảnh quá lớn, vượt quá giới hạn tải lên.", Toast.LENGTH_LONG).show();
+                                            break;
+                                        case 500:
+                                        case 502:
+                                        case 503:
+                                            Toast.makeText(requireContext(), "Máy chủ gặp sự cố khi xử lý OCR: " + errorMessage, Toast.LENGTH_LONG).show();
+                                            break;
+                                        default:
+                                            Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+                                            break;
                                     }
                                 }
-                            } catch (Exception ex) {
-                                Log.w(TAG, "Không thể đọc nội dung errorBody: " + ex.getMessage());
                             }
 
-                            // Phân loại log và thông báo theo mã HTTP cụ thể
-                            switch (statusCode) {
-                                case 400:
-                                    Log.e(TAG, "Lỗi HTTP 400 (Bad Request): " + errorMessage);
-                                    Toast.makeText(requireContext(), "Ảnh không hợp lệ hoặc thiếu ảnh: " + errorMessage, Toast.LENGTH_LONG).show();
-                                    break;
-                                case 401:
-                                    Log.e(TAG, "Lỗi HTTP 401 (Unauthorized): Token không hợp lệ hoặc đã hết hạn.");
-                                    Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", Toast.LENGTH_LONG).show();
-                                    break;
-                                case 403:
-                                    Log.e(TAG, "Lỗi HTTP 403 (Forbidden): Tài khoản không có quyền Chủ trọ (LANDLORD).");
-                                    Toast.makeText(requireContext(), "Bạn không có quyền thực hiện xác thực Chủ trọ.", Toast.LENGTH_LONG).show();
-                                    break;
-                                case 413:
-                                    Log.e(TAG, "Lỗi HTTP 413 (Payload Too Large): Dung lượng file ảnh vượt quá giới hạn server.");
-                                    Toast.makeText(requireContext(), "Kích thước ảnh quá lớn, vượt quá giới hạn tải lên.", Toast.LENGTH_LONG).show();
-                                    break;
-                                case 500:
-                                case 502:
-                                case 503:
-                                    Log.e(TAG, "Lỗi HTTP " + statusCode + " (Server Error): " + errorMessage);
-                                    Toast.makeText(requireContext(), "Máy chủ gặp sự cố khi xử lý OCR: " + errorMessage, Toast.LENGTH_LONG).show();
-                                    break;
-                                default:
-                                    Log.e(TAG, "Lỗi HTTP " + statusCode + ": " + errorMessage);
-                                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
-                                    break;
+                            @Override
+                            public void onFailure(@NonNull Call<ApiResponse<EkycResponse.EkycData>> call, @NonNull Throwable t) {
+                                if (!isAdded() || binding == null) return;
+                                binding.layoutOcrLoading.setVisibility(View.GONE);
+                                binding.btnContinueEkyc.setEnabled(true);
+
+                                Log.e(TAG, "Lỗi kết nối mạng khi gửi request eKYC: " + t.getMessage(), t);
+
+                                String networkErrorMsg;
+                                if (t instanceof java.net.SocketTimeoutException) {
+                                    networkErrorMsg = "Hết thời gian chờ xử lý OCR. Vui lòng kiểm tra mạng và thử lại.";
+                                } else if (t instanceof java.net.ConnectException) {
+                                    networkErrorMsg = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại địa chỉ IP hoặc mạng internet.";
+                                } else if (t instanceof java.net.UnknownHostException) {
+                                    networkErrorMsg = "Không tìm thấy địa chỉ máy chủ. Vui lòng kiểm tra kết nối mạng.";
+                                } else {
+                                    networkErrorMsg = "Lỗi kết nối: " + t.getMessage();
+                                }
+
+                                Toast.makeText(requireContext(), networkErrorMsg, Toast.LENGTH_LONG).show();
                             }
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse<EkycResponse.EkycData>> call, @NonNull Throwable t) {
-                        if (!isAdded() || binding == null) return;
-                        binding.layoutOcrLoading.setVisibility(View.GONE);
-                        binding.btnContinueEkyc.setEnabled(true);
-
-                        Log.e(TAG, "Lỗi kết nối mạng khi gửi request eKYC: " + t.getMessage(), t);
-
-                        String networkErrorMsg;
-                        if (t instanceof java.net.SocketTimeoutException) {
-                            networkErrorMsg = "Hết thời gian chờ xử lý OCR. Vui lòng kiểm tra mạng và thử lại.";
-                        } else if (t instanceof java.net.ConnectException) {
-                            networkErrorMsg = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại địa chỉ IP hoặc mạng internet.";
-                        } else if (t instanceof java.net.UnknownHostException) {
-                            networkErrorMsg = "Không tìm thấy địa chỉ máy chủ. Vui lòng kiểm tra kết nối mạng.";
-                        } else {
-                            networkErrorMsg = "Lỗi kết nối: " + t.getMessage();
-                        }
-
-                        Toast.makeText(requireContext(), networkErrorMsg, Toast.LENGTH_LONG).show();
-                    }
-                });
+                        });
+            });
+        });
     }
 
     private void displayOcrResult(EkycResponse.EkycData data) {
         isOcrCompleted = true;
+        TokenManager.setRequiresEkyc(requireContext(), false);
         binding.cardOcrResult.setVisibility(View.VISIBLE);
 
         if (data.getIdNumber() != null && !data.getIdNumber().isEmpty()) {

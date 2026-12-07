@@ -5,13 +5,12 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.Matrix;
-import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -37,27 +36,22 @@ import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentStudentEkycBinding;
 import com.avaroom.app.utils.CropOverlayView;
+import com.avaroom.app.utils.ImageCompressUtils;
 import com.avaroom.app.utils.TokenManager;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-import okhttp3.Call;
-import okhttp3.Callback;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
-import okhttp3.Request;
 import okhttp3.RequestBody;
-import okhttp3.Response;
 
 public class StudentEkycFragment extends Fragment {
+
+    private static final String STATE_STUDENT_PHOTO_PATH = "state_student_photo_path";
 
     private FragmentStudentEkycBinding binding;
     private File photoFile;
@@ -65,24 +59,51 @@ public class StudentEkycFragment extends Fragment {
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (!isAdded()) return;
                 if (granted) {
                     launchCamera();
-                } else if (isAdded()) {
+                } else {
                     Toast.makeText(requireContext(), "Cần cấp quyền Camera để chụp thẻ sinh viên", Toast.LENGTH_SHORT).show();
                 }
             });
 
     private final ActivityResultLauncher<Uri> takePictureLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (!isAdded() || binding == null) return;
                 if (success && photoFile != null && photoFile.exists() && photoFile.length() > 0) {
-                    Bitmap bitmap = decodeRotatedBitmap(photoFile.getAbsolutePath());
-                    if (bitmap != null) {
-                        showCropDialog(bitmap);
-                    } else if (isAdded()) {
-                        Toast.makeText(requireContext(), "Không đọc được ảnh vừa chụp", Toast.LENGTH_SHORT).show();
-                    }
+                    final String path = photoFile.getAbsolutePath();
+                    ImageCompressUtils.runAsync(() -> {
+                        Bitmap bitmap = ImageCompressUtils.decodeRotatedBitmap(path, 1600);
+                        new Handler(Looper.getMainLooper()).post(() -> {
+                            if (!isAdded() || binding == null) return;
+                            if (bitmap != null) {
+                                showCropDialog(bitmap);
+                            } else {
+                                Toast.makeText(requireContext(), "Không đọc được ảnh vừa chụp", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    });
                 }
             });
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            String savedPath = savedInstanceState.getString(STATE_STUDENT_PHOTO_PATH);
+            if (savedPath != null && !savedPath.isEmpty()) {
+                photoFile = new File(savedPath);
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (photoFile != null) {
+            outState.putString(STATE_STUDENT_PHOTO_PATH, photoFile.getAbsolutePath());
+        }
+    }
 
     @Nullable
     @Override
@@ -216,6 +237,14 @@ public class StudentEkycFragment extends Fragment {
     private void launchCamera() {
         try {
             File dir = requireContext().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+            if (dir == null) {
+                Toast.makeText(requireContext(), "Không truy cập được bộ nhớ lưu ảnh", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!dir.exists() && !dir.mkdirs()) {
+                Toast.makeText(requireContext(), "Không thể tạo thư mục lưu ảnh", Toast.LENGTH_SHORT).show();
+                return;
+            }
             photoFile = File.createTempFile("student_card_", ".jpg", dir);
             Uri uri = FileProvider.getUriForFile(
                     requireContext(),
@@ -300,159 +329,74 @@ public class StudentEkycFragment extends Fragment {
                 .create();
         loadingDialog.show();
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        croppedBitmap.compress(Bitmap.CompressFormat.JPEG, 90, baos);
-        byte[] jpegBytes = baos.toByteArray();
+        ImageCompressUtils.runAsync(() -> {
+            byte[] jpegBytes = ImageCompressUtils.compressBitmapToJpeg(croppedBitmap, 1600, 80, 950 * 1024);
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (!isAdded() || binding == null) return;
+                if (jpegBytes == null || jpegBytes.length == 0) {
+                    if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
+                    Toast.makeText(requireContext(), "Không thể xử lý ảnh thẻ sinh viên. Vui lòng chụp lại.", Toast.LENGTH_LONG).show();
+                    return;
+                }
 
-        RequestBody reqBody = RequestBody.create(jpegBytes, MediaType.parse("image/jpeg"));
-        MultipartBody.Part part = MultipartBody.Part.createFormData("card", "student_card.jpg", reqBody);
+                RequestBody reqBody = RequestBody.create(jpegBytes, MediaType.parse("image/jpeg"));
+                MultipartBody.Part part = MultipartBody.Part.createFormData("card", "student_card.jpg", reqBody);
 
-        RetrofitClient.getApiService().uploadStudentEkyc(token, part)
-                .enqueue(new retrofit2.Callback<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>>() {
-                    @Override
-                    public void onResponse(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> call,
-                                           @NonNull retrofit2.Response<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> response) {
-                        if (!isAdded() || binding == null) return;
-                        if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
+                RetrofitClient.getApiService().uploadStudentEkyc(token, part)
+                        .enqueue(new retrofit2.Callback<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>>() {
+                            @Override
+                            public void onResponse(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> call,
+                                                   @NonNull retrofit2.Response<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> response) {
+                                if (!isAdded() || binding == null) return;
+                                if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
 
-                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
-                                && response.body().getData() != null) {
-                            java.util.Map<String, Object> d = response.body().getData();
-                            String name = d.get("full_name") != null ? String.valueOf(d.get("full_name")) : "—";
-                            String code = d.get("student_code") != null ? String.valueOf(d.get("student_code")) : "—";
-                            String uni = d.get("university") != null ? String.valueOf(d.get("university")) : "—";
-                            String year = d.get("academic_year") != null ? String.valueOf(d.get("academic_year")) : "—";
+                                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                        && response.body().getData() != null) {
+                                    java.util.Map<String, Object> d = response.body().getData();
+                                    String name = d.get("full_name") != null ? String.valueOf(d.get("full_name")) : "—";
+                                    String code = d.get("student_code") != null ? String.valueOf(d.get("student_code")) : "—";
+                                    String uni = d.get("university") != null ? String.valueOf(d.get("university")) : "—";
+                                    String year = d.get("academic_year") != null ? String.valueOf(d.get("academic_year")) : "—";
 
-                            new AlertDialog.Builder(requireContext())
-                                    .setTitle("Xác thực thẻ sinh viên thành công")
-                                    .setMessage("Họ và tên: " + name + "\nMSSV: " + code
-                                            + "\nTrường: " + uni + "\nKhóa: " + year)
-                                    .setPositiveButton("Đóng", null)
-                                    .show();
-                        } else {
-                            String msg = (response.body() != null && response.body().getMessage() != null)
-                                    ? response.body().getMessage()
-                                    : "Không thể xác thực thẻ sinh viên (" + response.code() + ")";
-                            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
-                        }
-                    }
+                                    loadStudentProfile();
+                                    new AlertDialog.Builder(requireContext())
+                                            .setTitle("Xác thực thẻ sinh viên thành công")
+                                            .setMessage("Họ và tên: " + name + "\nMSSV: " + code
+                                                    + "\nTrường: " + uni + "\nKhóa: " + year)
+                                            .setPositiveButton("Đóng", null)
+                                            .show();
+                                } else {
+                                    String msg = parseErrorMessage(response);
+                                    Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
+                                }
+                            }
 
-                    @Override
-                    public void onFailure(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> call,
-                                          @NonNull Throwable t) {
-                        if (!isAdded() || binding == null) return;
-                        if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
-                        Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
+                            @Override
+                            public void onFailure(@NonNull retrofit2.Call<com.avaroom.app.data.model.response.ApiResponse<java.util.Map<String, Object>>> call,
+                                                  @NonNull Throwable t) {
+                                if (!isAdded() || binding == null) return;
+                                if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
+                                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                            }
+                        });
+            });
+        });
     }
 
-    /**
-     * Lọc thông tin thẻ sinh viên từ raw OCR text.
-     * @return mảng [studentName, university, academicYear]
-     */
-    public static String[] parseStudentCard(@NonNull String rawText) {
-        String[] lines = rawText.replace("\r", "").split("\n");
-        String university = "";
-        String studentName = "";
-        String academicYear = "";
-
-        int flags = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-        Pattern yearPattern = Pattern.compile("(20\\d{2}\\s*[-–]\\s*20\\d{2}|\\bK\\d{2,3}\\b)", flags);
-        Pattern schoolPattern = Pattern.compile("(đại học|học viện|cao đẳng|trường|university|hust|uit|bách khoa)", flags);
-        Pattern nameLabelPattern = Pattern.compile("(?:họ và tên|họ tên|sinh viên|name)\\s*[:.\\-]?\\s*(.*)", flags);
-
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i].trim();
-            if (line.isEmpty()) continue;
-            String lower = line.toLowerCase();
-
-            if (university.isEmpty() && schoolPattern.matcher(line).find()) {
-                university = line;
-            }
-            if (academicYear.isEmpty()) {
-                Matcher ym = yearPattern.matcher(line);
-                if (ym.find()) {
-                    academicYear = ym.group(1).replaceAll("\\s+", "");
-                }
-            }
-            if (studentName.isEmpty() && !lower.contains("thẻ sinh viên")) {
-                Matcher nm = nameLabelPattern.matcher(line);
-                if (nm.find()) {
-                    String candidate = nm.group(1).trim();
-                    if (candidate.length() >= 4) {
-                        studentName = candidate;
-                    } else if (i + 1 < lines.length) {
-                        studentName = lines[i + 1].trim();
-                    }
-                }
-            }
+    private String parseErrorMessage(@NonNull retrofit2.Response<?> response) {
+        if (response.body() instanceof ApiResponse<?>) {
+            String msg = ((ApiResponse<?>) response.body()).getMessage();
+            if (msg != null && !msg.trim().isEmpty()) return msg;
         }
-
-        if (studentName.isEmpty()) {
-            for (String rawLine : lines) {
-                String line = rawLine.trim();
-                String lower = line.toLowerCase();
-                if (line.length() >= 6 && line.length() <= 35
-                        && line.matches("^[\\p{L}\\s]+$")
-                        && !lower.contains("thẻ") && !lower.contains("sinh viên")
-                        && !lower.contains("trường") && !lower.contains("đại học")
-                        && !lower.contains("học viện") && !lower.contains("cộng hòa")) {
-                    studentName = line;
-                    break;
-                }
-            }
-        }
-
-        return new String[]{studentName, university, academicYear};
-    }
-
-    private void applyParsedCardResult(@NonNull String rawText) {
-        if (!isAdded() || binding == null) return;
-        if (rawText.trim().isEmpty()) {
-            Toast.makeText(requireContext(), "Không nhận diện được chữ trên thẻ, vui lòng chụp rõ hơn", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        String[] parsed = parseStudentCard(rawText);
-        String studentName = parsed[0];
-        String university = parsed[1];
-        String academicYear = parsed[2];
-
-        String summary = "Tên sinh viên: " + (studentName.isEmpty() ? "Chưa rõ" : studentName)
-                + "\nTrường: " + (university.isEmpty() ? "Chưa rõ" : university)
-                + "\nNiên khóa: " + (academicYear.isEmpty() ? "Chưa rõ" : academicYear);
-
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Thông tin thẻ sinh viên")
-                .setMessage(summary)
-                .setPositiveButton("Đóng", null)
-                .show();
-    }
-
-    @Nullable
-    private Bitmap decodeRotatedBitmap(@NonNull String path) {
-        BitmapFactory.Options opts = new BitmapFactory.Options();
-        opts.inSampleSize = 2; // Giảm dung lượng tránh OOM khi crop và gửi OCR
-        Bitmap bmp = BitmapFactory.decodeFile(path, opts);
-        if (bmp == null) return null;
-
         try {
-            ExifInterface exif = new ExifInterface(path);
-            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
-            int degrees = 0;
-            if (orientation == ExifInterface.ORIENTATION_ROTATE_90) degrees = 90;
-            else if (orientation == ExifInterface.ORIENTATION_ROTATE_180) degrees = 180;
-            else if (orientation == ExifInterface.ORIENTATION_ROTATE_270) degrees = 270;
-
-            if (degrees != 0) {
-                Matrix matrix = new Matrix();
-                matrix.postRotate(degrees);
-                return Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), matrix, true);
+            if (response.errorBody() != null) {
+                String raw = response.errorBody().string();
+                JSONObject obj = new JSONObject(raw);
+                String msg = obj.optString("message", "");
+                if (!msg.trim().isEmpty()) return msg;
             }
-        } catch (IOException ignored) {
-        }
-        return bmp;
+        } catch (Exception ignored) {}
+        return "Không thể xác thực thẻ sinh viên (" + response.code() + ")";
     }
 
     @Override
