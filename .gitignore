@@ -58,4 +58,18 @@ scripts/.env
 # analyzed_screens.json
 # all_screens.json
 
+# Firebase config (keep secret per environment)
+google-services.json
+app/google-services.json
+
+# AI agent tools & draft docs
+docs/
+docx/
+*.docx
+FEATURES_AND_FLOWS.md
+.agent/
+.gemini/
+.claude/
+.cursor/
+.impeccable/
 AGENTS.md
