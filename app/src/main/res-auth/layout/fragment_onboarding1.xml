@@ -47,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Tuyến xe bus 08A, 26, 31 đi thẳng"
+                android:text="Xem bản đồ &amp; bán kính quanh trường"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -134,7 +134,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="Định vị bản đồ quanh trường, lọc nhanh theo bán kính và tuyến xe buýt thuận tiện, bảo đảm minh bạch giá cả &amp; an ninh sinh viên."
+        android:text="Định vị bản đồ quanh trường, lọc nhanh theo bán kính trường học, bảo đảm minh bạch giá cả &amp; thông tin phòng trọ."
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
         android:lineSpacingExtra="3dp"
@@ -142,7 +142,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- 4 Step Pagination Dots from Figma -->
+    <!-- 3 Step Pagination Dots -->
     <LinearLayout
         android:id="@+id/layout_dots"
         android:layout_width="wrap_content"
@@ -158,13 +158,6 @@
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_chip_pill"
             android:backgroundTint="@color/primary_black" />
-
-        <View
-            android:layout_width="8dp"
-            android:layout_height="4dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_chip_pill"
-            android:backgroundTint="@color/border_subtle" />
 
         <View
             android:layout_width="8dp"

@@ -118,7 +118,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="Hình ảnh thực tế được đội ngũ Avaroom thẩm định tại chỗ kèm minh bạch chi tiết tiền cọc, điện, nước và dịch vụ đi kèm."
+        android:text="Thông tin phòng trọ kèm chi tiết tiền cọc, điện, nước và dịch vụ đi kèm giúp bạn so sánh rõ ràng."
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
         android:lineSpacingExtra="3dp"
@@ -126,7 +126,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- 4 Step Pagination Dots from Figma -->
+    <!-- 3 Step Pagination Dots -->
     <LinearLayout
         android:id="@+id/layout_dots_ob2"
         android:layout_width="wrap_content"
@@ -149,13 +149,6 @@
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_chip_pill"
             android:backgroundTint="@color/primary_black" />
-
-        <View
-            android:layout_width="8dp"
-            android:layout_height="4dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_chip_pill"
-            android:backgroundTint="@color/border_subtle" />
 
         <View
             android:layout_width="8dp"

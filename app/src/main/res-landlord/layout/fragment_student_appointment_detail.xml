@@ -326,7 +326,7 @@
                             android:layout_marginStart="6dp"
                             android:background="@drawable/student_bg_bordered_button"
                             android:gravity="center"
-                            android:text="👁️  Xem phòng 360°"
+                            android:text="🏠  Xem chi tiết phòng"
                             android:textColor="@color/student_text_primary"
                             android:textSize="12sp"
                             android:textStyle="bold"

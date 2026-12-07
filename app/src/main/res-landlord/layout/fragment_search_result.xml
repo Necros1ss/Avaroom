@@ -221,10 +221,11 @@
                 android:background="@drawable/student_search_bg_filter_blue_dark"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="6dp"
-                android:text="🛡️ Escrow bảo vệ ✕"
+                android:text=""
                 android:textColor="@color/student_detail_accent_blue"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
     </HorizontalScrollView>
 

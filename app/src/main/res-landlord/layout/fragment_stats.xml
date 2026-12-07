@@ -79,7 +79,7 @@
                 android:background="@drawable/bg_button_primary"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
-                android:text="Tháng 10/2026"
+                android:text="Tháng này"
                 android:textColor="@color/bg_white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -104,7 +104,7 @@
                 android:background="@drawable/bg_chip_pill"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
-                android:text="Quý 3/2026"
+                android:text="Quý này"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 

@@ -158,7 +158,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tải lên ảnh Panorama hoặc Kết nối Camera"
+                        android:text="Tải lên ảnh phòng trọ"
                         android:textColor="@color/primary_black"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -168,7 +168,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Hỗ trợ định dạng Ricoh Theta, Insta360 hoặc panorama góc rộng tiêu chuẩn chụp bằng điện thoại."
+                        android:text="Chọn ảnh thực tế từ thư viện thiết bị để sinh viên dễ dàng tham khảo không gian phòng."
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -189,16 +189,16 @@
                             android:textAllCaps="false"
                             android:textColor="@color/primary_black"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:visibility="gone" />
 
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/btn_choose_360_file"
                             android:layout_width="0dp"
                             android:layout_height="42dp"
-                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_button_primary"
-                            android:text="Chọn ảnh phòng trọ"
+                            android:text="Chọn ảnh từ thư viện"
                             android:textAllCaps="false"
                             android:textColor="@color/bg_white"
                             android:textSize="12sp"
@@ -231,7 +231,7 @@
                     android:background="@drawable/bg_chip_pill"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
-                    android:text="2/4 Đã nạp"
+                    android:text="Ảnh thực tế"
                     android:textColor="@color/accent_green"
                     android:textSize="10sp"
                     android:textStyle="bold" />

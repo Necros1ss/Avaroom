@@ -290,7 +290,7 @@
                                 android:background="@drawable/student_landlord_bg_badge"
                                 android:paddingHorizontal="10dp"
                                 android:paddingVertical="4dp"
-                                android:text="🛡️ Cam kết Quỹ Escrow sinh viên"
+                                android:text="🛡️ Chủ trọ đã xác minh danh tính"
                                 android:textColor="@color/student_landlord_text_dark"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -512,7 +512,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Lời nhắn từ cô Tuyết"
+                            android:text="Giới thiệu từ chủ trọ"
                             android:textColor="@color/student_landlord_text_dark"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -521,7 +521,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="“Chào các cháu sinh viên! Cô Tuyết hiện có 2 tòa nhà trọ văn minh tại cụm Bách Khoa - Kinh Tế - Xây Dựng. Nhà cô luôn ưu tiên an toàn, đầy đủ PCCC, camera an ninh và bảo vệ tiền cọc qua Quỹ Avaroom Escrow BIDV để các cháu yên tâm học tập.”"
+                            android:text="Chủ trọ chưa cập nhật giới thiệu."
                             android:textColor="@color/student_landlord_text_muted"
                             android:textSize="14sp"
                             android:lineSpacingExtra="4dp" />

@@ -109,10 +109,11 @@
                             android:background="@drawable/bg_button_primary"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="3dp"
-                            android:text="360Â° VR TOUR"
+                            android:text=""
                             android:textColor="@color/bg_white"
                             android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <TextView

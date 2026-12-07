@@ -2,6 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_landlord_ice">
@@ -260,7 +261,8 @@
                                     android:id="@+id/tv_detail_student_name"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Nguyễn Thanh Tùng"
+                                    android:text=""
+                                    tools:text="Sinh viên"
                                     android:textColor="@color/primary_navy"
                                     android:textSize="16sp"
                                     android:textStyle="bold" />
