@@ -32,8 +32,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btn_call_landlord_chat"
             app:layout_constraintStart_toEndOf="@id/btn_back_landlord_chat"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -54,35 +56,30 @@
                 android:textColor="@color/accent_green"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/btn_call_landlord_chat"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_chip_pill"
+            android:clickable="true"
+            android:contentDescription="Gọi điện"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="📞"
+            android:textSize="18sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Escrow Protection Banner from Figma -->
     <LinearLayout
         android:id="@+id/layout_escrow_banner"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#FEF3C7"
+        android:layout_height="0dp"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="10dp"
-        app:layout_constraintTop_toBottomOf="@id/layout_header">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🛡️ Bảo chứng Quỹ Avaroom Escrow"
-            android:textColor="#92400E"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Tiền cọc của khách sẽ được giữ an toàn tại Quỹ Avaroom Escrow và chuyển về tài khoản của bạn ngay khi bàn giao chìa khóa."
-            android:textColor="#78350F"
-            android:textSize="11sp" />
-    </LinearLayout>
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/layout_header" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_landlord_messages"

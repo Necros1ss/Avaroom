@@ -32,8 +32,10 @@ public class ChatFragment extends Fragment {
         binding.btnBackChat.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
         long conversationId = -1L;
+        String partnerPhone = "";
         if (getArguments() != null) {
             conversationId = getArguments().getLong("conversation_id", -1L);
+            partnerPhone = getArguments().getString("partner_phone", "");
             String partnerName = getArguments().getString("partner_name", "Chủ trọ");
             String roomTitle = getArguments().getString("room_title", "");
             binding.tvChatPartnerName.setText(partnerName);
@@ -48,6 +50,7 @@ public class ChatFragment extends Fragment {
         binding.rvMessages.setAdapter(adapter);
 
         chatHelper = new ChatRoomHelper(this, conversationId, binding.rvMessages, adapter, binding.etChatInput);
+        chatHelper.bindCallButton(binding.btnCallChat, partnerPhone);
         binding.btnSendChat.setOnClickListener(v -> chatHelper.sendMessage());
     }
 

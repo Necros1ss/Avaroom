@@ -131,6 +131,8 @@ public final class RoomActionHelper {
         args.putLong("conversation_id", id);
         args.putString("partner_name", partner != null && partner.get("full_name") != null
                 ? String.valueOf(partner.get("full_name")) : defaultPartnerName);
+        args.putString("partner_phone", partner != null && partner.get("phone_number") != null
+                ? String.valueOf(partner.get("phone_number")) : "");
         args.putString("room_title", room != null && room.get("title") != null
                 ? String.valueOf(room.get("title")) : "");
 
@@ -170,11 +172,17 @@ public final class RoomActionHelper {
                         if (!fragment.isAdded() || fragment.getView() == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
                                 && response.body().getData() != null) {
-                            long convId = parseLongId(response.body().getData().get("id"));
+                            Map<String, Object> convData = response.body().getData();
+                            long convId = parseLongId(convData.get("id"));
                             if (convId <= 0) return;
+                            Object partnerObj = convData.get("partner");
+                            Map<?, ?> partnerMap = partnerObj instanceof Map ? (Map<?, ?>) partnerObj : null;
+                            String partnerPhone = partnerMap != null && partnerMap.get("phone_number") != null
+                                    ? String.valueOf(partnerMap.get("phone_number")) : "";
                             Bundle args = new Bundle();
                             args.putLong("conversation_id", convId);
                             args.putString("partner_name", partnerName != null && !partnerName.isEmpty() ? partnerName : "Chủ trọ");
+                            args.putString("partner_phone", partnerPhone);
                             args.putString("room_title", roomTitle != null ? roomTitle : "");
                             NavController nav = Navigation.findNavController(fragment.requireView());
                             if (nav.getCurrentDestination() != null && nav.getCurrentDestination().getAction(actionId) != null) {

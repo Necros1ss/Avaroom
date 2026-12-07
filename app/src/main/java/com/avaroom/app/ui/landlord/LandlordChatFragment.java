@@ -35,10 +35,12 @@ public class LandlordChatFragment extends Fragment {
         }
 
         long conversationId = -1L;
+        String partnerPhone = "";
         TextView tvPartner = view.findViewById(R.id.tv_chat_partner_name);
         TextView tvRoom = view.findViewById(R.id.tv_chat_room_info);
         if (getArguments() != null) {
             conversationId = getArguments().getLong("conversation_id", -1L);
+            partnerPhone = getArguments().getString("partner_phone", "");
             if (tvPartner != null) tvPartner.setText(getArguments().getString("partner_name", "Sinh viên"));
             if (tvRoom != null) tvRoom.setText(getArguments().getString("room_title", ""));
         }
@@ -46,6 +48,7 @@ public class LandlordChatFragment extends Fragment {
         RecyclerView rvMessages = view.findViewById(R.id.rv_landlord_messages);
         EditText etMsg = view.findViewById(R.id.et_landlord_msg);
         View btnSend = view.findViewById(R.id.btn_send_landlord_chat);
+        View btnCall = view.findViewById(R.id.btn_call_landlord_chat);
 
         LandlordMessageAdapter adapter = new LandlordMessageAdapter();
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
@@ -54,6 +57,7 @@ public class LandlordChatFragment extends Fragment {
         rvMessages.setAdapter(adapter);
 
         chatHelper = new ChatRoomHelper(this, conversationId, rvMessages, adapter, etMsg);
+        chatHelper.bindCallButton(btnCall, partnerPhone);
         if (btnSend != null) {
             btnSend.setOnClickListener(v -> chatHelper.sendMessage());
         }

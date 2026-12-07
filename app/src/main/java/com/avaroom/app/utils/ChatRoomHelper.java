@@ -1,12 +1,17 @@
 package com.avaroom.app.utils;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -48,6 +53,7 @@ public final class ChatRoomHelper {
 
     private boolean isActive = false;
     private boolean isSending = false;
+    private String partnerPhone = "";
 
     private boolean isViewActive() {
         return isActive && fragment.isAdded() && fragment.getView() != null;
@@ -146,6 +152,48 @@ public final class ChatRoomHelper {
         socketManager.removeListener(socketListener);
         if (conversationId > 0) {
             socketManager.leaveConversation(conversationId);
+        }
+    }
+
+    public void bindCallButton(@Nullable View callButton, @Nullable String initialPhone) {
+        partnerPhone = initialPhone != null ? initialPhone.trim() : "";
+        if (partnerPhone.isEmpty() && conversationId > 0 && fragment.isAdded()) {
+            String token = TokenManager.getToken(fragment.requireContext());
+            if (token != null && !token.isEmpty()) {
+                RetrofitClient.getApiService().getConversationDetail(token, conversationId)
+                        .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                            @Override
+                            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                                if (!fragment.isAdded() || fragment.getView() == null) return;
+                                if (response.isSuccessful() && response.body() != null
+                                        && response.body().getData() != null) {
+                                    Object p = response.body().getData().get("partner");
+                                    if (p instanceof Map && ((Map<?, ?>) p).get("phone_number") != null) {
+                                        partnerPhone = String.valueOf(((Map<?, ?>) p).get("phone_number")).trim();
+                                    }
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
+                        });
+            }
+        }
+        if (callButton != null) {
+            callButton.setOnClickListener(v -> {
+                if (!fragment.isAdded()) return;
+                String phone = partnerPhone != null ? partnerPhone.trim() : "";
+                if (phone.isEmpty()) {
+                    Toast.makeText(fragment.requireContext(), "Người dùng chưa cập nhật số điện thoại", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    fragment.startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone)));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(fragment.requireContext(), "Thiết bị không hỗ trợ gọi điện", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
     }
 

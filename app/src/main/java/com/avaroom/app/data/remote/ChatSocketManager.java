@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.avaroom.app.BuildConfig;
 import com.avaroom.app.data.model.response.ApiResponse;
+import com.avaroom.app.utils.ImageCompressUtils;
 import com.avaroom.app.utils.RoomActionHelper;
 import com.avaroom.app.utils.TokenManager;
 
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.socket.client.AckWithTimeout;
 import io.socket.client.IO;
@@ -62,7 +64,8 @@ public final class ChatSocketManager {
     private Socket socket;
     private String currentToken;
     private long currentUserId = -1L;
-    private long activeConversationId = -1L;
+    private volatile long activeConversationId = -1L;
+    private final AtomicBoolean isRefreshingToken = new AtomicBoolean(false);
 
     private ChatSocketManager() {}
 
@@ -128,8 +131,9 @@ public final class ChatSocketManager {
             IO.Options options = new IO.Options();
             options.auth = Collections.singletonMap("token", accessToken);
             options.transports = new String[]{"websocket", "polling"};
+            options.forceNew = true;
             options.reconnection = true;
-            options.reconnectionAttempts = Integer.MAX_VALUE;
+            options.reconnectionAttempts = 5;
             options.reconnectionDelay = 1000;
             options.reconnectionDelayMax = 5000;
             options.timeout = 15000;
@@ -314,6 +318,23 @@ public final class ChatSocketManager {
             String latest = TokenManager.getAccessToken(appContext);
             if (latest != null && !latest.isEmpty() && !latest.equals(currentToken)) {
                 ensureConnected(appContext);
+                return;
+            }
+            String errText = (args != null && args.length > 0 && args[0] != null) ? String.valueOf(args[0]) : "";
+            boolean looksAuthError = errText.contains("TOKEN_EXPIRED")
+                    || errText.contains("INVALID_TOKEN")
+                    || errText.toLowerCase(java.util.Locale.US).contains("expired");
+            if (looksAuthError && isRefreshingToken.compareAndSet(false, true)) {
+                ImageCompressUtils.runAsync(() -> {
+                    try {
+                        String newToken = RetrofitClient.refreshTokensSynchronously();
+                        if (newToken != null && !newToken.isEmpty() && appContext != null) {
+                            ensureConnected(appContext);
+                        }
+                    } finally {
+                        isRefreshingToken.set(false);
+                    }
+                });
             }
         });
 
