@@ -81,23 +81,26 @@
                     android:gravity="center_vertical">
 
                     <FrameLayout
-                        android:layout_width="64dp"
-                        android:layout_height="64dp">
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/student_bg_chip_dark">
                         <ImageView
+                            android:id="@+id/iv_student_avatar"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
-                            android:src="@drawable/student_img_room_1" 
-            android:contentDescription="@null"
-            android:importantForAccessibility="no" />
-                        <FrameLayout
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="bottom|end"
-                            android:background="@drawable/student_success_bg_icon_circle"
-                            android:backgroundTint="#030813">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="📷" android:textSize="10sp" />
-                        </FrameLayout>
+                            android:visibility="gone"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no" />
+                        <TextView
+                            android:id="@+id/tv_student_avatar_initial"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="SV"
+                            android:textColor="@color/student_white"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -107,28 +110,21 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
                         <TextView
+                            android:id="@+id/tv_header_student_name"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text=""
-                            tools:text="Sinh viên"
+                            android:text="Sinh viên"
                             android:textColor="@color/student_text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
                         <TextView
+                            android:id="@+id/tv_header_student_email"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Đổi ảnh đại diện"
-                            android:textColor="@color/student_accent_red"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="JPG, PNG • Tối đa 5 MB"
+                            android:text=""
                             android:textColor="@color/student_text_muted"
-                            android:textSize="10sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -205,7 +201,7 @@
                         android:enabled="false"
                         android:focusable="false"
                         android:focusableInTouchMode="false"
-                        android:hint="tung.nt@hust.edu.vn"
+                        android:hint="Email tài khoản"
                         android:paddingHorizontal="12dp"
                         android:textColor="@color/student_text_muted"
                         android:textSize="13sp" />
@@ -243,7 +239,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Card 3: Personal Info (Locked) -->
+            <!-- Card 3: Student Verification Info -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -263,133 +259,52 @@
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thông tin cá nhân" android:textColor="@color/student_text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thông tin sinh viên" android:textColor="@color/student_text_primary" android:textSize="15sp" android:textStyle="bold" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/tv_verify_status_badge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/student_landlord_bg_commit_card"
                             android:backgroundTint="#ECFDF5"
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="3dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✓ " android:textColor="@color/student_landlord_accent_green" android:textSize="10sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đã xác minh" android:textColor="@color/student_landlord_accent_green" android:textSize="10sp" android:textStyle="bold" />
-                        </LinearLayout>
+                            android:text="Chưa xác minh"
+                            android:textColor="@color/student_landlord_accent_green"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Row 1: Name -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:orientation="vertical">
-                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Họ và tên" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                        </LinearLayout>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="" tools:text="Sinh viên" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Row 2: DOB & Hometown -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
                         android:orientation="horizontal">
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ngày sinh" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                            </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="15/08/2003" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MSSV" android:textColor="@color/student_text_muted" android:textSize="11sp" />
+                            <TextView android:id="@+id/tv_locked_student_code" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Chưa cập nhật" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
                         </LinearLayout>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quê quán" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                            </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="Hải Phòng" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Khóa học" android:textColor="@color/student_text_muted" android:textSize="11sp" />
+                            <TextView android:id="@+id/tv_locked_academic_year" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Chưa cập nhật" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Row 3: Address -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:orientation="vertical">
-                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nơi thường trú" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                        </LinearLayout>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="Hai Bà Trưng, Hà Nội" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" android:layout_marginVertical="10dp" />
-
-                    <!-- Row 4: University -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Trường đại học" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                        </LinearLayout>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="ĐH Bách Khoa Hà Nội" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Row 5: Faculty & MSSV -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Khóa / Viện" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                            </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="K66 Viện CNTT" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MSSV" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                            </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="20210892" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- Row 6: Verified Student Email -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="vertical">
-                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Email trường đã xác minh" android:textColor="@color/student_text_muted" android:textSize="11sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="🔒" android:textSize="10sp" />
-                        </LinearLayout>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="tung.nt210892@sis.hust.edu.vn" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Email tài khoản" android:textColor="@color/student_text_muted" android:textSize="11sp" />
+                        <TextView android:id="@+id/tv_locked_student_email" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Chưa cập nhật" android:textColor="@color/student_text_primary" android:textSize="13sp" android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -406,22 +321,10 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Thông tin đã đối chiếu với giấy tờ và hồ sơ sinh viên nên không thể sửa trực tiếp."
+                            android:text="Thông tin sinh viên được đồng bộ tự động sau khi xác thực thẻ sinh viên (eKYC)."
                             android:textColor="@color/student_text_secondary"
                             android:textSize="10sp" />
                     </LinearLayout>
-
-                    <!-- Request edit button -->
-                    <Button
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/student_landlord_btn_primary"
-                        android:backgroundTint="#EFF4FF"
-                        android:text="Yêu cầu chỉnh sửa thông tin"
-                        android:textColor="@color/student_accent_red"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 

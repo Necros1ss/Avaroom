@@ -133,34 +133,6 @@
             android:padding="8dp"
             app:layout_constraintTop_toTopOf="parent">
 
-            <FrameLayout
-                android:id="@+id/btn_attach_image"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:visibility="gone">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="🖼️"
-                    android:textSize="16sp" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/btn_share_location"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:visibility="gone">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="📍"
-                    android:textSize="16sp" />
-            </FrameLayout>
-
             <EditText
                 android:id="@+id/et_chat_input"
                 android:layout_width="0dp"

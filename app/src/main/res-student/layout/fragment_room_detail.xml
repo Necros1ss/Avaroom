@@ -1264,62 +1264,20 @@
                                         android:id="@+id/tv_landlord_name"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Cô Hoàng Thị Ánh Tuyết"
+                                        android:text="Chủ trọ"
                                         android:textColor="@color/student_detail_text_dark"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
 
-                                <LinearLayout
+                                <TextView
+                                    android:id="@+id/tv_landlord_rating_summary"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:orientation="horizontal">
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="4.9"
-                                        android:textColor="@color/student_detail_accent_red"
-                                        android:textStyle="bold"
-                                        android:textSize="11sp" />
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="4dp"
-                                        android:text="• 38 đánh giá sinh viên"
-                                        android:textColor="@color/student_detail_text_muted"
-                                        android:textSize="10sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <!-- Response Rate Block -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:gravity="end">
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/student_detail_bg_card_highlight"
-                                android:padding="10dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Tỷ lệ phản hồi"
+                                    android:text="Bấm để xem hồ sơ chủ trọ →"
                                     android:textColor="@color/student_detail_text_muted"
-                                    android:textSize="10sp" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:text="98% (trong 5 phút)"
-                                    android:textColor="@color/student_detail_text_dark"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textSize="11sp" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>

@@ -398,16 +398,22 @@
                             android:layout_marginStart="12dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cô Hoàng Thị Ánh Tuyết" android:textColor="@color/student_text_primary" android:textSize="15sp" android:textStyle="bold" />
-                            <LinearLayout
+                            <TextView
+                                android:id="@+id/tv_appt_landlord_name"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Chủ trọ"
+                                android:textColor="@color/student_text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:id="@+id/tv_appt_landlord_sub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="★ 4.9" android:textColor="#F59E0B" android:textSize="12sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="(38 đánh giá) • Chính chủ" android:textColor="@color/student_text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
+                                android:text="Chủ trọ chính chủ"
+                                android:textColor="@color/student_text_secondary"
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <FrameLayout
