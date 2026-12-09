@@ -244,10 +244,11 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tv_public_landlord_joined"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
-                                android:text="Tham gia từ 2022"
+                                android:text=""
                                 android:textColor="@color/student_landlord_text_muted"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -346,7 +347,7 @@
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- TỐC ĐỘ PHẢN HỒI -->
+                    <!-- SỐ LƯỢT ĐÁNH GIÁ -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="0dp"
                         android:layout_height="108dp"
@@ -369,13 +370,13 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:text="TỐC ĐỘ PHẢN HỒI"
+                                    android:text="LƯỢT ĐÁNH GIÁ"
                                     android:textColor="@color/student_landlord_text_muted"
                                     android:textSize="10sp"
                                     android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚡" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="💬" android:textSize="14sp" />
                             </LinearLayout>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="98%" android:textColor="@color/student_landlord_text_dark" android:textSize="32sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/tv_public_landlord_review_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="0" android:textColor="@color/student_landlord_text_dark" android:textSize="32sp" android:textStyle="bold" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
@@ -636,487 +637,33 @@
                             android:textSize="18sp"
                             android:textStyle="bold" />
                         <TextView
+                            android:id="@+id/tv_public_landlord_rooms_header"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="12 kết quả"
+                            android:text="0 phòng"
                             android:textColor="@color/student_landlord_text_muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
-                    <!-- Filter Tabs -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/student_landlord_tab_bg"
-                        android:padding="4dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="@drawable/student_landlord_tab_active"
-                            android:gravity="center"
-                            android:paddingVertical="6dp"
-                            android:text="Đang mở thuê (2)"
-                            android:textColor="@color/student_landlord_text_dark"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:paddingVertical="6dp"
-                            android:text="Đã cho thuê (10)"
-                            android:textColor="@color/student_landlord_text_muted"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Static Room Mockup 1 -->
-                    <androidx.cardview.widget.CardView
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_public_landlord_rooms"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="1dp"
-                        app:cardBackgroundColor="@color/student_white">
+                        android:nestedScrollingEnabled="false" />
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="176dp"
-                                android:background="@color/student_landlord_bg_cover">
-
-                                <ImageView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    tools:src="@tools:sample/backgrounds/scenic" 
-            android:contentDescription="@null"
-            android:importantForAccessibility="no" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="12dp"
-                                    android:background="@drawable/student_bg_chip_dark"
-                                    android:backgroundTint="#059669"
-                                    android:paddingHorizontal="10dp"
-                                    android:paddingVertical="4dp"
-                                    android:text="✅ Còn trống • Tầng 3"
-                                    android:textColor="@color/student_white"
-                                    android:textSize="11sp" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="bottom|end"
-                                    android:layout_margin="12dp"
-                                    android:background="@drawable/student_bg_chip_outline"
-                                    android:paddingHorizontal="10dp"
-                                    android:paddingVertical="4dp"
-                                    android:text="📍 Cách ĐHBK 350m"
-                                    android:textColor="@color/student_landlord_text_dark"
-                                    android:textSize="11sp"
-                                    android:textStyle="bold" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:padding="16dp">
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Studio ban công thoáng mát gần ĐH Bách Khoa"
-                                    android:textColor="@color/student_landlord_text_dark"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="4.200.000"
-                                        android:textColor="@color/student_landlord_accent_red"
-                                        android:textSize="20sp"
-                                        android:textStyle="bold" />
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="4dp"
-                                        android:text="đ/tháng"
-                                        android:textColor="@color/student_landlord_text_muted"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📐 28m² • 🛋️ Full nội thất • ❄️ Điều hòa" android:textColor="@color/student_landlord_text_muted" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Static Room Mockup 2 -->
-                    <androidx.cardview.widget.CardView
+                    <TextView
+                        android:id="@+id/tv_public_landlord_rooms_empty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="1dp"
-                        app:cardBackgroundColor="@color/student_white">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="176dp"
-                                android:background="@color/student_landlord_bg_cover">
-
-                                <ImageView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    tools:src="@tools:sample/backgrounds/scenic" 
-            android:contentDescription="@null"
-            android:importantForAccessibility="no" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_margin="12dp"
-                                    android:background="@drawable/student_bg_chip_dark"
-                                    android:backgroundTint="#059669"
-                                    android:paddingHorizontal="10dp"
-                                    android:paddingVertical="4dp"
-                                    android:text="✅ Còn trống • Tầng 2"
-                                    android:textColor="@color/student_white"
-                                    android:textSize="11sp" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="bottom|end"
-                                    android:layout_margin="12dp"
-                                    android:background="@drawable/student_bg_chip_outline"
-                                    android:paddingHorizontal="10dp"
-                                    android:paddingVertical="4dp"
-                                    android:text="📍 Phố Tạ Quang Bửu"
-                                    android:textColor="@color/student_landlord_text_dark"
-                                    android:textSize="11sp"
-                                    android:textStyle="bold" />
-                            </FrameLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:padding="16dp">
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Phòng khép kín gác lửng cao Tạ Quang Bửu"
-                                    android:textColor="@color/student_landlord_text_dark"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="3.200.000"
-                                        android:textColor="@color/student_landlord_accent_red"
-                                        android:textSize="20sp"
-                                        android:textStyle="bold" />
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="4dp"
-                                        android:text="đ/tháng"
-                                        android:textColor="@color/student_landlord_text_muted"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:orientation="horizontal"
-                                    android:gravity="center_vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📐 22m² • 🧺 Máy giặt chung • 📶 Cáp quang" android:textColor="@color/student_landlord_text_muted" android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:padding="16dp"
+                        android:text="Chủ trọ hiện chưa có phòng nào đang mở thuê."
+                        android:textColor="@color/student_landlord_text_muted"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
                 </LinearLayout>
-
-                <!-- Student Reviews Highlight -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="1dp"
-                    app:cardBackgroundColor="@color/student_white">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Đánh giá từ sinh viên"
-                                    android:textColor="@color/student_landlord_text_dark"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Người thuê đã ký hợp đồng xác thực"
-                                    android:textColor="@color/student_landlord_text_muted"
-                                    android:textSize="10sp" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/student_landlord_bg_badge"
-                                android:paddingHorizontal="8dp"
-                                android:paddingVertical="4dp"
-                                android:text="⭐ 4.9"
-                                android:textColor="@color/student_landlord_text_dark"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <!-- Review Card 1 -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:background="@drawable/student_landlord_bg_badge"
-                            android:orientation="vertical"
-                            android:padding="14dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="top"
-                                android:orientation="horizontal">
-
-                                <TextView
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
-                                    android:background="@drawable/student_bg_chip_dark"
-                                    android:backgroundTint="#DDE2F3"
-                                    android:gravity="center"
-                                    android:text="VN"
-                                    android:textColor="#161C27"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center_vertical"
-                                        android:orientation="horizontal">
-                                        <TextView
-                                            android:layout_width="0dp"
-                                            android:layout_height="wrap_content"
-                                            android:layout_weight="1"
-                                            android:text="Nguyễn Văn Nam"
-                                            android:textColor="@color/student_landlord_text_dark"
-                                            android:textSize="13sp"
-                                            android:textStyle="bold"
-                                            android:maxLines="1"
-                                            android:ellipsize="end" />
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginStart="6dp"
-                                            android:background="@drawable/student_landlord_bg_commit_card"
-                                            android:backgroundTint="@color/student_landlord_accent_green_light"
-                                            android:paddingHorizontal="6dp"
-                                            android:paddingVertical="2dp"
-                                            android:text="Đã thuê 1 năm"
-                                            android:textColor="@color/student_landlord_accent_green"
-                                            android:textSize="10sp" />
-                                    </LinearLayout>
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
-                                        android:text="K66 ĐHBK • Thuê Studio 402"
-                                        android:textColor="@color/student_landlord_text_muted"
-                                        android:textSize="10sp" />
-                                </LinearLayout>
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:text="⭐⭐⭐⭐⭐"
-                                    android:textSize="11sp" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="“Cô Tuyết rất nhiệt tình, hỗ trợ chuyển đồ và bảo dưỡng điều hòa ngay trong ngày. Hệ thống cọc qua Avaroom chuẩn chỉ, nhận phòng đúng như cam kết.”"
-                                android:textColor="@color/student_landlord_text_muted"
-                                android:textSize="12sp"
-                                android:lineSpacingExtra="2dp" />
-                        </LinearLayout>
-
-                        <!-- Review Card 2 -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:background="@drawable/student_landlord_bg_badge"
-                            android:orientation="vertical"
-                            android:padding="14dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="top"
-                                android:orientation="horizontal">
-
-                                <TextView
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
-                                    android:background="@drawable/student_bg_chip_dark"
-                                    android:backgroundTint="@color/student_detail_chip_light_red"
-                                    android:gravity="center"
-                                    android:text="PT"
-                                    android:textColor="#410004"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center_vertical"
-                                        android:orientation="horizontal">
-                                        <TextView
-                                            android:layout_width="0dp"
-                                            android:layout_height="wrap_content"
-                                            android:layout_weight="1"
-                                            android:text="Lê Phương Thảo"
-                                            android:textColor="@color/student_landlord_text_dark"
-                                            android:textSize="13sp"
-                                            android:textStyle="bold"
-                                            android:maxLines="1"
-                                            android:ellipsize="end" />
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginStart="6dp"
-                                            android:background="@drawable/student_landlord_bg_commit_card"
-                                            android:backgroundTint="@color/student_landlord_accent_green_light"
-                                            android:paddingHorizontal="6dp"
-                                            android:paddingVertical="2dp"
-                                            android:text="Đã thuê 8 tháng"
-                                            android:textColor="@color/student_landlord_accent_green"
-                                            android:textSize="10sp" />
-                                    </LinearLayout>
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
-                                        android:text="ĐH Kinh Tế Quốc Dân"
-                                        android:textColor="@color/student_landlord_text_muted"
-                                        android:textSize="10sp" />
-                                </LinearLayout>
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:text="⭐⭐⭐⭐⭐"
-                                    android:textSize="11sp" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="“An ninh cực tốt, cổng vân tay tiện lợi. Khuyên các bạn sinh viên nên thuê ở đây.”"
-                                android:textColor="@color/student_landlord_text_muted"
-                                android:textSize="12sp"
-                                android:lineSpacingExtra="2dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:background="@drawable/student_landlord_tab_bg"
-                            android:paddingVertical="10dp"
-                            android:gravity="center"
-                            android:text="Xem tất cả 42 đánh giá →"
-                            android:textColor="@color/student_landlord_text_dark"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
 
             </LinearLayout>
         </LinearLayout>

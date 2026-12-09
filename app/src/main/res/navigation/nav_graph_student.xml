@@ -105,6 +105,7 @@
         android:name="com.avaroom.app.ui.student.LandlordProfileFragment"
         android:label="Thông Tin Chủ Trọ">
         <action android:id="@+id/action_landlordProfile_to_chat" app:destination="@id/chatFragment" />
+        <action android:id="@+id/action_landlordProfile_to_roomDetail" app:destination="@id/roomDetailFragment" />
     </fragment>
 
     <!-- Tài khoản & Cài đặt sinh viên -->

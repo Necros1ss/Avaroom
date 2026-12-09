@@ -165,6 +165,20 @@ public class AppointmentDetailFragment extends Fragment {
                 tvPrice.setText(NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(p) + "đ");
             }
         }
+        TextView tvLandlordName = view.findViewById(R.id.tv_appt_landlord_name);
+        TextView tvLandlordSub = view.findViewById(R.id.tv_appt_landlord_sub);
+        if (appt.getLandlord() != null) {
+            String hostName = appt.getLandlord().getFullName();
+            String hostPhone = appt.getLandlord().getPhoneNumber();
+            if (tvLandlordName != null && hostName != null && !hostName.trim().isEmpty()) {
+                tvLandlordName.setText(hostName.trim());
+            }
+            if (tvLandlordSub != null) {
+                tvLandlordSub.setText(hostPhone != null && !hostPhone.trim().isEmpty()
+                        ? "SĐT: " + hostPhone.trim() + " • Chính chủ"
+                        : "Chủ trọ chính chủ");
+            }
+        }
     }
 
     private void bindCountdownBadge(View view, String status, String dateStr, String startTimeStr) {

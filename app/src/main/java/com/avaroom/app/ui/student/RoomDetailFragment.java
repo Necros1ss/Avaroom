@@ -209,6 +209,26 @@ public class RoomDetailFragment extends Fragment {
         if (room.getLandlord() != null && binding.tvLandlordName != null) {
             binding.tvLandlordName.setText(room.getLandlord().getFullName());
         }
+        if (binding.btnBookSchedule != null && room.getStatus() != null
+                && !"AVAILABLE".equalsIgnoreCase(room.getStatus())) {
+            binding.btnBookSchedule.setEnabled(false);
+            binding.btnBookSchedule.setAlpha(0.6f);
+            binding.btnBookSchedule.setText("RENTED".equalsIgnoreCase(room.getStatus())
+                    ? "Phòng đã cho thuê" : "Tin đăng tạm ẩn");
+        }
+        if (binding.tvLandlordRatingSummary != null) {
+            if (room.getLandlord() != null && room.getLandlord().getReviewCount() > 0 && room.getLandlord().getAverageRating() != null) {
+                binding.tvLandlordRatingSummary.setText(String.format(Locale.getDefault(),
+                        "★ %.1f • %d đánh giá • Xem hồ sơ →",
+                        room.getLandlord().getAverageRating(), room.getLandlord().getReviewCount()));
+            } else if (room.getReviewCount() > 0 && room.getAverageRating() != null) {
+                binding.tvLandlordRatingSummary.setText(String.format(Locale.getDefault(),
+                        "★ %.1f • %d đánh giá phòng • Xem hồ sơ →",
+                        room.getAverageRating(), room.getReviewCount()));
+            } else {
+                binding.tvLandlordRatingSummary.setText("Chưa có đánh giá • Bấm để xem hồ sơ →");
+            }
+        }
 
         // Mô tả & Tiện ích
         if (binding.tvDetailDescription != null) {

@@ -65,9 +65,42 @@ public class StudentEditProfileFragment extends Fragment {
                         if (response.isSuccessful() && response.body() != null
                                 && response.body().getData() != null) {
                             Map<String, Object> data = response.body().getData();
-                            binding.etFullName.setText(stringValue(data.get("full_name")));
-                            binding.etEmail.setText(stringValue(data.get("email")));
-                            binding.etPhone.setText(stringValue(data.get("phone_number")));
+                            String fullName = stringValue(data.get("full_name"));
+                            String email = stringValue(data.get("email"));
+                            String phone = stringValue(data.get("phone_number"));
+
+                            binding.etFullName.setText(fullName);
+                            binding.etEmail.setText(email);
+                            binding.etPhone.setText(phone);
+                            binding.tvHeaderStudentName.setText(!fullName.isEmpty() ? fullName : "Sinh viên");
+                            binding.tvHeaderStudentEmail.setText(email);
+                            binding.tvLockedStudentEmail.setText(!email.isEmpty() ? email : "Chưa cập nhật");
+                            if (!fullName.isEmpty()) {
+                                String[] parts = fullName.split("\\s+");
+                                String initial = parts.length >= 2
+                                        ? ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
+                                        : fullName.substring(0, Math.min(2, fullName.length())).toUpperCase();
+                                binding.tvStudentAvatarInitial.setText(initial);
+                            }
+
+                            String avatarUrl = RetrofitClient.resolveMediaUrl(stringValue(data.get("avatar_url")));
+                            if (avatarUrl != null && !avatarUrl.isEmpty()) {
+                                binding.ivStudentAvatar.setVisibility(View.VISIBLE);
+                                binding.tvStudentAvatarInitial.setVisibility(View.GONE);
+                                com.bumptech.glide.Glide.with(StudentEditProfileFragment.this)
+                                        .load(avatarUrl).circleCrop().into(binding.ivStudentAvatar);
+                            }
+
+                            Object rawProfile = data.get("studentProfile");
+                            if (rawProfile instanceof Map) {
+                                Map<?, ?> sp = (Map<?, ?>) rawProfile;
+                                String code = stringValue(sp.get("student_code"));
+                                String year = stringValue(sp.get("academic_year"));
+                                boolean verified = Boolean.TRUE.equals(sp.get("is_edu_verified"));
+                                binding.tvLockedStudentCode.setText(!code.isEmpty() ? code : "Chưa cập nhật");
+                                binding.tvLockedAcademicYear.setText(!year.isEmpty() ? year : "Chưa cập nhật");
+                                binding.tvVerifyStatusBadge.setText(verified ? "✓ Đã xác minh thẻ SV" : "Chưa xác minh thẻ SV");
+                            }
                         } else {
                             Toast.makeText(requireContext(), "Không thể tải hồ sơ (" + response.code() + ")",
                                     Toast.LENGTH_SHORT).show();
