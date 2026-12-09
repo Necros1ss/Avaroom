@@ -57,6 +57,13 @@ public class SavedRoomsFragment extends Fragment {
             binding.btnCompareSaved.setOnClickListener(v -> openCompareFromSaved());
         }
 
+        if (binding.tvTagAll != null) {
+            binding.tvTagAll.setOnClickListener(v -> applySavedFilter(false));
+        }
+        if (binding.tvTagUnder35 != null) {
+            binding.tvTagUnder35.setOnClickListener(v -> applySavedFilter(true));
+        }
+
         setupRecyclerView();
         setupSwipeRefresh();
         loadSavedRooms();
@@ -187,6 +194,28 @@ public class SavedRoomsFragment extends Fragment {
     private void updateCompareButtonVisibility() {
         if (binding == null || binding.btnCompareSaved == null) return;
         binding.btnCompareSaved.setVisibility(savedRoomsList.size() >= 2 ? View.VISIBLE : View.GONE);
+    }
+
+    private void applySavedFilter(boolean under35Only) {
+        if (binding == null || roomAdapter == null) return;
+        List<RoomResponse> filtered = new ArrayList<>();
+        for (RoomResponse r : savedRoomsList) {
+            if (!under35Only || (r.getPrice() > 0 && r.getPrice() <= 3_500_000L)) {
+                filtered.add(r);
+            }
+        }
+        roomAdapter.setRooms(filtered);
+        if (binding.tvTagAll != null && binding.tvTagUnder35 != null) {
+            binding.tvTagAll.setBackgroundResource(under35Only
+                    ? R.drawable.student_saved_bg_tag_inactive : R.drawable.student_saved_bg_tag_active);
+            binding.tvTagAll.setTextColor(requireContext().getColor(under35Only
+                    ? R.color.student_text_primary : R.color.student_white));
+            binding.tvTagUnder35.setBackgroundResource(under35Only
+                    ? R.drawable.student_saved_bg_tag_active : R.drawable.student_saved_bg_tag_inactive);
+            binding.tvTagUnder35.setTextColor(requireContext().getColor(under35Only
+                    ? R.color.student_white : R.color.student_text_primary));
+        }
+        showEmptyState(filtered.isEmpty(), under35Only ? "Không có phòng đã lưu dưới 3.5 triệu" : "Chưa có phòng nào được lưu");
     }
 
     private void openCompareFromSaved() {

@@ -117,25 +117,9 @@ public class StudentAccountFragment extends Fragment {
             });
         }
 
-        // Click Ngôn ngữ ứng dụng
+        // Ẩn mục Ngôn ngữ (bản phát hành chỉ hỗ trợ Tiếng Việt)
         if (binding.menuLanguage != null) {
-            binding.menuLanguage.setOnClickListener(v -> {
-                String[] languages = {"🇻🇳 Tiếng Việt (Vietnamese)", "🇬🇧 English (English)"};
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Chọn ngôn ngữ / Select Language")
-                        .setItems(languages, (dialog, which) -> {
-                            if (which == 0) {
-                                if (binding.tvLanguageSubtitle != null) binding.tvLanguageSubtitle.setText("Tiếng Việt (Mặc định)");
-                                if (binding.tvLanguageCode != null) binding.tvLanguageCode.setText("VIE");
-                                Toast.makeText(requireContext(), "Đã chuyển sang Tiếng Việt", Toast.LENGTH_SHORT).show();
-                            } else {
-                                if (binding.tvLanguageSubtitle != null) binding.tvLanguageSubtitle.setText("English (Default)");
-                                if (binding.tvLanguageCode != null) binding.tvLanguageCode.setText("ENG");
-                                Toast.makeText(requireContext(), "Switched to English", Toast.LENGTH_SHORT).show();
-                            }
-                        })
-                        .show();
-            });
+            binding.menuLanguage.setVisibility(View.GONE);
         }
 
         // Click Đăng xuất

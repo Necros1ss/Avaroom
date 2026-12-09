@@ -176,7 +176,9 @@ public class LandlordProfileFragment extends Fragment {
             }
 
             @Override
-            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
+            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                android.util.Log.w("LandlordProfile", "loadStats failed: " + t.getMessage());
+            }
         });
     }
 
@@ -226,7 +228,9 @@ public class LandlordProfileFragment extends Fragment {
             }
 
             @Override
-            public void onFailure(@NonNull Call<ApiResponse<List<RoomResponse>>> call, @NonNull Throwable t) {}
+            public void onFailure(@NonNull Call<ApiResponse<List<RoomResponse>>> call, @NonNull Throwable t) {
+                android.util.Log.w("LandlordProfile", "loadRoomsSummary failed: " + t.getMessage());
+            }
         });
     }
 

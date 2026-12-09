@@ -220,8 +220,10 @@ public class TokenManager {
         String token = getToken(activity);
         String refreshToken = getRefreshToken(activity);
         if (token != null) {
+            java.util.Map<String, String> body = new java.util.HashMap<>();
+            body.put("refresh_token", refreshToken != null ? refreshToken : "");
             RetrofitClient.getApiService()
-                    .logout(token, Collections.singletonMap("refresh_token", refreshToken != null ? refreshToken : ""))
+                    .logout(token, body)
                     .enqueue(new Callback<ApiResponse<Object>>() {
                         @Override public void onResponse(Call<ApiResponse<Object>> call, Response<ApiResponse<Object>> response) {}
                         @Override public void onFailure(Call<ApiResponse<Object>> call, Throwable t) {}

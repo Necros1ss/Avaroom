@@ -271,7 +271,7 @@ public class BookingFragment extends Fragment {
     private void loadOccupiedSlots() {
         if (roomId <= 0) return;
 
-        SimpleDateFormat apiDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat apiDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         String formattedDate = apiDateFmt.format(selectedCalendar.getTime());
         String token = TokenManager.getToken(requireContext());
 
@@ -314,6 +314,7 @@ public class BookingFragment extends Fragment {
                 .enqueue(new Callback<ApiResponse<RoomResponse>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Response<ApiResponse<RoomResponse>> response) {
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                             roomData = response.body().getData();
                             bindRoomInfo(roomData);
@@ -481,7 +482,7 @@ public class BookingFragment extends Fragment {
             return;
         }
 
-        SimpleDateFormat apiDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat apiDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         String appointmentDate = apiDateFmt.format(selectedCalendar.getTime());
         String studentNote = binding.etBookingMessage.getText().toString().trim();
 
