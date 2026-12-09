@@ -308,6 +308,9 @@ public class StudentEkycFragment extends Fragment {
                                     String uni = d.get("university") != null ? String.valueOf(d.get("university")) : "—";
                                     String year = d.get("academic_year") != null ? String.valueOf(d.get("academic_year")) : "—";
 
+                                    if (!"—".equals(name) && !name.trim().isEmpty()) {
+                                        TokenManager.updateUserProfile(requireContext(), name.trim(), null);
+                                    }
                                     loadStudentProfile();
                                     new AlertDialog.Builder(requireContext())
                                             .setTitle("Xác thực thẻ sinh viên thành công")

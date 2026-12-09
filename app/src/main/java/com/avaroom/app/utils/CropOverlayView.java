@@ -55,6 +55,18 @@ public class CropOverlayView extends View {
         invalidate();
     }
 
+    public void rotate90() {
+        if (bitmap == null) return;
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.postRotate(90f);
+        Bitmap rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), m, true);
+        if (rotated != bitmap) {
+            this.bitmap = rotated;
+            computeImageRect();
+            invalidate();
+        }
+    }
+
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -215,6 +227,10 @@ public class CropOverlayView extends View {
             onRetake.run();
         });
 
+        Button btnRotate = new Button(context);
+        btnRotate.setText("Xoay 90°");
+        btnRotate.setOnClickListener(v -> cropView.rotate90());
+
         Button btnConfirm = new Button(context);
         btnConfirm.setText("Xác nhận");
         btnConfirm.setOnClickListener(v -> {
@@ -226,8 +242,9 @@ public class CropOverlayView extends View {
         });
 
         LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        btnParams.setMargins(12, 0, 12, 0);
+        btnParams.setMargins(8, 0, 8, 0);
         actions.addView(btnRetake, btnParams);
+        actions.addView(btnRotate, btnParams);
         actions.addView(btnConfirm, btnParams);
         root.addView(actions);
 
