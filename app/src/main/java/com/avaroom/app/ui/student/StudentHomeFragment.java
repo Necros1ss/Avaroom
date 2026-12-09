@@ -245,16 +245,16 @@ public class StudentHomeFragment extends Fragment {
                     Navigation.findNavController(v).navigate(R.id.action_home_to_roommateFeed));
         }
 
-        // Gợi ý phòng bằng AI
+        // Gợi ý phòng phù hợp
         if (binding.btnAiRecommend != null) {
             binding.btnAiRecommend.setOnClickListener(v -> {
                 isAiMode = !isAiMode;
                 if (isAiMode) {
                     binding.btnAiRecommend.setText("📋 Mới nhất");
-                    if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("✨ Gợi ý AI dành cho bạn");
+                    if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("✨ Top 25 phòng gợi ý cho bạn");
                     loadRecommendedRooms();
                 } else {
-                    binding.btnAiRecommend.setText("✨ Gợi ý AI");
+                    binding.btnAiRecommend.setText("✨ Gợi ý cho bạn");
                     if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("Bài đăng mới nhất hôm nay");
                     loadRooms(true);
                 }
@@ -265,9 +265,9 @@ public class StudentHomeFragment extends Fragment {
     private void loadRecommendedRooms() {
         String token = TokenManager.getToken(requireContext());
         if (token == null || token.isEmpty()) {
-            Toast.makeText(requireContext(), "Vui lòng đăng nhập để xem gợi ý AI", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Vui lòng đăng nhập để xem gợi ý phòng", Toast.LENGTH_SHORT).show();
             isAiMode = false;
-            binding.btnAiRecommend.setText("✨ Gợi ý AI");
+            binding.btnAiRecommend.setText("✨ Gợi ý cho bạn");
             return;
         }
         isLoading = true;
@@ -275,7 +275,7 @@ public class StudentHomeFragment extends Fragment {
         binding.progressBarHome.setVisibility(View.VISIBLE);
         binding.tvEmptyState.setVisibility(View.GONE);
 
-        RetrofitClient.getApiService().getRecommendedRooms(token, 10)
+        RetrofitClient.getApiService().getRecommendedRooms(token, 25)
                 .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,

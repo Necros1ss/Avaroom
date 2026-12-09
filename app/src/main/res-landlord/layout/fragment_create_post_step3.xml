@@ -204,6 +204,31 @@
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_selected_images_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/accent_green"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <HorizontalScrollView
+                        android:id="@+id/hsv_selected_images"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:scrollbars="none"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:id="@+id/layout_selected_images"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -289,8 +314,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã tải ✓"
-                        android:textColor="@color/accent_green"
+                        android:text="Gợi ý"
+                        android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -348,8 +373,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã tải ✓"
-                        android:textColor="@color/accent_green"
+                        android:text="Gợi ý"
+                        android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>

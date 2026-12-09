@@ -18,6 +18,7 @@ import com.avaroom.app.R;
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.model.response.AppointmentResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
+import com.avaroom.app.utils.RoomActionHelper;
 import com.avaroom.app.utils.TokenManager;
 import java.text.NumberFormat;
 import java.util.Collections;
@@ -30,10 +31,11 @@ import retrofit2.Response;
 public class AppointmentDetailFragment extends Fragment {
 
     private long appointmentId = -1L;
+    private AppointmentResponse currentAppt = null;
     private String currentStudentPhone = null;
     private TextView tvStatus, tvCode, tvTime, tvRoomCode, tvRoomTitle, tvRoomPrice;
     private TextView tvStudentName, tvStudentPhone, tvStudentNote;
-    private View layoutBottomActions;
+    private View layoutBottomActions, layoutPendingActions, btnCompleteDetail;
 
     @Nullable
     @Override
@@ -60,6 +62,8 @@ public class AppointmentDetailFragment extends Fragment {
         tvStudentPhone = view.findViewById(R.id.tv_detail_student_phone);
         tvStudentNote = view.findViewById(R.id.tv_detail_student_note);
         layoutBottomActions = view.findViewById(R.id.layout_bottom_actions);
+        layoutPendingActions = view.findViewById(R.id.layout_pending_actions);
+        btnCompleteDetail = view.findViewById(R.id.btn_complete_detail);
 
         if (getArguments() != null) {
             appointmentId = getArguments().getLong("appointment_id", -1L);
@@ -75,6 +79,10 @@ public class AppointmentDetailFragment extends Fragment {
             btnReject.setOnClickListener(v -> showRejectDialog(v));
         }
 
+        if (btnCompleteDetail != null) {
+            btnCompleteDetail.setOnClickListener(v -> showCompleteDialog());
+        }
+
         View btnCall = view.findViewById(R.id.btn_detail_call);
         if (btnCall != null) {
             btnCall.setOnClickListener(v -> {
@@ -88,7 +96,7 @@ public class AppointmentDetailFragment extends Fragment {
 
         View btnChat = view.findViewById(R.id.btn_detail_chat);
         if (btnChat != null) {
-            btnChat.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_chat));
+            btnChat.setOnClickListener(v -> openChatWithStudent());
         }
 
         if (appointmentId > 0) {
@@ -128,13 +136,22 @@ public class AppointmentDetailFragment extends Fragment {
     }
 
     private void bindDetail(AppointmentResponse appt) {
+        currentAppt = appt;
         if (tvCode != null) tvCode.setText("#AVR-TOUR-" + appt.getId());
         if (tvTime != null) tvTime.setText((appt.getStartTime() != null ? appt.getStartTime() : "") + " • " + (appt.getAppointmentDate() != null ? appt.getAppointmentDate() : ""));
 
         String status = appt.getStatus() != null ? appt.getStatus().toUpperCase() : "PENDING";
         if (tvStatus != null) tvStatus.setText(status);
+        boolean isPending = "PENDING".equals(status);
+        boolean isConfirmed = "CONFIRMED".equals(status);
         if (layoutBottomActions != null) {
-            layoutBottomActions.setVisibility("PENDING".equals(status) ? View.VISIBLE : View.GONE);
+            layoutBottomActions.setVisibility((isPending || isConfirmed) ? View.VISIBLE : View.GONE);
+        }
+        if (layoutPendingActions != null) {
+            layoutPendingActions.setVisibility(isPending ? View.VISIBLE : View.GONE);
+        }
+        if (btnCompleteDetail != null) {
+            btnCompleteDetail.setVisibility(isConfirmed ? View.VISIBLE : View.GONE);
         }
 
         if (appt.getRoom() != null) {
@@ -234,6 +251,61 @@ public class AppointmentDetailFragment extends Fragment {
                 });
     }
 
+    private void openChatWithStudent() {
+        if (currentAppt == null || currentAppt.getStudent() == null || currentAppt.getStudent().getId() <= 0) {
+            Toast.makeText(requireContext(), "Chưa tải xong thông tin sinh viên", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long studentId = currentAppt.getStudent().getId();
+        long roomId = currentAppt.getRoom() != null ? currentAppt.getRoom().getId() : -1L;
+        String studentName = currentAppt.getStudent().getFullName();
+        String roomTitle = currentAppt.getRoom() != null ? currentAppt.getRoom().getTitle() : "";
+        RoomActionHelper.openChatWithStudent(
+                this, studentId, roomId, studentName, currentStudentPhone, roomTitle,
+                R.id.action_appointmentDetail_to_chat);
+    }
+
+    private void showCompleteDialog() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Xác nhận hoàn thành")
+                .setMessage("Đánh dấu sinh viên đã hoàn thành buổi xem phòng này?")
+                .setPositiveButton("Hoàn thành", (dialog, which) -> completeAppointment())
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void completeAppointment() {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || appointmentId <= 0) return;
+
+        if (btnCompleteDetail != null) btnCompleteDetail.setEnabled(false);
+        RetrofitClient.getApiService().completeAppointment(token, appointmentId)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!isAdded()) return;
+                        if (btnCompleteDetail != null) btnCompleteDetail.setEnabled(true);
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            Toast.makeText(requireContext(), "Đã đánh dấu hoàn thành lịch hẹn!", Toast.LENGTH_SHORT).show();
+                            loadAppointmentDetail();
+                        } else {
+                            String msg = (response.body() != null && response.body().getMessage() != null)
+                                    ? response.body().getMessage()
+                                    : "Cập nhật thất bại (" + response.code() + ")";
+                            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        if (btnCompleteDetail != null) btnCompleteDetail.setEnabled(true);
+                        Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -247,5 +319,7 @@ public class AppointmentDetailFragment extends Fragment {
         tvStudentPhone = null;
         tvStudentNote = null;
         layoutBottomActions = null;
+        layoutPendingActions = null;
+        btnCompleteDetail = null;
     }
 }

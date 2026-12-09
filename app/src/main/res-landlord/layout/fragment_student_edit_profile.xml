@@ -201,10 +201,13 @@
                         android:layout_height="44dp"
                         android:layout_marginTop="4dp"
                         android:background="@drawable/student_bg_chip_outline"
-                        android:backgroundTint="#F8FAFC"
+                        android:backgroundTint="#F1F5F9"
+                        android:enabled="false"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
                         android:hint="tung.nt@hust.edu.vn"
                         android:paddingHorizontal="12dp"
-                        android:textColor="@color/student_text_primary"
+                        android:textColor="@color/student_text_muted"
                         android:textSize="13sp" />
 
                     <!-- Phone Field -->

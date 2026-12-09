@@ -267,6 +267,9 @@ public interface ApiService {
     @PATCH("api/landlord/appointments/{id}/reject")
     Call<ApiResponse<Map<String, Object>>> rejectAppointment(@Header("Authorization") String token, @Path("id") long id, @Body Map<String, String> body);
 
+    @PATCH("api/landlord/appointments/{id}/complete")
+    Call<ApiResponse<Map<String, Object>>> completeAppointment(@Header("Authorization") String token, @Path("id") long id);
+
     @Multipart
     @POST("api/landlord/ekyc")
     Call<ApiResponse<EkycResponse.EkycData>> uploadLandlordEkyc(
@@ -344,9 +347,20 @@ public interface ApiService {
             @retrofit2.http.QueryMap Map<String, String> filters
     );
 
-    /** Chi tiết một phòng trọ theo ID */
+    /** Chi tiết một phòng trọ theo ID (gửi kèm token nếu đã đăng nhập để ghi lịch sử xem) */
     @GET("api/rooms/{id}")
-    Call<ApiResponse<RoomResponse>> getRoomById(@Path("id") long id);
+    Call<ApiResponse<RoomResponse>> getRoomById(
+            @Header("Authorization") @androidx.annotation.Nullable String token,
+            @Path("id") long id
+    );
+
+    /** So sánh 2 phòng trọ kèm điểm đánh giá tổng của chủ trọ */
+    @GET("api/rooms/compare")
+    Call<ApiResponse<RoomResponse.RoomsData>> compareRooms(
+            @Query("ids") String ids,
+            @Query("lat") Double lat,
+            @Query("lng") Double lng
+    );
 
     /** Danh sách đánh giá công khai của phòng */
     @GET("api/rooms/{id}/reviews")

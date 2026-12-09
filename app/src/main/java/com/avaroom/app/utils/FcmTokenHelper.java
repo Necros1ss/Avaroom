@@ -32,7 +32,7 @@ public final class FcmTokenHelper {
                     registerTokenWithServer(appCtx, fcmToken.trim());
                 }
             });
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             // Firebase chưa được cấu hình (thiếu google-services.json)
         }
     }

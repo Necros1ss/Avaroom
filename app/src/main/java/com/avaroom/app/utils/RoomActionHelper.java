@@ -1,6 +1,9 @@
 package com.avaroom.app.utils;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -199,6 +202,114 @@ public final class RoomActionHelper {
                         Toast.makeText(fragment.requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    /** Chủ trọ tạo/lấy hội thoại với sinh viên và điều hướng sang LandlordChatFragment với conversation_id thật. */
+    public static void openChatWithStudent(@NonNull Fragment fragment,
+                                           long studentId,
+                                           long roomId,
+                                           @Nullable String partnerName,
+                                           @Nullable String fallbackPhone,
+                                           @Nullable String roomTitle,
+                                           int actionOrDestinationId) {
+        if (!fragment.isAdded() || fragment.getView() == null) return;
+        String token = TokenManager.getToken(fragment.requireContext());
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(fragment.requireContext(), "Vui lòng đăng nhập để nhắn tin", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (studentId <= 0) {
+            Toast.makeText(fragment.requireContext(), "Không tìm thấy thông tin sinh viên", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        java.util.Map<String, Object> body = new java.util.HashMap<>();
+        body.put("student_id", studentId);
+        if (roomId > 0) body.put("room_id", roomId);
+
+        RetrofitClient.getApiService().createOrGetConversation(token, body)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!fragment.isAdded() || fragment.getView() == null) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            Map<String, Object> convData = response.body().getData();
+                            long convId = parseLongId(convData.get("id"));
+                            if (convId <= 0) {
+                                Toast.makeText(fragment.requireContext(), "Không thể mở cuộc hội thoại này", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            Object partnerObj = convData.get("partner");
+                            Map<?, ?> partnerMap = partnerObj instanceof Map ? (Map<?, ?>) partnerObj : null;
+                            String apiPhone = partnerMap != null && partnerMap.get("phone_number") != null
+                                    ? String.valueOf(partnerMap.get("phone_number")) : "";
+                            String resolvedPhone = !apiPhone.trim().isEmpty() ? apiPhone.trim()
+                                    : (fallbackPhone != null ? fallbackPhone.trim() : "");
+                            String apiName = partnerMap != null && partnerMap.get("full_name") != null
+                                    ? String.valueOf(partnerMap.get("full_name")) : "";
+                            String resolvedName = !apiName.trim().isEmpty() ? apiName.trim()
+                                    : (partnerName != null && !partnerName.trim().isEmpty() ? partnerName.trim() : "Sinh viên");
+
+                            Bundle args = new Bundle();
+                            args.putLong("conversation_id", convId);
+                            args.putString("partner_name", resolvedName);
+                            args.putString("partner_phone", resolvedPhone);
+                            args.putString("room_title", roomTitle != null ? roomTitle : "");
+
+                            NavController nav = Navigation.findNavController(fragment.requireView());
+                            if (nav.getCurrentDestination() != null
+                                    && (nav.getCurrentDestination().getAction(actionOrDestinationId) != null
+                                    || nav.getGraph().findNode(actionOrDestinationId) != null)) {
+                                nav.navigate(actionOrDestinationId, args);
+                            }
+                        } else {
+                            Toast.makeText(fragment.requireContext(), "Không thể mở hội thoại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        if (!fragment.isAdded()) return;
+                        Toast.makeText(fragment.requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    /** Mở Google Maps chỉ đường theo tọa độ hoặc địa chỉ, fallback sang trình duyệt web nếu máy không cài Maps. */
+    public static void openGoogleMapsDirections(@NonNull Context context,
+                                                @Nullable Double lat,
+                                                @Nullable Double lng,
+                                                @Nullable String address) {
+        String cleanAddr = address != null ? address.trim() : "";
+        boolean hasCoords = lat != null && lng != null && (Math.abs(lat) > 0.0001 || Math.abs(lng) > 0.0001);
+
+        Uri geoUri;
+        String webUrl;
+        if (hasCoords) {
+            String coord = String.format(Locale.US, "%f,%f", lat, lng);
+            String query = cleanAddr.isEmpty() ? coord : coord + "(" + Uri.encode(cleanAddr) + ")";
+            geoUri = Uri.parse("geo:" + coord + "?q=" + query);
+            webUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(coord);
+        } else if (!cleanAddr.isEmpty()) {
+            String encoded = Uri.encode(cleanAddr);
+            geoUri = Uri.parse("geo:0,0?q=" + encoded);
+            webUrl = "https://www.google.com/maps/search/?api=1&query=" + encoded;
+        } else {
+            Toast.makeText(context, "Chưa có địa chỉ phòng trọ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            context.startActivity(new Intent(Intent.ACTION_VIEW, geoUri));
+        } catch (ActivityNotFoundException e) {
+            try {
+                context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)));
+            } catch (ActivityNotFoundException ex) {
+                Toast.makeText(context, "Không tìm thấy ứng dụng bản đồ hoặc trình duyệt", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     /**

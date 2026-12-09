@@ -86,22 +86,11 @@ public class StudentEditProfileFragment extends Fragment {
 
     private void saveProfile() {
         String fullName = binding.etFullName.getText() != null ? binding.etFullName.getText().toString().trim() : "";
-        String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString().trim() : "";
         String phone = binding.etPhone.getText() != null ? binding.etPhone.getText().toString().trim() : "";
 
         if (fullName.isEmpty()) {
             binding.etFullName.setError("Vui lòng nhập họ và tên");
             binding.etFullName.requestFocus();
-            return;
-        }
-        if (email.isEmpty()) {
-            binding.etEmail.setError("Vui lòng nhập email");
-            binding.etEmail.requestFocus();
-            return;
-        }
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            binding.etEmail.setError("Email không đúng định dạng");
-            binding.etEmail.requestFocus();
             return;
         }
 
@@ -116,7 +105,6 @@ public class StudentEditProfileFragment extends Fragment {
 
         Map<String, Object> body = new HashMap<>();
         body.put("full_name", fullName);
-        body.put("email", email);
         body.put("phone_number", phone);
 
         RetrofitClient.getApiService().updateStudentProfile(token, body)
@@ -128,7 +116,7 @@ public class StudentEditProfileFragment extends Fragment {
                         binding.btnSaveProfile.setEnabled(true);
                         binding.progressProfile.setVisibility(View.GONE);
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                            TokenManager.updateUserProfile(requireContext(), fullName, email);
+                            TokenManager.updateUserProfile(requireContext(), fullName, null);
                             Toast.makeText(requireContext(), "Cập nhật hồ sơ thành công!", Toast.LENGTH_SHORT).show();
                             Navigation.findNavController(binding.getRoot()).navigateUp();
                         } else {

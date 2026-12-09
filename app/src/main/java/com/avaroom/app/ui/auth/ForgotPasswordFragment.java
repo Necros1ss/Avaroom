@@ -69,7 +69,7 @@ public class ForgotPasswordFragment extends Fragment {
                 public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
                     if (!isAdded() || binding == null) return;
                     binding.btnSubmitForgot.setEnabled(true);
-                    Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Lỗi kết nối tới server", Toast.LENGTH_SHORT).show();
                 }
             });
         });

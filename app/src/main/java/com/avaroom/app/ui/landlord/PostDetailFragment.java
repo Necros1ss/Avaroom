@@ -70,7 +70,7 @@ public class PostDetailFragment extends Fragment {
     }
 
     private void loadRoomDetail() {
-        RetrofitClient.getApiService().getRoomById(roomId).enqueue(new Callback<ApiResponse<RoomResponse>>() {
+        RetrofitClient.getApiService().getRoomById(null, roomId).enqueue(new Callback<ApiResponse<RoomResponse>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<RoomResponse>> call,
                                    @NonNull Response<ApiResponse<RoomResponse>> response) {
@@ -115,9 +115,11 @@ public class PostDetailFragment extends Fragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Chỉnh sửa thông tin phòng trọ");
 
+        android.widget.ScrollView scrollView = new android.widget.ScrollView(getContext());
         LinearLayout layout = new LinearLayout(getContext());
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(48, 32, 48, 32);
+        scrollView.addView(layout);
 
         final EditText inputTitle = new EditText(getContext());
         inputTitle.setHint("Tiêu đề phòng trọ");
@@ -159,13 +161,68 @@ public class PostDetailFragment extends Fragment {
         }
         layout.addView(spStatus);
 
-        builder.setView(layout);
+        final EditText inputSlots = new EditText(getContext());
+        inputSlots.setHint("Khung giờ rảnh (VD: 09:00-10:00, 14:00-16:00)");
+        if (currentRoom != null && currentRoom.getAvailableSlots() != null && !currentRoom.getAvailableSlots().isEmpty()) {
+            inputSlots.setText(android.text.TextUtils.join(", ", currentRoom.getAvailableSlots()));
+        }
+        layout.addView(inputSlots);
+
+        final String[] genderKeys = {"ANY", "MALE", "FEMALE"};
+        final String[] genderLabels = {"Giới tính: Không yêu cầu", "Giới tính: Chỉ Nam", "Giới tính: Chỉ Nữ"};
+        final android.widget.Spinner spGender = new android.widget.Spinner(getContext());
+        spGender.setAdapter(new android.widget.ArrayAdapter<>(getContext(),
+                android.R.layout.simple_spinner_dropdown_item, genderLabels));
+        if (currentRoom != null && currentRoom.getGenderRequirement() != null) {
+            for (int i = 0; i < genderKeys.length; i++) {
+                if (genderKeys[i].equalsIgnoreCase(currentRoom.getGenderRequirement())) {
+                    spGender.setSelection(i);
+                    break;
+                }
+            }
+        }
+        layout.addView(spGender);
+
+        android.widget.TextView tvTagsLabel = new android.widget.TextView(getContext());
+        tvTagsLabel.setText("Thói quen & quy định phòng");
+        tvTagsLabel.setPadding(0, 16, 0, 4);
+        layout.addView(tvTagsLabel);
+
+        final java.util.List<android.widget.CheckBox> tagBoxes = new java.util.ArrayList<>();
+        java.util.Set<String> existingTags = new java.util.HashSet<>();
+        if (currentRoom != null && currentRoom.getLifestyleTags() != null) {
+            for (String t : currentRoom.getLifestyleTags()) {
+                if (t != null) existingTags.add(t.trim().toLowerCase(Locale.ROOT));
+            }
+        }
+        for (String tag : com.avaroom.app.ui.student.StudentPreferencesDialog.HABIT_PRESETS) {
+            android.widget.CheckBox cb = new android.widget.CheckBox(getContext());
+            cb.setText(tag);
+            cb.setChecked(existingTags.contains(tag.toLowerCase(Locale.ROOT)));
+            layout.addView(cb);
+            tagBoxes.add(cb);
+        }
+
+        builder.setView(scrollView);
 
         builder.setPositiveButton("Lưu", (dialog, which) -> {
             String newTitle = inputTitle.getText().toString().trim();
             String priceRaw = inputPrice.getText().toString().replaceAll("[^0-9]", "");
             String newDesc = inputDesc.getText().toString().trim();
             String newStatus = statusKeys[spStatus.getSelectedItemPosition()];
+            String newGender = genderKeys[spGender.getSelectedItemPosition()];
+            java.util.List<String> newSlots = new java.util.ArrayList<>();
+            String rawSlots = inputSlots.getText().toString().trim();
+            if (!rawSlots.isEmpty()) {
+                for (String part : rawSlots.split(",")) {
+                    String s = part.trim();
+                    if (!s.isEmpty()) newSlots.add(s);
+                }
+            }
+            java.util.List<String> newTags = new java.util.ArrayList<>();
+            for (android.widget.CheckBox cb : tagBoxes) {
+                if (cb.isChecked()) newTags.add(cb.getText().toString());
+            }
             if (newTitle.isEmpty() || priceRaw.isEmpty()) {
                 Toast.makeText(requireContext(), "Vui lòng nhập tiêu đề và giá hợp lệ", Toast.LENGTH_SHORT).show();
                 return;
@@ -176,7 +233,7 @@ public class PostDetailFragment extends Fragment {
                     Toast.makeText(requireContext(), "Giá thuê phải lớn hơn 0", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                updateRoomOnServer(newTitle, newPrice, newDesc, newStatus);
+                updateRoomOnServer(newTitle, newPrice, newDesc, newStatus, newSlots, newGender, newTags);
             } catch (NumberFormatException e) {
                 Toast.makeText(requireContext(), "Giá thuê không hợp lệ", Toast.LENGTH_SHORT).show();
             }
@@ -186,7 +243,8 @@ public class PostDetailFragment extends Fragment {
         builder.show();
     }
 
-    private void updateRoomOnServer(String newTitle, long newPrice, String newDesc, String newStatus) {
+    private void updateRoomOnServer(String newTitle, long newPrice, String newDesc, String newStatus,
+                                    java.util.List<String> newSlots, String newGender, java.util.List<String> newTags) {
         String token = TokenManager.getToken(requireContext());
         if (token == null) {
             Toast.makeText(requireContext(), "Vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
@@ -198,6 +256,9 @@ public class PostDetailFragment extends Fragment {
         body.put("price", newPrice);
         body.put("description", newDesc);
         body.put("room_status", newStatus);
+        body.put("available_slots", newSlots);
+        body.put("gender_requirement", newGender);
+        body.put("lifestyle_tags", newTags);
 
         RetrofitClient.getApiService().updateRoom(token, roomId, body).enqueue(new Callback<ApiResponse<RoomResponse>>() {
             @Override

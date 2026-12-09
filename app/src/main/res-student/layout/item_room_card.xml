@@ -45,6 +45,23 @@
                 android:textColor="@color/student_white"
                 android:textSize="11sp" />
 
+            <!-- Recommendation Match Badge -->
+            <TextView
+                android:id="@+id/tv_match_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="42dp"
+                android:background="@drawable/student_bg_overlay_chip"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:textColor="@color/student_white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="✨ Phù hợp 92%" />
+
             <!-- Save Room Button -->
             <FrameLayout
                 android:layout_width="32dp"
@@ -150,6 +167,19 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 tools:text="📍 42 Ngõ 187 Tạ Quang Bửu, Hai Bà Trưng, Hà Nội" />
+
+            <!-- Recommendation Match Reason -->
+            <TextView
+                android:id="@+id/tv_match_reason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/student_accent_blue"
+                android:textSize="11sp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:visibility="gone"
+                tools:text="✨ Cách HCMUT 1.2km, hợp ngân sách, hợp thói quen sinh hoạt." />
 
             <!-- Divider -->
             <View

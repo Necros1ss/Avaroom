@@ -38,6 +38,7 @@
         <action android:id="@+id/action_roomDetail_to_chat" app:destination="@id/chatFragment" />
         <action android:id="@+id/action_roomDetail_to_reviews" app:destination="@id/reviewsFragment" />
         <action android:id="@+id/action_roomDetail_to_landlordProfile" app:destination="@id/landlordProfileFragment" />
+        <action android:id="@+id/action_roomDetail_to_compare" app:destination="@id/compareRoomsFragment" />
     </fragment>
 
     <!-- Đặt lịch xem phòng -->
@@ -131,6 +132,16 @@
         android:name="com.avaroom.app.ui.student.SavedRoomsFragment"
         android:label="Phòng đã lưu">
         <action android:id="@+id/action_saved_to_roomDetail" app:destination="@id/roomDetailFragment" />
+        <action android:id="@+id/action_saved_to_compare" app:destination="@id/compareRoomsFragment" />
+    </fragment>
+
+    <!-- So sánh 2 phòng trọ -->
+    <fragment
+        android:id="@+id/compareRoomsFragment"
+        android:name="com.avaroom.app.ui.student.CompareRoomsFragment"
+        android:label="So sánh phòng trọ">
+        <action android:id="@+id/action_compare_to_roomDetail" app:destination="@id/roomDetailFragment" />
+        <action android:id="@+id/action_compare_to_booking" app:destination="@id/bookingFragment" />
     </fragment>
 
     <!-- Lịch hẹn xem phòng -->

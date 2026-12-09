@@ -50,23 +50,35 @@ public class TokenManager {
             if (cachedPrefs != null) return cachedPrefs;
             Context appCtx = context.getApplicationContext();
             try {
-                MasterKey masterKey = new MasterKey.Builder(appCtx)
-                        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                        .build();
-                SharedPreferences securePrefs = EncryptedSharedPreferences.create(
-                        appCtx,
-                        SECURE_PREF_NAME,
-                        masterKey,
-                        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-                );
+                SharedPreferences securePrefs = createEncryptedPrefs(appCtx);
                 migrateLegacyPrefsIfNeeded(appCtx, securePrefs);
                 cachedPrefs = securePrefs;
-            } catch (Exception e) {
-                cachedPrefs = appCtx.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE);
+            } catch (Throwable firstError) {
+                // Xóa file encrypted prefs bị hỏng (lỗi Keystore/AEADBadTagException) rồi tạo lại
+                try {
+                    appCtx.deleteSharedPreferences(SECURE_PREF_NAME);
+                    SharedPreferences recreated = createEncryptedPrefs(appCtx);
+                    migrateLegacyPrefsIfNeeded(appCtx, recreated);
+                    cachedPrefs = recreated;
+                } catch (Throwable fallbackError) {
+                    cachedPrefs = appCtx.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE);
+                }
             }
             return cachedPrefs;
         }
+    }
+
+    private static SharedPreferences createEncryptedPrefs(Context appCtx) throws Exception {
+        MasterKey masterKey = new MasterKey.Builder(appCtx)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build();
+        return EncryptedSharedPreferences.create(
+                appCtx,
+                SECURE_PREF_NAME,
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        );
     }
 
     private static void migrateLegacyPrefsIfNeeded(Context appCtx, SharedPreferences securePrefs) {

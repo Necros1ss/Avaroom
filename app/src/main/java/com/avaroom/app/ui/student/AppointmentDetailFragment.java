@@ -72,7 +72,14 @@ public class AppointmentDetailFragment extends Fragment {
 
         View btnMap = view.findViewById(R.id.btn_directions_map);
         if (btnMap != null) {
-            btnMap.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_map));
+            btnMap.setOnClickListener(v -> {
+                String address = currentAppt != null && currentAppt.getRoom() != null
+                        ? currentAppt.getRoom().getAddress() : null;
+                if ((address == null || address.trim().isEmpty()) && currentAppt != null && currentAppt.getRoom() != null) {
+                    address = currentAppt.getRoom().getTitle();
+                }
+                com.avaroom.app.utils.RoomActionHelper.openGoogleMapsDirections(requireContext(), null, null, address);
+            });
         }
 
         View btnCall = view.findViewById(R.id.btn_call_host_detail);
@@ -149,6 +156,7 @@ public class AppointmentDetailFragment extends Fragment {
         if (tvDate != null) {
             tvDate.setText(appt.getAppointmentDate() != null ? appt.getAppointmentDate() : "");
         }
+        bindCountdownBadge(view, appt.getStatus(), appt.getAppointmentDate(), appt.getStartTime());
         if (appt.getRoom() != null) {
             if (tvRoomTitle != null && appt.getRoom().getTitle() != null) tvRoomTitle.setText(appt.getRoom().getTitle());
             if (tvAddress != null && appt.getRoom().getAddress() != null) tvAddress.setText(appt.getRoom().getAddress());
@@ -156,6 +164,48 @@ public class AppointmentDetailFragment extends Fragment {
                 long p = (long) appt.getRoom().getPrice();
                 tvPrice.setText(NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(p) + "đ");
             }
+        }
+    }
+
+    private void bindCountdownBadge(View view, String status, String dateStr, String startTimeStr) {
+        View badge = view.findViewById(R.id.layout_appt_countdown);
+        TextView tvTitle = view.findViewById(R.id.tv_appt_countdown_title);
+        TextView tvSub = view.findViewById(R.id.tv_appt_countdown_sub);
+        if (badge == null || tvTitle == null || tvSub == null) return;
+
+        if ("COMPLETED".equals(status) || "CANCELLED".equals(status) || "REJECTED".equals(status)
+                || dateStr == null || dateStr.trim().isEmpty()) {
+            badge.setVisibility(View.GONE);
+            return;
+        }
+
+        String timePart = (startTimeStr != null && startTimeStr.length() >= 5) ? startTimeStr.substring(0, 5) : "00:00";
+        try {
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            java.util.Date apptDate = sdf.parse(dateStr.trim() + " " + timePart);
+            if (apptDate == null) {
+                badge.setVisibility(View.GONE);
+                return;
+            }
+            long diffMs = apptDate.getTime() - System.currentTimeMillis();
+            badge.setVisibility(View.VISIBLE);
+            if (diffMs <= 0) {
+                badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF64748B));
+                tvTitle.setText("Đã qua giờ hẹn");
+                tvSub.setText("Lịch hẹn đã quá thời gian");
+            } else if (diffMs < 24L * 3600_000L) {
+                long hours = Math.max(1L, diffMs / 3600_000L);
+                badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFDC2626));
+                tvTitle.setText("⏳ Còn " + hours + " giờ nữa");
+                tvSub.setText("Đúng hẹn để giữ ưu tiên");
+            } else {
+                long days = Math.max(1L, diffMs / (24L * 3600_000L));
+                badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF1D4ED8));
+                tvTitle.setText("⏳ Còn " + days + " ngày nữa");
+                tvSub.setText("Đúng hẹn để giữ ưu tiên");
+            }
+        } catch (java.text.ParseException e) {
+            badge.setVisibility(View.GONE);
         }
     }
 }

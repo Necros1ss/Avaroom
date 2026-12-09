@@ -7,12 +7,15 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import com.avaroom.app.R;
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.model.response.LandlordProfileResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentEditProfileBinding;
+import com.avaroom.app.ui.ekyc.EkycFragment;
 import com.avaroom.app.utils.TokenManager;
 import java.util.HashMap;
 import java.util.Map;
@@ -37,8 +40,17 @@ public class EditProfileFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         binding.btnBackEditProfile.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
-        binding.btnSaveLandlordProfile.setOnClickListener(v -> saveProfile(v));
+        binding.btnSaveLandlordProfile.setOnClickListener(this::saveProfile);
+        binding.btnUpdateCccd.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putBoolean(EkycFragment.ARG_UPDATE_MODE, true);
+            Navigation.findNavController(v).navigate(R.id.action_editProfile_to_ekyc, args);
+        });
+    }
 
+    @Override
+    public void onResume() {
+        super.onResume();
         loadProfile();
     }
 
@@ -54,20 +66,9 @@ public class EditProfileFragment extends Fragment {
                         if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
                                 && response.body().getData() != null) {
-                            LandlordProfileResponse p = response.body().getData();
-                            currentAvatarUrl = p.getAvatarUrl() != null ? p.getAvatarUrl() : "";
-                            if (p.getFullName() != null) {
-                                binding.tvEditProfileName.setText(p.getFullName());
-                                binding.etFullName.setText(p.getFullName());
-                            }
-                            binding.tvEditProfileCode.setText("Mã định danh chủ trọ: #AVR-" + p.getId());
-                            if (p.getPhoneNumber() != null) {
-                                binding.etPhoneNumber.setText(p.getPhoneNumber());
-                            }
-                            if (p.getContactAddress() != null) {
-                                binding.etContactAddress.setText(p.getContactAddress());
-                            }
+                            bindProfile(response.body().getData());
                         } else {
+                            applyCachedProfileFallback();
                             Toast.makeText(requireContext(), "Không thể tải hồ sơ (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                         }
                     }
@@ -75,9 +76,61 @@ public class EditProfileFragment extends Fragment {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<LandlordProfileResponse>> call, @NonNull Throwable t) {
                         if (!isAdded() || binding == null) return;
+                        applyCachedProfileFallback();
                         Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private void applyCachedProfileFallback() {
+        String cachedName = nonNull(TokenManager.getUserName(requireContext()));
+        String cachedEmail = nonNull(TokenManager.getUserEmail(requireContext()));
+        if (!cachedName.isEmpty()) {
+            binding.tvEditProfileName.setText(cachedName);
+            if (binding.etFullName.getText().toString().trim().isEmpty()) {
+                binding.etFullName.setText(cachedName);
+            }
+        }
+        if (!cachedEmail.isEmpty()) {
+            binding.etEmail.setText(cachedEmail);
+        }
+    }
+
+    private void bindProfile(LandlordProfileResponse p) {
+        currentAvatarUrl = nonNull(p.getAvatarUrl());
+
+        binding.tvEditProfileName.setText(nonNull(p.getFullName()));
+        binding.tvEditProfileCode.setText("Mã định danh chủ trọ: #AVR-" + p.getId());
+
+        binding.etFullName.setText(nonNull(p.getFullName()));
+        binding.etPhoneNumber.setText(nonNull(p.getPhoneNumber()));
+        binding.etContactAddress.setText(nonNull(p.getContactAddress()));
+        binding.etEmail.setText(nonNull(p.getEmail()));
+
+        boolean verified = p.hasCccdInfo();
+        binding.tvEditProfileVerified.setText(verified
+                ? "✓ Chủ trọ đã xác thực CCCD"
+                : "Chưa xác thực CCCD");
+        binding.tvEditProfileVerified.setTextColor(ContextCompat.getColor(
+                requireContext(), verified ? R.color.accent_green : R.color.text_muted));
+
+        if (verified) {
+            binding.tvCccdEmpty.setVisibility(View.GONE);
+            binding.layoutCccdDetails.setVisibility(View.VISIBLE);
+            binding.tvCccdNumber.setText(orFallback(p.getIdentityCardNumber()));
+            binding.tvCccdFullName.setText(orFallback(p.getCccdFullName()));
+            binding.tvCccdDob.setText(orFallback(p.getDateOfBirth()));
+            binding.tvCccdGender.setText(orFallback(p.getGender()));
+            binding.tvCccdOrigin.setText(orFallback(p.getPlaceOfOrigin()));
+            binding.tvCccdResidence.setText(orFallback(p.getPlaceOfResidence()));
+            binding.tvCccdIssueDate.setText(orFallback(p.getIssueDate()));
+            binding.tvCccdIssuePlace.setText(orFallback(p.getIssuePlace()));
+            binding.btnUpdateCccd.setText("Chụp lại 2 mặt CCCD để cập nhật");
+        } else {
+            binding.tvCccdEmpty.setVisibility(View.VISIBLE);
+            binding.layoutCccdDetails.setVisibility(View.GONE);
+            binding.btnUpdateCccd.setText("Chụp 2 mặt CCCD để xác thực");
+        }
     }
 
     private void saveProfile(View navView) {
@@ -96,11 +149,17 @@ public class EditProfileFragment extends Fragment {
             return;
         }
 
+        binding.btnSaveLandlordProfile.setEnabled(false);
+
         Map<String, Object> body = new HashMap<>();
         body.put("full_name", fullName);
-        body.put("phone_number", phone);
+        if (!phone.isEmpty()) {
+            body.put("phone_number", phone);
+        }
         body.put("contact_address", contactAddress);
-        body.put("avatar_url", currentAvatarUrl);
+        if (!currentAvatarUrl.isEmpty()) {
+            body.put("avatar_url", currentAvatarUrl);
+        }
 
         RetrofitClient.getApiService().updateLandlordProfile(token, body)
                 .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
@@ -108,7 +167,9 @@ public class EditProfileFragment extends Fragment {
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
                         if (!isAdded() || binding == null) return;
+                        binding.btnSaveLandlordProfile.setEnabled(true);
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            TokenManager.updateUserProfile(requireContext(), fullName, null);
                             Toast.makeText(requireContext(), "Cập nhật hồ sơ chủ trọ thành công!", Toast.LENGTH_SHORT).show();
                             Navigation.findNavController(navView).navigateUp();
                         } else {
@@ -122,9 +183,18 @@ public class EditProfileFragment extends Fragment {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
                         if (!isAdded() || binding == null) return;
+                        binding.btnSaveLandlordProfile.setEnabled(true);
                         Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private static String nonNull(@Nullable String val) {
+        return val != null ? val.trim() : "";
+    }
+
+    private static String orFallback(@Nullable String val) {
+        return (val != null && !val.trim().isEmpty()) ? val.trim() : "Chưa cập nhật";
     }
 
     @Override

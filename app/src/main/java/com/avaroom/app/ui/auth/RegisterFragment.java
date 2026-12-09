@@ -167,7 +167,7 @@ public class RegisterFragment extends Fragment {
                     if (!isAdded() || binding == null) return;
                     binding.btnRegisterSubmit.setEnabled(true);
                     binding.btnRegisterSubmit.setText("TIẾP TỤC & NHẬN MÃ OTP →");
-                    Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Lỗi kết nối tới server", Toast.LENGTH_SHORT).show();
                 }
             });
         });

@@ -267,6 +267,55 @@
                 </LinearLayout>
             </HorizontalScrollView>
 
+            <!-- Yêu cầu giới tính (chỉ hiện khi chọn Ở ghép / KTX) -->
+            <LinearLayout
+                android:id="@+id/layout_gender_requirement"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="YÊU CẦU GIỚI TÍNH Ở GHÉP"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/sp_gender_requirement"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input_field"
+                    android:paddingHorizontal="12dp" />
+            </LinearLayout>
+
+            <!-- Thói quen / Quy định phòng (lifestyle_tags) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="THÓI QUEN &amp; QUY ĐỊNH PHÒNG"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layout_lifestyle_chips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
             <!-- Address Input -->
             <TextView
                 android:layout_width="wrap_content"
@@ -287,7 +336,7 @@
                 android:inputType="text"
                 android:paddingHorizontal="16dp"
                 android:singleLine="true"
-                android:text="Ngõ 30 Tạ Quang Bửu, P. Bách Khoa, Hai Bà Trưng, Hà Nội"
+                android:text=" "
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -312,7 +361,7 @@
                     android:id="@+id/tv_pin_coords"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="21.0048, 105.8453"
+                    android:text="10.7769, 106.6934"
                     android:textColor="@color/accent_blue"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -526,6 +575,58 @@
                         android:layout_height="wrap_content"
                         android:checked="true"
                         android:text="🔒 Khóa thông minh FaceID 24/7 (Không chung chủ)"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Landlord Custom Viewing Time Slots -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="KHUNG GIỜ RẢNH XEM PHÒNG"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:cardBackgroundColor="@color/bg_white"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tự thêm các khung giờ bạn rảnh để sinh viên đặt lịch xem phòng."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_landlord_slots"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btn_add_available_slot"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_button_secondary"
+                        android:text="+ Thêm khung giờ rảnh"
+                        android:textAllCaps="false"
+                        android:textColor="@color/primary_black"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>

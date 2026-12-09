@@ -19,7 +19,7 @@ public class FilterFragment extends Fragment {
 
     private FragmentFilterBinding binding;
     private final int[] radiusProgress = {200, 700, 1700, 2700};
-    private int selectedPriceIndex = 1;
+    private int selectedPriceIndex = -1;
 
     @Nullable
     @Override
@@ -203,9 +203,9 @@ public class FilterFragment extends Fragment {
             updateRadiusAppearance(item, false);
         }
 
-        // Đưa thanh kéo về 1.5km
+        // Đưa thanh kéo về 1.5km và bỏ chọn mức giá
         binding.seekRadius.setProgress(1200);
-        selectPricePreset(1);
+        selectPricePreset(-1);
         selectedUniversityId = -1L;
         if (binding.tvTargetUniversity != null) {
             binding.tvTargetUniversity.setText("Tất cả khu vực");
@@ -240,45 +240,47 @@ public class FilterFragment extends Fragment {
     }
 
     private void initPriceOptions() {
-        binding.priceUnder25.setOnClickListener(v -> selectPricePreset(0));
-        binding.price254.setOnClickListener(v -> selectPricePreset(1));
-        binding.priceOver4.setOnClickListener(v -> selectPricePreset(2));
-        // Mặc định chọn mức 2.5 - 4 triệu
-        selectPricePreset(1);
+        binding.priceUnder25.setOnClickListener(v -> selectPricePreset(selectedPriceIndex == 0 ? -1 : 0));
+        binding.price254.setOnClickListener(v -> selectPricePreset(selectedPriceIndex == 1 ? -1 : 1));
+        binding.priceOver4.setOnClickListener(v -> selectPricePreset(selectedPriceIndex == 2 ? -1 : 2));
+        // Mặc định không áp dụng bộ lọc giá
+        selectPricePreset(-1);
     }
     private void selectPricePreset(int index) {
         selectedPriceIndex = index;
         TextView[] priceViews = {binding.priceUnder25, binding.price254, binding.priceOver4};
         String[] minPrices = {"0đ", "2.500.000đ", "4.000.000đ"};
         String[] maxPrices = {"2.500.000đ", "4.000.000đ", "8.000.000đ+"};
-        // Vị trí bắt đầu của từng khoảng giá
         float[] startRatios = {0f, 0.3125f, 0.5f};
-        // Chiều rộng của từng khoảng giá
         float[] widthRatios = {0.3125f, 0.1875f, 0.5f};
-        // Cập nhật màu các nút
+
         for (int i = 0; i < priceViews.length; i++) {
             boolean selected = (i == index);
-
             priceViews[i].setTag(selected);
             updateRadiusAppearance(priceViews[i], selected);
         }
-        // Cập nhật giá thấp nhất và cao nhất
-        binding.textPriceMin.setText(minPrices[index]);
-        binding.textPriceMax.setText(maxPrices[index]);
-        // Di chuyển thanh màu
+
+        if (index >= 0 && index < minPrices.length) {
+            binding.textPriceMin.setText(minPrices[index]);
+            binding.textPriceMax.setText(maxPrices[index]);
+        } else {
+            binding.textPriceMin.setText("0đ");
+            binding.textPriceMax.setText("Tất cả");
+        }
+
         binding.layoutPriceTrack.post(() -> {
             if (binding == null) {
                 return;
             }
-
             int trackWidth = binding.layoutPriceTrack.getWidth();
-            int startMargin = (int) (trackWidth * startRatios[index]);
-            int progressWidth = (int) (trackWidth * widthRatios[index]);
+            float startRatio = (index >= 0 && index < startRatios.length) ? startRatios[index] : 0f;
+            float widthRatio = (index >= 0 && index < widthRatios.length) ? widthRatios[index] : 1f;
+            int startMargin = (int) (trackWidth * startRatio);
+            int progressWidth = (int) (trackWidth * widthRatio);
 
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(progressWidth, ViewGroup.LayoutParams.MATCH_PARENT);
             params.gravity = android.view.Gravity.START;
             params.setMarginStart(startMargin);
-
             binding.viewPriceProgress.setLayoutParams(params);
         });
     }

@@ -52,6 +52,11 @@ public class SavedRoomsFragment extends Fragment {
             binding.btnBackSaved.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         }
 
+        // Nút so sánh 2 phòng đã lưu
+        if (binding.btnCompareSaved != null) {
+            binding.btnCompareSaved.setOnClickListener(v -> openCompareFromSaved());
+        }
+
         setupRecyclerView();
         setupSwipeRefresh();
         loadSavedRooms();
@@ -128,6 +133,7 @@ public class SavedRoomsFragment extends Fragment {
                             if (binding.tvTagAll != null) {
                                 binding.tvTagAll.setText("Tất cả (" + savedRoomsList.size() + ")");
                             }
+                            updateCompareButtonVisibility();
 
                             if (savedRoomsList.isEmpty()) {
                                 showEmptyState(true, "Chưa có phòng nào được lưu");
@@ -169,6 +175,7 @@ public class SavedRoomsFragment extends Fragment {
             if (binding != null && binding.tvTagAll != null) {
                 binding.tvTagAll.setText("Tất cả (" + savedRoomsList.size() + ")");
             }
+            updateCompareButtonVisibility();
             if (savedRoomsList.isEmpty()) {
                 showEmptyState(true, "Chưa có phòng nào được lưu");
             }
@@ -177,10 +184,73 @@ public class SavedRoomsFragment extends Fragment {
         });
     }
 
+    private void updateCompareButtonVisibility() {
+        if (binding == null || binding.btnCompareSaved == null) return;
+        binding.btnCompareSaved.setVisibility(savedRoomsList.size() >= 2 ? View.VISIBLE : View.GONE);
+    }
+
+    private void openCompareFromSaved() {
+        if (!isAdded() || savedRoomsList.size() < 2) {
+            Toast.makeText(requireContext(), "Cần ít nhất 2 phòng đã lưu để so sánh", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (savedRoomsList.size() == 2) {
+            navigateToCompare(savedRoomsList.get(0).getId(), savedRoomsList.get(1).getId());
+            return;
+        }
+
+        String[] labels = new String[savedRoomsList.size()];
+        boolean[] checked = new boolean[savedRoomsList.size()];
+        for (int i = 0; i < savedRoomsList.size(); i++) {
+            RoomResponse r = savedRoomsList.get(i);
+            String title = r.getTitle() != null ? r.getTitle() : ("Phòng #" + r.getId());
+            labels[i] = title + " (" + r.getFormattedPrice() + "/tháng)";
+        }
+
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(requireContext())
+                .setTitle("Chọn 2 phòng để so sánh")
+                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> {
+                    int count = 0;
+                    for (boolean b : checked) if (b) count++;
+                    if (isChecked && count > 2) {
+                        checked[which] = false;
+                        ((android.app.AlertDialog) d).getListView().setItemChecked(which, false);
+                        Toast.makeText(requireContext(), "Chỉ chọn tối đa 2 phòng", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("So sánh", null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
+            List<Long> chosenIds = new ArrayList<>();
+            for (int i = 0; i < checked.length; i++) {
+                if (checked[i]) chosenIds.add(savedRoomsList.get(i).getId());
+            }
+            if (chosenIds.size() != 2) {
+                Toast.makeText(requireContext(), "Vui lòng chọn đúng 2 phòng", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            dialog.dismiss();
+            navigateToCompare(chosenIds.get(0), chosenIds.get(1));
+        }));
+        dialog.show();
+    }
+
+    private void navigateToCompare(long roomId1, long roomId2) {
+        if (!isAdded() || getView() == null) return;
+        Bundle args = new Bundle();
+        args.putLong(CompareRoomsFragment.ARG_ROOM_ID_1, roomId1);
+        args.putLong(CompareRoomsFragment.ARG_ROOM_ID_2, roomId2);
+        Navigation.findNavController(requireView())
+                .navigate(R.id.action_saved_to_compare, args);
+    }
+
     private void showEmptyState(boolean show, @Nullable String message) {
         if (binding == null) return;
         binding.layoutEmptySaved.setVisibility(show ? View.VISIBLE : View.GONE);
         binding.rvSavedRooms.setVisibility(show ? View.GONE : View.VISIBLE);
+        if (show) updateCompareButtonVisibility();
     }
 
     @Override

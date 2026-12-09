@@ -35,10 +35,13 @@ public class CreatePostStep1Fragment extends Fragment {
 
     private FragmentCreatePostStep1Binding binding;
     private String selectedRoomType = "MINI_APARTMENT";
-    private double pinnedLat = 21.0048;
-    private double pinnedLng = 105.8453;
+    private String selectedGenderRequirement = "ANY";
+    private double pinnedLat = 10.7769;
+    private double pinnedLng = 106.6934;
     private PointAnnotationManager pinAnnotationManager;
     private Bitmap pinBitmap;
+    private final java.util.ArrayList<String> availableSlots = new java.util.ArrayList<>();
+    private final java.util.ArrayList<String> selectedLifestyleTags = new java.util.ArrayList<>();
 
     @Nullable
     @Override
@@ -68,6 +71,132 @@ public class CreatePostStep1Fragment extends Fragment {
 
         setupMiniMap();
         setupAddressGeocode();
+        setupGenderAndLifestyleInputs();
+        binding.btnAddAvailableSlot.setOnClickListener(v -> openAddSlotPicker());
+        renderAvailableSlots();
+    }
+
+    private void setupGenderAndLifestyleInputs() {
+        String[] genderKeys = {"ANY", "MALE", "FEMALE"};
+        String[] genderLabels = {"Không yêu cầu giới tính", "Chỉ Nam", "Chỉ Nữ"};
+        binding.spGenderRequirement.setAdapter(new android.widget.ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_spinner_dropdown_item, genderLabels));
+        binding.spGenderRequirement.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < genderKeys.length) {
+                    selectedGenderRequirement = genderKeys[position];
+                }
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+
+        binding.layoutLifestyleChips.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+        int padH = Math.round(14 * d);
+        int height = Math.round(36 * d);
+        int gap = Math.round(8 * d);
+        for (String tag : com.avaroom.app.ui.student.StudentPreferencesDialog.HABIT_PRESETS) {
+            TextView chip = new TextView(requireContext());
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, height);
+            lp.setMarginEnd(gap);
+            chip.setLayoutParams(lp);
+            chip.setPadding(padH, 0, padH, 0);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setText(tag);
+            chip.setTextSize(12f);
+            applyLifestyleChipStyle(chip, selectedLifestyleTags.contains(tag));
+            chip.setOnClickListener(v -> {
+                boolean active;
+                if (selectedLifestyleTags.contains(tag)) {
+                    selectedLifestyleTags.remove(tag);
+                    active = false;
+                } else {
+                    selectedLifestyleTags.add(tag);
+                    active = true;
+                }
+                applyLifestyleChipStyle(chip, active);
+            });
+            binding.layoutLifestyleChips.addView(chip);
+        }
+    }
+
+    private void applyLifestyleChipStyle(TextView chip, boolean active) {
+        chip.setBackgroundResource(active ? R.drawable.bg_button_primary : R.drawable.bg_chip_pill);
+        chip.setTextColor(getResources().getColor(active ? R.color.bg_white : R.color.text_primary, null));
+    }
+
+    private void openAddSlotPicker() {
+        if (availableSlots.size() >= 12) {
+            Toast.makeText(requireContext(), "Tối đa 12 khung giờ rảnh", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new android.app.TimePickerDialog(requireContext(), (tp1, startH, startM) -> {
+            if (!isAdded() || binding == null) return;
+            int defaultEndH = Math.min(23, startH + 1);
+            new android.app.TimePickerDialog(requireContext(), (tp2, endH, endM) -> {
+                if (!isAdded() || binding == null) return;
+                if (endH * 60 + endM <= startH * 60 + startM) {
+                    Toast.makeText(requireContext(), "Giờ kết thúc phải sau giờ bắt đầu", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String slot = String.format(Locale.US, "%02d:%02d-%02d:%02d", startH, startM, endH, endM);
+                if (!availableSlots.contains(slot)) {
+                    availableSlots.add(slot);
+                    java.util.Collections.sort(availableSlots);
+                    renderAvailableSlots();
+                } else {
+                    Toast.makeText(requireContext(), "Khung giờ này đã được thêm", Toast.LENGTH_SHORT).show();
+                }
+            }, defaultEndH, startM, true).show();
+        }, 9, 0, true).show();
+    }
+
+    private void renderAvailableSlots() {
+        if (!isAdded() || binding == null) return;
+        binding.layoutLandlordSlots.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+        int padH = Math.round(12 * d);
+        int padV = Math.round(8 * d);
+        int gap = Math.round(6 * d);
+
+        for (int i = 0; i < availableSlots.size(); i++) {
+            final int idx = i;
+            String slot = availableSlots.get(i);
+            android.widget.LinearLayout row = new android.widget.LinearLayout(requireContext());
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, 0, 0, gap);
+            row.setLayoutParams(lp);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setBackgroundResource(R.drawable.bg_input_field);
+            row.setPadding(padH, padV, padH, padV);
+
+            TextView tvSlot = new TextView(requireContext());
+            tvSlot.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            tvSlot.setText("🕒 " + slot.replace("-", " - "));
+            tvSlot.setTextColor(getResources().getColor(R.color.text_primary, null));
+            tvSlot.setTextSize(13f);
+            tvSlot.setTypeface(null, android.graphics.Typeface.BOLD);
+
+            TextView btnRemove = new TextView(requireContext());
+            btnRemove.setText("✕");
+            btnRemove.setTextColor(getResources().getColor(R.color.accent_red, null));
+            btnRemove.setTextSize(14f);
+            btnRemove.setPadding(padH, 0, 0, 0);
+            btnRemove.setOnClickListener(v -> {
+                availableSlots.remove(idx);
+                renderAvailableSlots();
+            });
+
+            row.addView(tvSlot);
+            row.addView(btnRemove);
+            binding.layoutLandlordSlots.addView(row);
+        }
     }
 
     private void setupAddressGeocode() {
@@ -211,6 +340,12 @@ public class CreatePostStep1Fragment extends Fragment {
             chip.setBackgroundResource(active ? R.drawable.bg_button_primary : R.drawable.bg_chip_pill);
             chip.setTextColor(getResources().getColor(active ? R.color.bg_white : R.color.text_primary, null));
         }
+        boolean isShared = "SHARED_ROOM".equals(roomType) || "DORMITORY".equals(roomType);
+        binding.layoutGenderRequirement.setVisibility(isShared ? View.VISIBLE : View.GONE);
+        if (!isShared) {
+            selectedGenderRequirement = "ANY";
+            binding.spGenderRequirement.setSelection(0);
+        }
     }
 
     @Nullable
@@ -239,7 +374,7 @@ public class CreatePostStep1Fragment extends Fragment {
             return null;
         }
         String[] parts = fullAddress.split(",");
-        String province = parts.length >= 2 ? parts[parts.length - 1].trim() : "Hà Nội";
+        String province = parts.length >= 2 ? parts[parts.length - 1].trim() : "TP. Hồ Chí Minh";
         String district = parts.length >= 2 ? parts[parts.length - 2].trim() : "Khác";
 
         Bundle args = new Bundle();
@@ -250,6 +385,10 @@ public class CreatePostStep1Fragment extends Fragment {
         args.putLong("price", price);
         args.putDouble("area_sqm", area);
         args.putString("room_type", selectedRoomType);
+        args.putString("gender_requirement", selectedGenderRequirement);
+        if (!selectedLifestyleTags.isEmpty()) {
+            args.putStringArrayList("lifestyle_tags", new java.util.ArrayList<>(selectedLifestyleTags));
+        }
         args.putDouble("latitude", pinnedLat);
         args.putDouble("longitude", pinnedLng);
         putOptionalLong(args, "deposit", binding.etPostDeposit);
@@ -257,6 +396,9 @@ public class CreatePostStep1Fragment extends Fragment {
         putOptionalLong(args, "water_cost", binding.etPostWater);
         putOptionalLong(args, "internet_cost", binding.etPostInternet);
         putOptionalLong(args, "parking_fee", binding.etPostParking);
+        if (!availableSlots.isEmpty()) {
+            args.putStringArrayList("available_slots", new java.util.ArrayList<>(availableSlots));
+        }
         return args;
     }
 

@@ -157,7 +157,7 @@ public class LoginFragment extends Fragment {
             public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
                 if (!isAdded() || binding == null) return;
                 binding.btnLoginSubmit.setEnabled(true);
-                Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Lỗi kết nối tới server", Toast.LENGTH_SHORT).show();
             }
         });
     }

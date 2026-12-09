@@ -107,7 +107,17 @@
     <fragment
         android:id="@+id/editProfileFragment"
         android:name="com.avaroom.app.ui.landlord.EditProfileFragment"
-        android:label="Chỉnh sửa hồ sơ" />
+        android:label="Chỉnh sửa hồ sơ">
+        <action
+            android:id="@+id/action_editProfile_to_ekyc"
+            app:destination="@id/landlordEkycFragment" />
+    </fragment>
+
+    <!-- Cập nhật CCCD 2 mặt -->
+    <fragment
+        android:id="@+id/landlordEkycFragment"
+        android:name="com.avaroom.app.ui.ekyc.EkycFragment"
+        android:label="Cập nhật CCCD" />
 
     <!-- Thống kê & Báo cáo -->
     <fragment

@@ -74,7 +74,13 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
 
             // Status format
             String status = item.getStatus() != null ? item.getStatus() : "PENDING";
-            if ("CONFIRMED".equalsIgnoreCase(status)) {
+            boolean isPast = AppointmentsFragment.isPastAppointment(item);
+            if (("CONFIRMED".equalsIgnoreCase(status) || "PENDING".equalsIgnoreCase(status)) && isPast) {
+                binding.tvItemStatus.setText("Quá giờ hẹn");
+                binding.tvItemStatus.setBackgroundResource(R.drawable.student_bg_chip_outline);
+                binding.tvItemStatus.setTextColor(0xFF64748B);
+                binding.btnItemCancel.setVisibility(View.GONE);
+            } else if ("CONFIRMED".equalsIgnoreCase(status)) {
                 binding.tvItemStatus.setText("✓ Chủ trọ đã xác nhận");
                 binding.tvItemStatus.setBackgroundResource(R.drawable.student_landlord_bg_commit_card);
                 binding.tvItemStatus.setTextColor(0xFF047857);

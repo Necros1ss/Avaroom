@@ -2,24 +2,17 @@ package com.avaroom.app.ui.student;
 
 import android.Manifest;
 import android.app.AlertDialog;
-import android.app.Dialog;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -258,56 +251,13 @@ public class StudentEkycFragment extends Fragment {
 
     private void showCropDialog(@NonNull Bitmap sourceBitmap) {
         if (!isAdded()) return;
-        Dialog dialog = new Dialog(requireContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        LinearLayout root = new LinearLayout(requireContext());
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
-
-        TextView title = new TextView(requireContext());
-        title.setText("Khoanh vùng thẻ sinh viên");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(16f);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(24, 32, 24, 16);
-        root.addView(title);
-
-        CropOverlayView cropView = new CropOverlayView(requireContext());
-        cropView.setImageBitmap(sourceBitmap);
-        LinearLayout.LayoutParams cropParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        root.addView(cropView, cropParams);
-
-        LinearLayout actions = new LinearLayout(requireContext());
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(32, 24, 32, 32);
-
-        Button btnRetake = new Button(requireContext());
-        btnRetake.setText("Chụp lại");
-        btnRetake.setOnClickListener(v -> {
-            dialog.dismiss();
-            launchCamera();
-        });
-
-        Button btnConfirm = new Button(requireContext());
-        btnConfirm.setText("Xác nhận");
-        btnConfirm.setOnClickListener(v -> {
-            Bitmap cropped = cropView.getCroppedBitmap();
-            dialog.dismiss();
-            if (cropped != null) {
-                extractStudentCardInfo(cropped);
-            }
-        });
-
-        LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        btnParams.setMargins(12, 0, 12, 0);
-        actions.addView(btnRetake, btnParams);
-        actions.addView(btnConfirm, btnParams);
-        root.addView(actions);
-
-        dialog.setContentView(root);
-        dialog.show();
+        CropOverlayView.showCropDialog(
+                requireContext(),
+                sourceBitmap,
+                "Khoanh vùng thẻ sinh viên",
+                this::launchCamera,
+                this::extractStudentCardInfo
+        );
     }
 
     private void extractStudentCardInfo(@NonNull Bitmap croppedBitmap) {

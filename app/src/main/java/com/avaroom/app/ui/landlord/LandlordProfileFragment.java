@@ -134,6 +134,7 @@ public class LandlordProfileFragment extends Fragment {
                                 Glide.with(LandlordProfileFragment.this).load(p.getAvatarUrl()).circleCrop().into(ivAvatar);
                             }
                         } else {
+                            applyCachedProfileFallback();
                             Toast.makeText(requireContext(), "Không thể tải hồ sơ (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                         }
                     }
@@ -141,9 +142,17 @@ public class LandlordProfileFragment extends Fragment {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<LandlordProfileResponse>> call, @NonNull Throwable t) {
                         if (!isAdded()) return;
+                        applyCachedProfileFallback();
                         Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private void applyCachedProfileFallback() {
+        String cachedName = TokenManager.getUserName(requireContext());
+        String cachedEmail = TokenManager.getUserEmail(requireContext());
+        if (tvName != null && cachedName != null && !cachedName.isEmpty()) tvName.setText(cachedName);
+        if (tvEmail != null && cachedEmail != null && !cachedEmail.isEmpty()) tvEmail.setText(cachedEmail);
     }
 
     private void loadStats() {

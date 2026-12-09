@@ -58,7 +58,7 @@ public class BookingFragment extends Fragment {
 
     // Các button giờ
     private TextView[] timeButtons;
-    private final String[] timeValues = {"09:00", "10:30", "14:00", "15:30", "16:30", "18:00", "19:30"};
+    private String[] timeValues = {"09:00", "10:30", "14:00", "15:30", "16:30", "18:00", "19:30"};
 
     // Tập hợp các giờ đã bị chiếm/kín lịch
     private final Set<String> occupiedTimes = new HashSet<>();
@@ -191,6 +191,11 @@ public class BookingFragment extends Fragment {
         selectedTime = time;
 
         for (int i = 0; i < timeButtons.length; i++) {
+            if (i >= timeValues.length) {
+                timeButtons[i].setVisibility(View.GONE);
+                continue;
+            }
+            timeButtons[i].setVisibility(View.VISIBLE);
             String slotTime = timeValues[i];
             boolean isOccupied = occupiedTimes.contains(slotTime);
 
@@ -305,7 +310,7 @@ public class BookingFragment extends Fragment {
 
     // ── Load thông tin phòng từ API ─────────────────────────────────────────────
     private void loadRoomInfo(long id) {
-        RetrofitClient.getApiService().getRoomById(id)
+        RetrofitClient.getApiService().getRoomById(null, id)
                 .enqueue(new Callback<ApiResponse<RoomResponse>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Response<ApiResponse<RoomResponse>> response) {
@@ -339,6 +344,23 @@ public class BookingFragment extends Fragment {
             } else {
                 binding.tvBookingRoomPrice.setText(String.format(Locale.getDefault(), "%.1f tr", priceInMillion));
             }
+        }
+
+        // Áp dụng khung giờ rảnh do chủ trọ tự thiết lập (nếu có)
+        List<String> customSlots = room.getAvailableSlots();
+        if (customSlots != null && !customSlots.isEmpty() && timeButtons != null) {
+            // shortcut: tái dùng 7 nút giờ sẵn có trong layout, hiển thị tối đa 7 khung giờ đầu
+            int count = Math.min(customSlots.size(), timeButtons.length);
+            String[] nextValues = new String[count];
+            for (int i = 0; i < count; i++) {
+                String raw = customSlots.get(i).trim();
+                String start = raw.contains("-") ? raw.split("-")[0].trim() : raw;
+                nextValues[i] = start;
+                timeButtons[i].setText(raw.replace("-", " - "));
+            }
+            timeValues = nextValues;
+            selectedTime = timeValues[0];
+            selectTime(selectedTime);
         }
 
         // Tên chủ trọ

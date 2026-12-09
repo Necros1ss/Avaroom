@@ -447,6 +447,7 @@
             android:background="@color/line" />
 
         <LinearLayout
+            android:id="@+id/layout_pending_actions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -480,6 +481,20 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_complete_detail"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginVertical="12dp"
+            android:background="@drawable/bg_landlord_btn_primary"
+            android:text="Đánh dấu đã xem / Hoàn thành"
+            android:textAllCaps="false"
+            android:textColor="@color/bg_white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -131,7 +131,7 @@ public class OtpFragment extends Fragment {
                 public void onFailure(@NonNull Call<ApiResponse<VerifyOtpResponse>> call, @NonNull Throwable t) {
                     if (!isAdded() || binding == null) return;
                     binding.btnConfirmOtp.setEnabled(true);
-                    Toast.makeText(requireContext(), "Lỗi kết nối máy chủ: " + (t.getMessage() != null ? t.getMessage() : ""), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Lỗi kết nối tới server", Toast.LENGTH_SHORT).show();
                 }
             });
         });

@@ -128,7 +128,18 @@ public class LandlordAppointmentsFragment extends Fragment {
 
             @Override
             public void onChatClick(AppointmentResponse appt) {
-                if (getView() != null) {
+                if (getView() == null) return;
+                long studentId = appt.getStudent() != null ? appt.getStudent().getId() : -1L;
+                if (studentId > 0) {
+                    long roomId = appt.getRoom() != null ? appt.getRoom().getId() : -1L;
+                    String studentName = appt.getStudent().getFullName();
+                    String studentPhone = appt.getStudent().getPhoneNumber();
+                    String roomTitle = appt.getRoom() != null ? appt.getRoom().getTitle() : "";
+                    com.avaroom.app.utils.RoomActionHelper.openChatWithStudent(
+                            LandlordAppointmentsFragment.this,
+                            studentId, roomId, studentName, studentPhone, roomTitle,
+                            R.id.landlordChatFragment);
+                } else {
                     Navigation.findNavController(getView()).navigate(R.id.landlordChatListFragment);
                 }
             }

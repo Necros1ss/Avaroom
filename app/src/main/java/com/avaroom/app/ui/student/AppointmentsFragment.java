@@ -125,9 +125,11 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
 
         for (AppointmentResponse item : allAppointments) {
             String status = item.getStatus();
-            if ("PENDING".equalsIgnoreCase(status) || "CONFIRMED".equalsIgnoreCase(status)) {
+            boolean isActiveStatus = "PENDING".equalsIgnoreCase(status) || "CONFIRMED".equalsIgnoreCase(status);
+            boolean past = isPastAppointment(item);
+            if (isActiveStatus && !past) {
                 upcomingCount++;
-            } else if ("COMPLETED".equalsIgnoreCase(status)) {
+            } else if ("COMPLETED".equalsIgnoreCase(status) || (isActiveStatus && past)) {
                 completedCount++;
             } else if ("CANCELLED".equalsIgnoreCase(status) || "REJECTED".equalsIgnoreCase(status)) {
                 cancelledCount++;
@@ -179,8 +181,10 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
 
         for (AppointmentResponse item : allAppointments) {
             String s = item.getStatus();
-            boolean match = (currentTab == 0 && ("PENDING".equalsIgnoreCase(s) || "CONFIRMED".equalsIgnoreCase(s)))
-                    || (currentTab == 1 && "COMPLETED".equalsIgnoreCase(s))
+            boolean isActiveStatus = "PENDING".equalsIgnoreCase(s) || "CONFIRMED".equalsIgnoreCase(s);
+            boolean past = isPastAppointment(item);
+            boolean match = (currentTab == 0 && isActiveStatus && !past)
+                    || (currentTab == 1 && ("COMPLETED".equalsIgnoreCase(s) || (isActiveStatus && past)))
                     || (currentTab == 2 && ("CANCELLED".equalsIgnoreCase(s) || "REJECTED".equalsIgnoreCase(s)));
             if (match) {
                 filtered.add(item);
@@ -189,6 +193,21 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
 
         adapter.setData(filtered);
         binding.tvEmptyAppointments.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    static boolean isPastAppointment(@Nullable AppointmentResponse item) {
+        if (item == null || item.getAppointmentDate() == null || item.getAppointmentDate().trim().isEmpty()) {
+            return false;
+        }
+        String start = item.getStartTime() != null && item.getStartTime().length() >= 5
+                ? item.getStartTime().substring(0, 5) : "23:59";
+        try {
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US);
+            java.util.Date dt = sdf.parse(item.getAppointmentDate().trim() + " " + start);
+            return dt != null && dt.getTime() < System.currentTimeMillis();
+        } catch (java.text.ParseException e) {
+            return false;
+        }
     }
 
     private void setGroupLayoutTextColor(ViewGroup layout, int color) {

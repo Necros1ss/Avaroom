@@ -95,6 +95,8 @@ public class RoomCardAdapter extends RecyclerView.Adapter<RoomCardAdapter.RoomVi
         private final TextView tvArea;
         private final TextView tvRating;
         private final TextView tvAmenities;
+        private final TextView tvMatchBadge;
+        private final TextView tvMatchReason;
         private final TextView btnSave;
 
         RoomViewHolder(@NonNull View itemView) {
@@ -106,6 +108,8 @@ public class RoomCardAdapter extends RecyclerView.Adapter<RoomCardAdapter.RoomVi
             tvArea         = itemView.findViewById(R.id.tv_room_area);
             tvRating       = itemView.findViewById(R.id.tv_room_rating);
             tvAmenities    = itemView.findViewById(R.id.tv_room_amenities);
+            tvMatchBadge   = itemView.findViewById(R.id.tv_match_badge);
+            tvMatchReason  = itemView.findViewById(R.id.tv_match_reason);
             btnSave        = itemView.findViewById(R.id.btn_save_room);
         }
 
@@ -115,6 +119,28 @@ public class RoomCardAdapter extends RecyclerView.Adapter<RoomCardAdapter.RoomVi
             tvPrice.setText(room.getFormattedPrice());
             tvArea.setText(room.getFormattedArea());
             tvRating.setText(room.getFormattedRating());
+
+            RoomResponse.RecommendationInfo rec = room.getRecommendation();
+            if (tvMatchBadge != null) {
+                if (rec != null && rec.getMatchScore() > 0) {
+                    String genderSuffix = "";
+                    String g = rec.getGenderRequirement();
+                    if ("MALE".equalsIgnoreCase(g)) genderSuffix = " • Chỉ Nam";
+                    else if ("FEMALE".equalsIgnoreCase(g)) genderSuffix = " • Chỉ Nữ";
+                    tvMatchBadge.setText("✨ Phù hợp " + rec.getMatchScore() + "%" + genderSuffix);
+                    tvMatchBadge.setVisibility(View.VISIBLE);
+                } else {
+                    tvMatchBadge.setVisibility(View.GONE);
+                }
+            }
+            if (tvMatchReason != null) {
+                if (rec != null && rec.getMatchReason() != null && !rec.getMatchReason().isEmpty()) {
+                    tvMatchReason.setText("✨ " + rec.getMatchReason());
+                    tvMatchReason.setVisibility(View.VISIBLE);
+                } else {
+                    tvMatchReason.setVisibility(View.GONE);
+                }
+            }
 
             // Tiện nghi
             StringBuilder amenities = new StringBuilder();

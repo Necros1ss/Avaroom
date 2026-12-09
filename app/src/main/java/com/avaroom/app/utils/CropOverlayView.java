@@ -1,16 +1,24 @@
 package com.avaroom.app.utils;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.util.Consumer;
 
 /**
  * View cho phép hiển thị ảnh và kéo/chỉnh kích thước khung chữ nhật khoanh vùng thẻ sinh viên.
@@ -165,5 +173,65 @@ public class CropOverlayView extends View {
         int h = Math.min(bitmap.getHeight() - y, Math.round(cropRect.height() * scaleY));
         if (w <= 0 || h <= 0) return bitmap;
         return Bitmap.createBitmap(bitmap, x, y, w, h);
+    }
+
+    /** Mở hộp thoại toàn màn hình cho phép người dùng khoanh vùng cắt ảnh thẻ (CCCD / Thẻ SV). */
+    public static void showCropDialog(
+            @NonNull Context context,
+            @NonNull Bitmap sourceBitmap,
+            @NonNull String dialogTitle,
+            @NonNull Runnable onRetake,
+            @NonNull Consumer<Bitmap> onConfirm
+    ) {
+        Dialog dialog = new Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout root = new LinearLayout(context);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.BLACK);
+
+        TextView title = new TextView(context);
+        title.setText(dialogTitle);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16f);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(24, 32, 24, 16);
+        root.addView(title);
+
+        CropOverlayView cropView = new CropOverlayView(context);
+        cropView.setImageBitmap(sourceBitmap);
+        LinearLayout.LayoutParams cropParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        root.addView(cropView, cropParams);
+
+        LinearLayout actions = new LinearLayout(context);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setPadding(32, 24, 32, 32);
+
+        Button btnRetake = new Button(context);
+        btnRetake.setText("Chụp lại");
+        btnRetake.setOnClickListener(v -> {
+            dialog.dismiss();
+            onRetake.run();
+        });
+
+        Button btnConfirm = new Button(context);
+        btnConfirm.setText("Xác nhận");
+        btnConfirm.setOnClickListener(v -> {
+            Bitmap cropped = cropView.getCroppedBitmap();
+            dialog.dismiss();
+            if (cropped != null) {
+                onConfirm.accept(cropped);
+            }
+        });
+
+        LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        btnParams.setMargins(12, 0, 12, 0);
+        actions.addView(btnRetake, btnParams);
+        actions.addView(btnConfirm, btnParams);
+        root.addView(actions);
+
+        dialog.setContentView(root);
+        dialog.show();
     }
 }

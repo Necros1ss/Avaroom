@@ -106,6 +106,7 @@ public class MapFragment extends Fragment {
 
         setupMapbox();
         setupSearch();
+        updateFilterButtonLabel();
 
         getParentFragmentManager().setFragmentResultListener("map_filter_result", getViewLifecycleOwner(), (requestKey, result) -> {
             activeFilters.clear();
@@ -115,6 +116,7 @@ public class MapFragment extends Fragment {
                     activeFilters.put(key, value);
                 }
             }
+            updateFilterButtonLabel();
             loadRoomsOnMap();
         });
 
@@ -211,7 +213,12 @@ public class MapFragment extends Fragment {
             public void onResponse(@NonNull retrofit2.Call<ApiResponse<RoomResponse.RoomsData>> call,
                                    @NonNull retrofit2.Response<ApiResponse<RoomResponse.RoomsData>> response) {
                 if (binding == null || !isAdded() || pointAnnotationManager == null) return;
-                if (!response.isSuccessful() || response.body() == null || response.body().getData() == null) return;
+                if (!response.isSuccessful() || response.body() == null || response.body().getData() == null) {
+                    if (!response.isSuccessful()) {
+                        Toast.makeText(requireContext(), "Không thể tải phòng lên bản đồ (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    }
+                    return;
+                }
 
                 pointAnnotationManager.deleteAll();
                 markerRoomMap.clear();
@@ -246,6 +253,18 @@ public class MapFragment extends Fragment {
                 }
             }
         });
+    }
+
+    private void updateFilterButtonLabel() {
+        if (binding == null) return;
+        int count = 0;
+        if (activeFilters.containsKey("min_price") || activeFilters.containsKey("max_price")) count++;
+        if (activeFilters.containsKey("room_type")) count++;
+        if (activeFilters.containsKey("university_id")) count++;
+        for (String key : activeFilters.keySet()) {
+            if (key.startsWith("has_") || "amenities".equals(key)) count++;
+        }
+        binding.btnFilterMap.setText(count > 0 ? "Lọc (" + count + ")" : "Lọc");
     }
 
     private void showRoomPreview(@NonNull RoomResponse room) {

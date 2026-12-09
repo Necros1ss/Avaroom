@@ -72,7 +72,8 @@ public class RoomDetailFragment extends Fragment {
     }
 
     private void loadRoomDetail(long roomId) {
-        RetrofitClient.getApiService().getRoomById(roomId)
+        String token = TokenManager.getToken(requireContext());
+        RetrofitClient.getApiService().getRoomById(token, roomId)
                 .enqueue(new Callback<ApiResponse<RoomResponse>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<RoomResponse>> call, @NonNull Response<ApiResponse<RoomResponse>> response) {
@@ -316,6 +317,22 @@ public class RoomDetailFragment extends Fragment {
             binding.cardThumb4.setOnClickListener(v -> binding.scrollGallery.smoothScrollTo(binding.ivGallery4.getLeft(), 0));
         }
 
+        // Chỉ đường Google Maps
+        if (binding.btnDirectionsRoom != null) {
+            binding.btnDirectionsRoom.setOnClickListener(v -> {
+                if (currentRoom == null) {
+                    Toast.makeText(requireContext(), "Đang tải thông tin phòng trọ...", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                com.avaroom.app.utils.RoomActionHelper.openGoogleMapsDirections(
+                        requireContext(),
+                        currentRoom.getLatitude(),
+                        currentRoom.getLongitude(),
+                        currentRoom.getAddress()
+                );
+            });
+        }
+
         // Gọi chủ trọ
         if (binding.btnCallHost != null) {
             binding.btnCallHost.setOnClickListener(v -> {
@@ -360,6 +377,26 @@ public class RoomDetailFragment extends Fragment {
             if (currentRoomId > 0) args.putLong("room_id", currentRoomId);
             Navigation.findNavController(v).navigate(R.id.action_roomDetail_to_booking, args);
         });
+
+        // So sánh với phòng khác
+        if (binding.btnCompareDetail != null) {
+            binding.btnCompareDetail.setOnClickListener(v -> {
+                if (currentRoomId <= 0) {
+                    Toast.makeText(requireContext(), "Không xác định được phòng hiện tại", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                SelectRoomCompareBottomSheet sheet = SelectRoomCompareBottomSheet.newInstance(currentRoomId);
+                sheet.setOnRoomSelectedListener(otherRoom -> {
+                    if (!isAdded() || getView() == null || otherRoom == null) return;
+                    Bundle args = new Bundle();
+                    args.putLong(CompareRoomsFragment.ARG_ROOM_ID_1, currentRoomId);
+                    args.putLong(CompareRoomsFragment.ARG_ROOM_ID_2, otherRoom.getId());
+                    Navigation.findNavController(requireView())
+                            .navigate(R.id.action_roomDetail_to_compare, args);
+                });
+                sheet.show(getChildFragmentManager(), "select_room_compare");
+            });
+        }
 
         // Trang thông tin chủ trọ
         binding.cardLandlordInfo.setOnClickListener(v -> {

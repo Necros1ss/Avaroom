@@ -102,6 +102,24 @@ public class RoomResponse implements Serializable {
     @SerializedName("created_at")
     private String createdAt;
 
+    @SerializedName("available_slots")
+    private List<String> availableSlots;
+
+    @SerializedName("amenities")
+    private List<String> amenities;
+
+    @SerializedName("distance_km")
+    private Double distanceKm;
+
+    @SerializedName("gender_requirement")
+    private String genderRequirement;
+
+    @SerializedName("lifestyle_tags")
+    private List<String> lifestyleTags;
+
+    @SerializedName("recommendation")
+    private RecommendationInfo recommendation;
+
     // ── Getters ────────────────────────────────────────────────────────────────
 
     public long getId() { return id; }
@@ -118,6 +136,9 @@ public class RoomResponse implements Serializable {
     public Long getInternetCost() { return internetCost; }
     public Long getParkingFee() { return parkingFee; }
     public float getArea() { return area; }
+    public List<String> getAvailableSlots() { return availableSlots; }
+    public List<String> getAmenities() { return amenities; }
+    public Double getDistanceKm() { return distanceKm; }
     public String getRoomType() { return roomType; }
     public int getMaxOccupants() { return maxOccupants; }
     public boolean isHasWifi() { return hasWifi; }
@@ -142,6 +163,10 @@ public class RoomResponse implements Serializable {
     public int getReviewCount() { return reviewCount; }
     public LandlordInfo getLandlord() { return landlord; }
     public String getCreatedAt() { return createdAt; }
+    public String getGenderRequirement() { return genderRequirement; }
+    public List<String> getLifestyleTags() { return lifestyleTags; }
+    public RecommendationInfo getRecommendation() { return recommendation; }
+    public void setRecommendation(RecommendationInfo recommendation) { this.recommendation = recommendation; }
 
     /**
      * Helper: Format giá tiền hiển thị "2.500.000 đ/tháng"
@@ -183,10 +208,55 @@ public class RoomResponse implements Serializable {
         @SerializedName("phone_number")
         private String phoneNumber;
 
+        @SerializedName("average_rating")
+        private Float averageRating;
+
+        @SerializedName("review_count")
+        private int reviewCount;
+
+        @SerializedName("is_verified")
+        private boolean isVerified;
+
         public long getId() { return id; }
         public String getFullName() { return fullName; }
         public String getAvatarUrl() { return com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(avatarUrl); }
         public String getPhoneNumber() { return phoneNumber; }
+        public Float getAverageRating() { return averageRating; }
+        public int getReviewCount() { return reviewCount; }
+        public boolean isVerified() { return isVerified; }
+
+        public String getFormattedRating() {
+            if (averageRating == null || averageRating <= 0 || reviewCount <= 0) return "Chưa có đánh giá";
+            return String.format(java.util.Locale.getDefault(), "%.1f ⭐ (%d)", averageRating, reviewCount);
+        }
+    }
+
+    public static class RecommendationInfo implements Serializable {
+        @SerializedName("match_score")
+        private int matchScore;
+
+        @SerializedName("distance_to_uni_km")
+        private Double distanceToUniKm;
+
+        @SerializedName("match_tags")
+        private List<String> matchTags;
+
+        @SerializedName("match_reason")
+        private String matchReason;
+
+        @SerializedName("ai_reason")
+        private String aiReason;
+
+        @SerializedName("gender_requirement")
+        private String genderRequirement;
+
+        public int getMatchScore() { return matchScore; }
+        public Double getDistanceToUniKm() { return distanceToUniKm; }
+        public List<String> getMatchTags() { return matchTags; }
+        public String getMatchReason() {
+            return matchReason != null && !matchReason.isEmpty() ? matchReason : aiReason;
+        }
+        public String getGenderRequirement() { return genderRequirement; }
     }
 
     // ── Nested class: Phân trang ──────────────────────────────────────────────

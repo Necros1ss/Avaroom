@@ -3,9 +3,12 @@ package com.avaroom.app.ui.ekyc;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,12 +30,16 @@ import com.avaroom.app.data.model.response.EkycResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.databinding.FragmentEkycBinding;
 import com.avaroom.app.ui.landlord.LandlordMainActivity;
+import com.avaroom.app.utils.CropOverlayView;
+import com.avaroom.app.utils.ImageCompressUtils;
 import com.avaroom.app.utils.TokenManager;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -47,6 +54,8 @@ import retrofit2.Response;
 
 public class EkycFragment extends Fragment {
 
+    public static final String ARG_UPDATE_MODE = "is_update_mode";
+
     private static final String TAG = "AvaroomEkyc";
     private static final String STATE_FRONT_PATH = "state_front_path";
     private static final String STATE_BACK_PATH = "state_back_path";
@@ -59,6 +68,7 @@ public class EkycFragment extends Fragment {
     private Uri currentCaptureUri = null;
     private boolean isCapturingFront = true;
     private boolean isOcrCompleted = false;
+    private boolean isUpdateMode = false;
 
     // ActivityResultLauncher xin quyền Camera
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
@@ -78,21 +88,32 @@ public class EkycFragment extends Fragment {
             registerForActivityResult(new ActivityResultContracts.TakePicture(), isSuccess -> {
                 if (!isAdded()) return;
                 if (isSuccess) {
-                    File targetFile = isCapturingFront ? frontPhotoFile : backPhotoFile;
-                    String sideName = isCapturingFront ? "Mặt trước" : "Mặt sau";
+                    final boolean frontSide = isCapturingFront;
+                    final File targetFile = frontSide ? frontPhotoFile : backPhotoFile;
+                    final String sideName = frontSide ? "Mặt trước" : "Mặt sau";
 
                     if (targetFile != null && targetFile.exists() && targetFile.length() > 0) {
                         Log.i(TAG, "Chụp ảnh " + sideName + " thành công: " + targetFile.getAbsolutePath() + " (" + (targetFile.length() / 1024) + " KB)");
-                        isOcrCompleted = false;
-                        if (binding != null) {
-                            binding.cardOcrResult.setVisibility(View.GONE);
-                            binding.btnContinueEkyc.setText("Quét và xác thực CCCD");
-                        }
-                        if (isCapturingFront) {
-                            onFrontPhotoCaptured();
-                        } else {
-                            onBackPhotoCaptured();
-                        }
+                        ImageCompressUtils.runAsync(() -> {
+                            Bitmap bitmap = ImageCompressUtils.decodeRotatedBitmap(targetFile.getAbsolutePath(), 1600);
+                            new Handler(Looper.getMainLooper()).post(() -> {
+                                if (!isAdded() || binding == null) return;
+                                if (bitmap != null) {
+                                    CropOverlayView.showCropDialog(
+                                            requireContext(),
+                                            bitmap,
+                                            "Khoanh vùng " + sideName + " CCCD",
+                                            () -> {
+                                                isCapturingFront = frontSide;
+                                                launchCamera();
+                                            },
+                                            cropped -> saveCroppedPhoto(cropped, targetFile, frontSide)
+                                    );
+                                } else {
+                                    Toast.makeText(requireContext(), "Không đọc được ảnh vừa chụp", Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        });
                     } else {
                         Log.e(TAG, "Lỗi file ảnh " + sideName + ": File rỗng hoặc không tồn tại sau khi chụp.");
                         Toast.makeText(requireContext(), "Lỗi: Không lưu được ảnh " + sideName + " (File rỗng). Vui lòng chụp lại.", Toast.LENGTH_LONG).show();
@@ -104,9 +125,36 @@ public class EkycFragment extends Fragment {
                 }
             });
 
+    private void saveCroppedPhoto(@NonNull Bitmap cropped, @NonNull File targetFile, boolean frontSide) {
+        ImageCompressUtils.runAsync(() -> {
+            boolean saved = false;
+            try (FileOutputStream fos = new FileOutputStream(targetFile, false)) {
+                saved = cropped.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                fos.flush();
+            } catch (IOException ignored) {}
+            final boolean ok = saved;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (!isAdded() || binding == null) return;
+                if (!ok) {
+                    Toast.makeText(requireContext(), "Không lưu được ảnh đã cắt, vui lòng thử lại.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                isOcrCompleted = false;
+                binding.cardOcrResult.setVisibility(View.GONE);
+                binding.btnContinueEkyc.setText("Quét và xác thực CCCD");
+                if (frontSide) {
+                    onFrontPhotoCaptured();
+                } else {
+                    onBackPhotoCaptured();
+                }
+            });
+        });
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        isUpdateMode = getArguments() != null && getArguments().getBoolean(ARG_UPDATE_MODE, false);
         if (savedInstanceState != null) {
             String fp = savedInstanceState.getString(STATE_FRONT_PATH);
             String bp = savedInstanceState.getString(STATE_BACK_PATH);
@@ -135,6 +183,9 @@ public class EkycFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        if (isUpdateMode) {
+            binding.tvTitleEkyc.setText("Cập nhật CCCD 2 mặt");
+        }
         setupClickListeners();
         onFrontPhotoCaptured();
         onBackPhotoCaptured();
@@ -159,9 +210,13 @@ public class EkycFragment extends Fragment {
         // Nút chính: Hoặc quét OCR, hoặc hoàn tất vào App
         binding.btnContinueEkyc.setOnClickListener(v -> {
             if (isOcrCompleted) {
-                // Đã quét xong -> Chuyển vào LandlordMainActivity
-                Log.i(TAG, "Người dùng đã xác nhận thông tin OCR. Chuyển hướng vào LandlordMainActivity.");
-                navigateToLandlordHome();
+                if (isUpdateMode) {
+                    Navigation.findNavController(v).navigateUp();
+                } else {
+                    // Đã quét xong -> Chuyển vào LandlordMainActivity
+                    Log.i(TAG, "Người dùng đã xác nhận thông tin OCR. Chuyển hướng vào LandlordMainActivity.");
+                    navigateToLandlordHome();
+                }
             } else {
                 // Chưa quét -> Thực hiện upload & OCR
                 performEkycUpload();
@@ -230,6 +285,8 @@ public class EkycFragment extends Fragment {
 
             Glide.with(this)
                     .load(frontPhotoFile)
+                    .diskCacheStrategy(DiskCacheStrategy.NONE)
+                    .skipMemoryCache(true)
                     .centerCrop()
                     .into(binding.ivPreviewFront);
         }
@@ -244,6 +301,8 @@ public class EkycFragment extends Fragment {
 
             Glide.with(this)
                     .load(backPhotoFile)
+                    .diskCacheStrategy(DiskCacheStrategy.NONE)
+                    .skipMemoryCache(true)
                     .centerCrop()
                     .into(binding.ivPreviewBack);
         }
@@ -421,7 +480,7 @@ public class EkycFragment extends Fragment {
         }
 
         // Đổi trạng thái nút bấm
-        binding.btnContinueEkyc.setText("XÁC NHẬN VÀ TIẾP TỤC");
+        binding.btnContinueEkyc.setText(isUpdateMode ? "HOÀN TẤT CẬP NHẬT" : "XÁC NHẬN VÀ TIẾP TỤC");
         Toast.makeText(requireContext(), "Trích xuất thông tin CCCD thành công!", Toast.LENGTH_SHORT).show();
     }
 

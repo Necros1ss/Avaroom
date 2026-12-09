@@ -66,7 +66,7 @@
                 android:background="@drawable/bg_chip_pill"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
-                android:text="Lọc (3)"
+                android:text="Lọc"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />

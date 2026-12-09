@@ -119,8 +119,15 @@ public class CreatePostStep4Fragment extends Fragment {
         request.put("area_sqm", args.getDouble("area_sqm", 20.0));
         request.put("street_address", args.getString("street_address"));
         request.put("district", args.getString("district", "Khác"));
-        request.put("province", args.getString("province", "Hà Nội"));
+        request.put("province", args.getString("province", "TP. Hồ Chí Minh"));
         request.put("room_type", args.getString("room_type", "PRIVATE_ROOM"));
+        if (args.containsKey("gender_requirement")) {
+            request.put("gender_requirement", args.getString("gender_requirement", "ANY"));
+        }
+        java.util.ArrayList<String> lifestyleTags = args.getStringArrayList("lifestyle_tags");
+        if (lifestyleTags != null && !lifestyleTags.isEmpty()) {
+            request.put("lifestyle_tags", lifestyleTags);
+        }
         if (args.containsKey("deposit")) request.put("deposit", args.getLong("deposit"));
         if (args.containsKey("electricity_cost")) request.put("electricity_cost", args.getLong("electricity_cost"));
         if (args.containsKey("water_cost")) request.put("water_cost", args.getLong("water_cost"));
@@ -134,6 +141,10 @@ public class CreatePostStep4Fragment extends Fragment {
         if (args.containsKey("has_private_bathroom")) request.put("has_private_bathroom", args.getBoolean("has_private_bathroom"));
         if (args.containsKey("has_kitchen")) request.put("has_kitchen", args.getBoolean("has_kitchen"));
         if (args.containsKey("has_security")) request.put("has_security", args.getBoolean("has_security"));
+        java.util.ArrayList<String> availableSlots = args.getStringArrayList("available_slots");
+        if (availableSlots != null && !availableSlots.isEmpty()) {
+            request.put("available_slots", availableSlots);
+        }
         java.util.ArrayList<String> imageUris = args.getStringArrayList("image_uris");
         java.util.List<String> publicUrls = new java.util.ArrayList<>();
         java.util.List<String> localUris = new java.util.ArrayList<>();
