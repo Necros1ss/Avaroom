@@ -30,6 +30,9 @@ import retrofit2.Response;
 public class PostDetailFragment extends Fragment {
 
     private TextView tvDetailTitle, tvDetailAddress, tvDetailPrice, tvDetailAreaType;
+    private TextView tvStatusBadge, tvCode, tvPostDetailFees, tvPostDetailAmenities;
+    private View hsvPhotos;
+    private LinearLayout layoutPhotos;
     private long roomId = -1L;
     private RoomResponse currentRoom;
 
@@ -52,6 +55,12 @@ public class PostDetailFragment extends Fragment {
         tvDetailAddress = view.findViewById(R.id.tv_detail_address);
         tvDetailPrice = view.findViewById(R.id.tv_detail_price);
         tvDetailAreaType = view.findViewById(R.id.tv_detail_area_type);
+        tvStatusBadge = view.findViewById(R.id.tv_post_detail_status_badge);
+        tvCode = view.findViewById(R.id.tv_post_detail_code);
+        tvPostDetailFees = view.findViewById(R.id.tv_post_detail_fees);
+        tvPostDetailAmenities = view.findViewById(R.id.tv_post_detail_amenities);
+        hsvPhotos = view.findViewById(R.id.hsv_post_detail_photos);
+        layoutPhotos = view.findViewById(R.id.layout_post_detail_photos);
         View btnEditAction = view.findViewById(R.id.btn_edit_post_action);
 
         if (getArguments() != null) {
@@ -96,13 +105,66 @@ public class PostDetailFragment extends Fragment {
     }
 
     private void bindRoom(RoomResponse room) {
+        if (tvStatusBadge != null) {
+            tvStatusBadge.setText(com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(room.getStatus()));
+        }
+        if (tvCode != null) {
+            tvCode.setText("AVR-" + room.getId());
+        }
         if (tvDetailTitle != null) tvDetailTitle.setText(room.getTitle());
         if (tvDetailAddress != null && room.getAddress() != null) tvDetailAddress.setText(room.getAddress());
         if (tvDetailPrice != null) tvDetailPrice.setText(formatPrice(room.getPrice()));
         if (tvDetailAreaType != null) {
-            String type = room.getRoomType() != null ? room.getRoomType() : "";
-            tvDetailAreaType.setText(room.getArea() + " m² • " + type);
+            tvDetailAreaType.setText(room.getArea() + " m² • " + com.avaroom.app.utils.RoomActionHelper.formatRoomType(room.getRoomType()));
         }
+        if (tvPostDetailFees != null) {
+            NumberFormat nf = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+            String fees = "• Tiền cọc: " + formatOptionalCost(nf, room.getDeposit(), "Thỏa thuận")
+                    + "\n• Điện: " + formatOptionalCost(nf, room.getElectricityCost(), "Thỏa thuận")
+                    + "\n• Nước: " + formatOptionalCost(nf, room.getWaterCost(), "Thỏa thuận")
+                    + "\n• Internet: " + formatOptionalCost(nf, room.getInternetCost(), "Miễn phí")
+                    + "\n• Gửi xe: " + formatOptionalCost(nf, room.getParkingFee(), "Miễn phí");
+            tvPostDetailFees.setText(fees);
+        }
+        if (tvPostDetailAmenities != null) {
+            java.util.List<String> items = new java.util.ArrayList<>();
+            if (room.isHasWifi()) items.add("• WiFi");
+            if (room.isHasAc()) items.add("• Điều hòa");
+            if (room.isHasPrivateBathroom()) items.add("• WC riêng");
+            if (room.isHasKitchen()) items.add("• Bếp nấu");
+            if (room.isHasParking()) items.add("• Giữ xe");
+            if (room.isHasSecurity()) items.add("• An ninh 24/7");
+            tvPostDetailAmenities.setText(items.isEmpty() ? "Chưa chọn tiện ích" : android.text.TextUtils.join("   ", items));
+        }
+        if (hsvPhotos != null && layoutPhotos != null) {
+            java.util.List<String> urls = room.getImageUrls();
+            if ((urls == null || urls.isEmpty()) && room.getThumbnailUrl() != null) {
+                urls = java.util.Collections.singletonList(room.getThumbnailUrl());
+            }
+            layoutPhotos.removeAllViews();
+            if (urls != null && !urls.isEmpty()) {
+                hsvPhotos.setVisibility(View.VISIBLE);
+                int w = Math.round(112 * getResources().getDisplayMetrics().density);
+                int h = Math.round(84 * getResources().getDisplayMetrics().density);
+                int gap = Math.round(8 * getResources().getDisplayMetrics().density);
+                for (String u : urls) {
+                    if (u == null || u.trim().isEmpty()) continue;
+                    android.widget.ImageView iv = new android.widget.ImageView(requireContext());
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
+                    lp.setMarginEnd(gap);
+                    iv.setLayoutParams(lp);
+                    iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                    com.bumptech.glide.Glide.with(this).load(u).centerCrop().into(iv);
+                    layoutPhotos.addView(iv);
+                }
+            } else {
+                hsvPhotos.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private String formatOptionalCost(NumberFormat nf, @Nullable Long value, String fallback) {
+        return (value != null && value > 0) ? nf.format(value) + " đ" : fallback;
     }
 
     private String formatPrice(long price) {
@@ -147,7 +209,7 @@ public class PostDetailFragment extends Fragment {
         layout.addView(inputDesc);
 
         final String[] statusKeys = {"AVAILABLE", "RENTED", "HIDDEN"};
-        final String[] statusLabels = {"Còn trống (AVAILABLE)", "Đã cho thuê (RENTED)", "Ẩn tin (HIDDEN)"};
+        final String[] statusLabels = {"Còn phòng", "Đã cho thuê", "Đang ẩn"};
         final android.widget.Spinner spStatus = new android.widget.Spinner(getContext());
         spStatus.setAdapter(new android.widget.ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_dropdown_item, statusLabels));
@@ -160,6 +222,23 @@ public class PostDetailFragment extends Fragment {
             }
         }
         layout.addView(spStatus);
+
+        final EditText inputDeposit = addCostEditText(layout, "Tiền cọc (VNĐ)", currentRoom != null ? currentRoom.getDeposit() : null);
+        final EditText inputElectricity = addCostEditText(layout, "Giá điện (VNĐ)", currentRoom != null ? currentRoom.getElectricityCost() : null);
+        final EditText inputWater = addCostEditText(layout, "Giá nước (VNĐ)", currentRoom != null ? currentRoom.getWaterCost() : null);
+        final EditText inputInternet = addCostEditText(layout, "Phí Internet (VNĐ)", currentRoom != null ? currentRoom.getInternetCost() : null);
+        final EditText inputParking = addCostEditText(layout, "Phí gửi xe (VNĐ)", currentRoom != null ? currentRoom.getParkingFee() : null);
+
+        android.widget.TextView tvAmenityLabel = new android.widget.TextView(getContext());
+        tvAmenityLabel.setText("Tiện ích phòng");
+        tvAmenityLabel.setPadding(0, 16, 0, 4);
+        layout.addView(tvAmenityLabel);
+        final android.widget.CheckBox cbWifi = addAmenityBox(layout, "WiFi", currentRoom != null && currentRoom.isHasWifi());
+        final android.widget.CheckBox cbAc = addAmenityBox(layout, "Điều hòa", currentRoom != null && currentRoom.isHasAc());
+        final android.widget.CheckBox cbBath = addAmenityBox(layout, "WC riêng", currentRoom != null && currentRoom.isHasPrivateBathroom());
+        final android.widget.CheckBox cbKitchen = addAmenityBox(layout, "Khu bếp", currentRoom != null && currentRoom.isHasKitchen());
+        final android.widget.CheckBox cbParking = addAmenityBox(layout, "Chỗ gửi xe", currentRoom != null && currentRoom.isHasParking());
+        final android.widget.CheckBox cbSecurity = addAmenityBox(layout, "An ninh 24/7", currentRoom != null && currentRoom.isHasSecurity());
 
         final EditText inputSlots = new EditText(getContext());
         inputSlots.setHint("Khung giờ rảnh (VD: 09:00-10:00, 14:00-16:00)");
@@ -233,7 +312,19 @@ public class PostDetailFragment extends Fragment {
                     Toast.makeText(requireContext(), "Giá thuê phải lớn hơn 0", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                updateRoomOnServer(newTitle, newPrice, newDesc, newStatus, newSlots, newGender, newTags);
+                Map<String, Object> extra = new HashMap<>();
+                putCostIfValid(extra, "deposit", inputDeposit);
+                putCostIfValid(extra, "electricity_cost", inputElectricity);
+                putCostIfValid(extra, "water_cost", inputWater);
+                putCostIfValid(extra, "internet_cost", inputInternet);
+                putCostIfValid(extra, "parking_fee", inputParking);
+                extra.put("has_wifi", cbWifi.isChecked());
+                extra.put("has_ac", cbAc.isChecked());
+                extra.put("has_private_bathroom", cbBath.isChecked());
+                extra.put("has_kitchen", cbKitchen.isChecked());
+                extra.put("has_parking", cbParking.isChecked());
+                extra.put("has_security", cbSecurity.isChecked());
+                updateRoomOnServer(newTitle, newPrice, newDesc, newStatus, newSlots, newGender, newTags, extra);
             } catch (NumberFormatException e) {
                 Toast.makeText(requireContext(), "Giá thuê không hợp lệ", Toast.LENGTH_SHORT).show();
             }
@@ -243,8 +334,31 @@ public class PostDetailFragment extends Fragment {
         builder.show();
     }
 
+    private EditText addCostEditText(LinearLayout parent, String hint, @Nullable Long value) {
+        EditText et = new EditText(requireContext());
+        et.setHint(hint);
+        et.setInputType(InputType.TYPE_CLASS_NUMBER);
+        if (value != null && value >= 0) et.setText(String.valueOf(value));
+        parent.addView(et);
+        return et;
+    }
+
+    private android.widget.CheckBox addAmenityBox(LinearLayout parent, String label, boolean checked) {
+        android.widget.CheckBox cb = new android.widget.CheckBox(requireContext());
+        cb.setText(label);
+        cb.setChecked(checked);
+        parent.addView(cb);
+        return cb;
+    }
+
+    private void putCostIfValid(Map<String, Object> body, String key, EditText et) {
+        String raw = et.getText() != null ? et.getText().toString().replaceAll("[^0-9]", "") : "";
+        body.put(key, raw.isEmpty() ? 0L : Long.parseLong(raw));
+    }
+
     private void updateRoomOnServer(String newTitle, long newPrice, String newDesc, String newStatus,
-                                    java.util.List<String> newSlots, String newGender, java.util.List<String> newTags) {
+                                    java.util.List<String> newSlots, String newGender,
+                                    java.util.List<String> newTags, Map<String, Object> extraFields) {
         String token = TokenManager.getToken(requireContext());
         if (token == null) {
             Toast.makeText(requireContext(), "Vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
@@ -259,6 +373,7 @@ public class PostDetailFragment extends Fragment {
         body.put("available_slots", newSlots);
         body.put("gender_requirement", newGender);
         body.put("lifestyle_tags", newTags);
+        if (extraFields != null) body.putAll(extraFields);
 
         RetrofitClient.getApiService().updateRoom(token, roomId, body).enqueue(new Callback<ApiResponse<RoomResponse>>() {
             @Override
@@ -291,5 +406,11 @@ public class PostDetailFragment extends Fragment {
         tvDetailAddress = null;
         tvDetailPrice = null;
         tvDetailAreaType = null;
+        tvStatusBadge = null;
+        tvCode = null;
+        tvPostDetailFees = null;
+        tvPostDetailAmenities = null;
+        hsvPhotos = null;
+        layoutPhotos = null;
     }
 }

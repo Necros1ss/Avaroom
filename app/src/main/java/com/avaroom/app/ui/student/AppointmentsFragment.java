@@ -272,6 +272,28 @@ public class AppointmentsFragment extends Fragment implements AppointmentAdapter
     }
 
     @Override
+    public void onRescheduleClick(AppointmentResponse appointment) {
+        Bundle args = new Bundle();
+        args.putLong("appointment_id", appointment.getId());
+        args.putSerializable("appointment_data", appointment);
+        Navigation.findNavController(requireView()).navigate(R.id.action_appointments_to_changeAppointment, args);
+    }
+
+    @Override
+    public void onWriteReviewClick(AppointmentResponse appointment) {
+        if (appointment.getRoom() == null || appointment.getRoom().getId() <= 0) {
+            Toast.makeText(requireContext(), "Không tìm thấy thông tin phòng", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Bundle args = new Bundle();
+        args.putLong("room_id", appointment.getRoom().getId());
+        if (appointment.getRoom().getTitle() != null) {
+            args.putString("room_title", appointment.getRoom().getTitle());
+        }
+        Navigation.findNavController(requireView()).navigate(R.id.action_appointments_to_writeReview, args);
+    }
+
+    @Override
     public void onCallClick(String phone) {
         if (phone != null && !phone.isEmpty()) {
             Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone));

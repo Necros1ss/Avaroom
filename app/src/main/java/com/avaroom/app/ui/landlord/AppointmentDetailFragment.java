@@ -138,10 +138,11 @@ public class AppointmentDetailFragment extends Fragment {
     private void bindDetail(AppointmentResponse appt) {
         currentAppt = appt;
         if (tvCode != null) tvCode.setText("#AVR-TOUR-" + appt.getId());
-        if (tvTime != null) tvTime.setText((appt.getStartTime() != null ? appt.getStartTime() : "") + " • " + (appt.getAppointmentDate() != null ? appt.getAppointmentDate() : ""));
+        String formattedTime = com.avaroom.app.utils.RoomActionHelper.formatShortTime(appt.getStartTime());
+        if (tvTime != null) tvTime.setText(formattedTime + " • " + (appt.getAppointmentDate() != null ? appt.getAppointmentDate() : ""));
 
         String status = appt.getStatus() != null ? appt.getStatus().toUpperCase() : "PENDING";
-        if (tvStatus != null) tvStatus.setText(status);
+        if (tvStatus != null) tvStatus.setText(com.avaroom.app.utils.RoomActionHelper.formatAppointmentStatus(status));
         boolean isPending = "PENDING".equals(status);
         boolean isConfirmed = "CONFIRMED".equals(status);
         if (layoutBottomActions != null) {

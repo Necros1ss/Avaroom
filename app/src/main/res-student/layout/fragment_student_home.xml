@@ -235,25 +235,6 @@
                     android:textColor="@color/student_text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
-
-            <FrameLayout
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/student_bg_chip_outline">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="🛡️"
-                    android:textSize="16sp" />
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/student_bg_chip_red" />
-            </FrameLayout>
         </LinearLayout>
 
         <!-- Room Feed Header + AI Recommend Toggle -->
@@ -270,9 +251,11 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Bài đăng mới nhất hôm nay"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Bài đăng mới nhất"
                 android:textColor="@color/student_text_primary"
-                android:textSize="17sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -299,7 +282,7 @@
                 android:focusable="true"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
-                android:text="✨ Gợi ý AI"
+                android:text="✨ Đề xuất"
                 android:textColor="@color/student_accent_red"
                 android:textSize="12sp"
                 android:textStyle="bold" />

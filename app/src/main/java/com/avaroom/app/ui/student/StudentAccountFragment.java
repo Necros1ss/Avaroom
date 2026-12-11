@@ -122,9 +122,15 @@ public class StudentAccountFragment extends Fragment {
             binding.menuLanguage.setVisibility(View.GONE);
         }
 
+        // Click Bộ lọc đẩy tin phòng tự động
+        if (binding.menuAutoFilter != null) {
+            binding.menuAutoFilter.setOnClickListener(v ->
+                    StudentPreferencesDialog.show(this, this::loadAutoFilterSummary));
+        }
+
         // Click Đăng xuất
         if (binding.menuLogout != null) {
-            binding.menuLogout.setOnClickListener(v -> TokenManager.logout(requireActivity()));
+            binding.menuLogout.setOnClickListener(v -> TokenManager.confirmAndLogout(this));
         }
 
         if (binding.menuPrivacyPolicy != null) {
@@ -161,6 +167,7 @@ public class StudentAccountFragment extends Fragment {
         super.onResume();
         loadUserProfile();
         loadAccountStats();
+        loadAutoFilterSummary();
         if (binding != null) {
             com.avaroom.app.utils.NotificationUiHelper.refreshUnreadBadge(
                     requireContext(), binding.tvNotifBadgeAccount);
@@ -272,6 +279,47 @@ public class StudentAccountFragment extends Fragment {
                 applyCachedProfileFallback();
             }
         });
+    }
+
+    private void loadAutoFilterSummary() {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || token.isEmpty()) return;
+        RetrofitClient.getApiService().getStudentPreferences(token)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!isAdded() || binding == null || binding.tvAutoFilterSubtitle == null) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                            Map<String, Object> pref = response.body().getData();
+                            java.util.List<String> parts = new java.util.ArrayList<>();
+                            if (pref.get("max_distance_km") instanceof Number) {
+                                double dist = ((Number) pref.get("max_distance_km")).doubleValue();
+                                if (dist > 0) {
+                                    parts.add("Bán kính ≤ " + (dist == (long) dist ? String.valueOf((long) dist) : String.valueOf(dist)) + "km");
+                                }
+                            }
+                            if (pref.get("budget_max") instanceof Number) {
+                                long maxB = ((Number) pref.get("budget_max")).longValue();
+                                if (maxB > 0) {
+                                    parts.add("Dưới " + java.text.NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(maxB) + "đ");
+                                }
+                            }
+                            if (pref.get("preferred_room_types") instanceof java.util.List) {
+                                java.util.List<?> types = (java.util.List<?>) pref.get("preferred_room_types");
+                                if (!types.isEmpty()) {
+                                    parts.add(com.avaroom.app.utils.RoomActionHelper.formatRoomType(String.valueOf(types.get(0))));
+                                }
+                            }
+                            binding.tvAutoFilterSubtitle.setText(parts.isEmpty()
+                                    ? "Chạm để thiết lập tiêu chí gợi ý phòng"
+                                    : android.text.TextUtils.join(" • ", parts));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
+                });
     }
 
     private void applyCachedProfileFallback() {

@@ -245,7 +245,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:letterSpacing="0.05"
-                    android:text="4 GÓC KHÔNG GIAN YÊU CẦU"
+                    android:text="GỢI Ý CÁC GÓC CHỤP PHÒNG ĐẸP"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp"
                     android:textStyle="bold" />

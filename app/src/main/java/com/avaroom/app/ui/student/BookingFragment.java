@@ -48,8 +48,10 @@ public class BookingFragment extends Fragment {
     private long roomId = -1;
     private RoomResponse roomData = null;
 
+    private static final java.util.TimeZone VN_TZ = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+
     // Ngày và giờ được chọn
-    private final Calendar selectedCalendar = Calendar.getInstance();
+    private final Calendar selectedCalendar = Calendar.getInstance(VN_TZ);
     private String selectedTime = "16:30";
 
     // Danh sách 5 ngày hiển thị ngang
@@ -100,7 +102,7 @@ public class BookingFragment extends Fragment {
     // ── Khởi tạo 5 ngày kế tiếp theo ngày thực tế hiện tại ─────────────────────────
     private void initDateSelection() {
         upcomingDates.clear();
-        Calendar cal = Calendar.getInstance();
+        Calendar cal = Calendar.getInstance(VN_TZ);
         for (int i = 0; i < 5; i++) {
             Calendar c = (Calendar) cal.clone();
             c.add(Calendar.DAY_OF_YEAR, i);
@@ -108,6 +110,7 @@ public class BookingFragment extends Fragment {
         }
 
         // Mặc định chọn ngày mai (index 1)
+        selectedCalendar.setTimeZone(VN_TZ);
         selectedCalendar.setTime(upcomingDates.get(1).getTime());
         selectedDateIndex = 1;
 
@@ -175,20 +178,69 @@ public class BookingFragment extends Fragment {
         for (int i = 0; i < timeButtons.length; i++) {
             final int index = i;
             timeButtons[i].setOnClickListener(v -> {
-                if (occupiedTimes.contains(timeValues[index])) {
-                    Toast.makeText(requireContext(), "Khung giờ " + timeValues[index] + " đã có người đặt!", Toast.LENGTH_SHORT).show();
+                String slot = timeValues[index];
+                if (occupiedTimes.contains(slot)) {
+                    Toast.makeText(requireContext(), "Khung giờ " + slot + " đã có người đặt!", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                selectTime(timeValues[index]);
+                if (isSlotInPast(selectedCalendar, slot, Calendar.getInstance(VN_TZ))) {
+                    Toast.makeText(requireContext(), "Khung giờ " + slot + " đã qua, vui lòng chọn giờ khác!", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                selectTime(slot);
             });
         }
 
-        // Mặc định chọn 16:30
+        // Mặc định chọn khung giờ hợp lệ đầu tiên hoặc 16:30
         selectTime("16:30");
     }
 
-    private void selectTime(String time) {
+    public static boolean isSlotInPast(@NonNull Calendar selectedCal, @Nullable String slotHhMm, @NonNull Calendar nowVn) {
+        if (slotHhMm == null || slotHhMm.trim().isEmpty()) return true;
+        int selYear = selectedCal.get(Calendar.YEAR);
+        int selDay = selectedCal.get(Calendar.DAY_OF_YEAR);
+        int nowYear = nowVn.get(Calendar.YEAR);
+        int nowDay = nowVn.get(Calendar.DAY_OF_YEAR);
+        if (selYear < nowYear || (selYear == nowYear && selDay < nowDay)) {
+            return true;
+        }
+        if (selYear > nowYear || selDay > nowDay) {
+            return false;
+        }
+        try {
+            String[] parts = slotHhMm.trim().split(":");
+            int hh = Integer.parseInt(parts[0].trim());
+            int mm = parts.length > 1 ? Integer.parseInt(parts[1].trim()) : 0;
+            int slotMinutes = hh * 60 + mm;
+            int nowMinutes = nowVn.get(Calendar.HOUR_OF_DAY) * 60 + nowVn.get(Calendar.MINUTE);
+            return slotMinutes <= nowMinutes;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isSlotUnavailable(@Nullable String slotTime) {
+        if (slotTime == null) return true;
+        return occupiedTimes.contains(slotTime) || isSlotInPast(selectedCalendar, slotTime, Calendar.getInstance(VN_TZ));
+    }
+
+    private void pickFirstAvailableSlotAndRefresh() {
+        if (selectedTime == null || isSlotUnavailable(selectedTime)) {
+            String fallback = null;
+            for (String val : timeValues) {
+                if (!isSlotUnavailable(val)) {
+                    fallback = val;
+                    break;
+                }
+            }
+            selectedTime = fallback;
+        }
+        selectTime(selectedTime);
+    }
+
+    private void selectTime(@Nullable String time) {
         selectedTime = time;
+        Calendar nowVn = Calendar.getInstance(VN_TZ);
 
         for (int i = 0; i < timeButtons.length; i++) {
             if (i >= timeValues.length) {
@@ -198,13 +250,16 @@ public class BookingFragment extends Fragment {
             timeButtons[i].setVisibility(View.VISIBLE);
             String slotTime = timeValues[i];
             boolean isOccupied = occupiedTimes.contains(slotTime);
+            boolean isPast = isSlotInPast(selectedCalendar, slotTime, nowVn);
 
-            if (isOccupied) {
+            if (isOccupied || isPast) {
                 timeButtons[i].setBackgroundResource(R.drawable.student_booking_bg_time_disabled);
                 timeButtons[i].setTextColor(ContextCompat.getColor(requireContext(), R.color.student_booking_disabled));
                 timeButtons[i].setEnabled(false);
+                timeButtons[i].setAlpha(0.55f);
             } else {
                 timeButtons[i].setEnabled(true);
+                timeButtons[i].setAlpha(1.0f);
                 boolean isMatch = slotTime.equals(time);
                 if (isMatch) {
                     timeButtons[i].setBackgroundResource(R.drawable.student_booking_bg_date_selected);
@@ -226,8 +281,10 @@ public class BookingFragment extends Fragment {
 
     private void updateSelectedDateTimePreview() {
         SimpleDateFormat previewFmt = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        previewFmt.setTimeZone(VN_TZ);
         String dateStr = previewFmt.format(selectedCalendar.getTime());
-        binding.tvSelectedDatetimePreview.setText(selectedTime + " • " + dateStr);
+        String timeLabel = selectedTime != null ? selectedTime : "Hết khung giờ";
+        binding.tvSelectedDatetimePreview.setText(timeLabel + " • " + dateStr);
 
         // Tự động cập nhật gợi ý lời nhắn
         updateDefaultMessage();
@@ -255,7 +312,7 @@ public class BookingFragment extends Fragment {
             }
 
             updateDateTabsUI();
-            updateSelectedDateTimePreview();
+            pickFirstAvailableSlotAndRefresh();
             loadOccupiedSlots();
 
             SimpleDateFormat fmt = new SimpleDateFormat("EEEE, dd/MM/yyyy", new Locale("vi", "VN"));
@@ -272,6 +329,7 @@ public class BookingFragment extends Fragment {
         if (roomId <= 0) return;
 
         SimpleDateFormat apiDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        apiDateFmt.setTimeZone(VN_TZ);
         String formattedDate = apiDateFmt.format(selectedCalendar.getTime());
         String token = TokenManager.getToken(requireContext());
 
@@ -289,21 +347,15 @@ public class BookingFragment extends Fragment {
                             }
                         }
 
-                        // Nếu giờ đang chọn bị trùng, tự động chuyển sang giờ khả dụng đầu tiên
-                        if (occupiedTimes.contains(selectedTime)) {
-                            for (String val : timeValues) {
-                                if (!occupiedTimes.contains(val)) {
-                                    selectedTime = val;
-                                    break;
-                                }
-                            }
-                        }
-                        selectTime(selectedTime);
+                        pickFirstAvailableSlotAndRefresh();
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<AppointmentResponse.OccupiedSlotsData> call, @NonNull Throwable t) {
                         Log.e(TAG, "Lỗi lấy danh sách khung giờ bận: " + t.getMessage());
+                        if (isAdded() && binding != null) {
+                            pickFirstAvailableSlotAndRefresh();
+                        }
                     }
                 });
     }
@@ -361,7 +413,7 @@ public class BookingFragment extends Fragment {
             }
             timeValues = nextValues;
             selectedTime = timeValues[0];
-            selectTime(selectedTime);
+            pickFirstAvailableSlotAndRefresh();
         }
 
         // Tên chủ trọ
@@ -422,10 +474,12 @@ public class BookingFragment extends Fragment {
         if (studentName == null || studentName.isEmpty()) studentName = "em";
 
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        fmt.setTimeZone(VN_TZ);
         String dateStr = fmt.format(selectedCalendar.getTime());
 
+        String timeText = selectedTime != null ? selectedTime : "trong ngày";
         String defaultMsg = "Em là " + studentName + ", em muốn đặt lịch qua xem phòng lúc "
-                + selectedTime + " ngày " + dateStr + " ạ. Rất mong nhận được phản hồi từ chủ trọ.";
+                + timeText + " ngày " + dateStr + " ạ. Rất mong nhận được phản hồi từ chủ trọ.";
         binding.etBookingMessage.setText(defaultMsg);
     }
 
@@ -444,7 +498,7 @@ public class BookingFragment extends Fragment {
                 selectedDateIndex = index;
                 selectedCalendar.setTime(upcomingDates.get(index).getTime());
                 updateDateTabsUI();
-                updateSelectedDateTimePreview();
+                pickFirstAvailableSlotAndRefresh();
                 loadOccupiedSlots();
             });
         }
@@ -471,6 +525,11 @@ public class BookingFragment extends Fragment {
             return;
         }
 
+        if (selectedTime == null || isSlotInPast(selectedCalendar, selectedTime, Calendar.getInstance(VN_TZ))) {
+            Toast.makeText(requireContext(), "Khung giờ đã qua hoặc hôm nay đã hết khung giờ, vui lòng chọn ngày/giờ khác!", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         if (occupiedTimes.contains(selectedTime)) {
             Toast.makeText(requireContext(), "Khung giờ " + selectedTime + " đã có người đặt lịch. Vui lòng chọn giờ khác!", Toast.LENGTH_LONG).show();
             return;
@@ -483,6 +542,7 @@ public class BookingFragment extends Fragment {
         }
 
         SimpleDateFormat apiDateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        apiDateFmt.setTimeZone(VN_TZ);
         String appointmentDate = apiDateFmt.format(selectedCalendar.getTime());
         String studentNote = binding.etBookingMessage.getText().toString().trim();
 

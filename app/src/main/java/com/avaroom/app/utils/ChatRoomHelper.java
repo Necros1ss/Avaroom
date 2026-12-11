@@ -54,6 +54,10 @@ public final class ChatRoomHelper {
     private boolean isActive = false;
     private boolean isSending = false;
     private String partnerPhone = "";
+    private View roomHeaderCard;
+    private int roomDetailActionId = 0;
+    private long currentRoomId = -1L;
+    private final androidx.activity.result.ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest> mediaPickerLauncher;
 
     private boolean isViewActive() {
         return isActive && fragment.isAdded() && fragment.getView() != null;
@@ -130,6 +134,15 @@ public final class ChatRoomHelper {
             }
             return false;
         });
+
+        this.mediaPickerLauncher = fragment.registerForActivityResult(
+                new androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+                uri -> {
+                    if (uri != null && isViewActive()) {
+                        uploadAndSendMedia(uri);
+                    }
+                }
+        );
     }
 
     public void onResume() {
@@ -168,9 +181,14 @@ public final class ChatRoomHelper {
                                 if (!fragment.isAdded() || fragment.getView() == null) return;
                                 if (response.isSuccessful() && response.body() != null
                                         && response.body().getData() != null) {
-                                    Object p = response.body().getData().get("partner");
+                                    Map<String, Object> conv = response.body().getData();
+                                    Object p = conv.get("partner");
                                     if (p instanceof Map && ((Map<?, ?>) p).get("phone_number") != null) {
                                         partnerPhone = String.valueOf(((Map<?, ?>) p).get("phone_number")).trim();
+                                    }
+                                    Object r = conv.get("room");
+                                    if (r instanceof Map) {
+                                        applyRoomHeaderMap((Map<?, ?>) r);
                                     }
                                 }
                             }
@@ -194,6 +212,222 @@ public final class ChatRoomHelper {
                     Toast.makeText(fragment.requireContext(), "Thiết bị không hỗ trợ gọi điện", Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+    }
+
+    public void bindRoomHeader(@NonNull View root, @Nullable android.os.Bundle args, int detailActionId) {
+        this.roomHeaderCard = root.findViewById(com.avaroom.app.R.id.card_chat_room_header);
+        this.roomDetailActionId = detailActionId;
+        if (this.roomHeaderCard == null) return;
+
+        if (args != null) {
+            long rId = args.getLong("room_id", -1L);
+            String rTitle = args.getString("room_title", "");
+            String rPrice = args.getString("room_price", "");
+            String rThumb = args.getString("room_thumbnail", "");
+            if (rId > 0 || !rTitle.isEmpty()) {
+                Map<String, Object> initial = new HashMap<>();
+                if (rId > 0) initial.put("id", rId);
+                if (!rTitle.isEmpty()) initial.put("title", rTitle);
+                if (!rPrice.isEmpty()) initial.put("price_text", rPrice);
+                if (!rThumb.isEmpty()) initial.put("thumbnail_url", rThumb);
+                applyRoomHeaderMap(initial);
+            }
+        }
+    }
+
+    private void applyRoomHeaderMap(@NonNull Map<?, ?> room) {
+        if (roomHeaderCard == null || !fragment.isAdded()) return;
+        long rId = RoomActionHelper.parseLongId(room.get("id"));
+        if (rId > 0) currentRoomId = rId;
+        String title = room.get("title") != null ? String.valueOf(room.get("title")).trim() : "";
+        if (title.isEmpty() && currentRoomId <= 0) {
+            roomHeaderCard.setVisibility(View.GONE);
+            return;
+        }
+        roomHeaderCard.setVisibility(View.VISIBLE);
+
+        android.widget.TextView tvCode = roomHeaderCard.findViewById(com.avaroom.app.R.id.tv_chat_room_code);
+        android.widget.TextView tvTitle = roomHeaderCard.findViewById(com.avaroom.app.R.id.tv_chat_room_title);
+        android.widget.TextView tvPrice = roomHeaderCard.findViewById(com.avaroom.app.R.id.tv_chat_room_price);
+        android.widget.TextView tvStatus = roomHeaderCard.findViewById(com.avaroom.app.R.id.tv_chat_room_status);
+        android.widget.ImageView ivThumb = roomHeaderCard.findViewById(com.avaroom.app.R.id.iv_chat_room_thumb);
+
+        if (tvCode != null) {
+            tvCode.setText(currentRoomId > 0 ? "AVR-" + currentRoomId : "PHÒNG TRỌ");
+        }
+        if (tvTitle != null) {
+            tvTitle.setText(!title.isEmpty() ? title : "Phòng trọ #" + currentRoomId);
+        }
+        if (tvPrice != null) {
+            Object rawPriceText = room.get("price_text");
+            Object rawPrice = room.get("price");
+            if (rawPriceText != null && !String.valueOf(rawPriceText).trim().isEmpty()) {
+                tvPrice.setText(String.valueOf(rawPriceText).trim());
+            } else if (rawPrice instanceof Number && ((Number) rawPrice).longValue() > 0) {
+                String p = java.text.NumberFormat.getNumberInstance(new Locale("vi", "VN"))
+                        .format(((Number) rawPrice).longValue());
+                tvPrice.setText(p + "đ/tháng");
+            } else {
+                tvPrice.setText("Thỏa thuận");
+            }
+        }
+        if (tvStatus != null) {
+            String rawStatus = room.get("status") != null ? String.valueOf(room.get("status")) : "AVAILABLE";
+            tvStatus.setText(RoomActionHelper.formatRoomStatus(rawStatus));
+        }
+        if (ivThumb != null && room.get("thumbnail_url") != null) {
+            String thumb = RetrofitClient.resolveMediaUrl(String.valueOf(room.get("thumbnail_url")));
+            if (thumb != null && !thumb.isEmpty()) {
+                com.bumptech.glide.Glide.with(fragment)
+                        .load(thumb)
+                        .placeholder(com.avaroom.app.R.drawable.student_img_room_1)
+                        .centerCrop()
+                        .into(ivThumb);
+            }
+        }
+        roomHeaderCard.setOnClickListener(v -> {
+            if (roomDetailActionId != 0 && currentRoomId > 0) {
+                android.os.Bundle args = new android.os.Bundle();
+                args.putLong("room_id", currentRoomId);
+                androidx.navigation.Navigation.findNavController(v).navigate(roomDetailActionId, args);
+            }
+        });
+    }
+
+    public void bindAttachButton(@Nullable View attachBtn) {
+        if (attachBtn == null) return;
+        attachBtn.setOnClickListener(v -> {
+            if (!isViewActive() || isSending) return;
+            mediaPickerLauncher.launch(new androidx.activity.result.PickVisualMediaRequest.Builder()
+                    .setMediaType(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageAndVideo.INSTANCE)
+                    .build());
+        });
+    }
+
+    private void uploadAndSendMedia(@NonNull Uri uri) {
+        if (!isViewActive() || conversationId <= 0) return;
+        String token = TokenManager.getToken(fragment.requireContext());
+        if (token == null || token.isEmpty()) return;
+
+        isSending = true;
+        Toast.makeText(fragment.requireContext(), "Đang tải tệp lên...", Toast.LENGTH_SHORT).show();
+        final android.content.Context appCtx = fragment.requireContext().getApplicationContext();
+        final String mime = appCtx.getContentResolver().getType(uri);
+        final boolean isVideo = mime != null && mime.startsWith("video/");
+
+        ImageCompressUtils.runAsync(() -> {
+            byte[] bytes;
+            String fileName;
+            String mediaTypeHeader;
+            if (isVideo) {
+                bytes = readStreamBytes(appCtx, uri, 25 * 1024 * 1024);
+                fileName = "chat_video.mp4";
+                mediaTypeHeader = mime;
+            } else {
+                bytes = ImageCompressUtils.compressUriToJpeg(appCtx, uri, 1440, 82, 2 * 1024 * 1024);
+                fileName = "chat_image.jpg";
+                mediaTypeHeader = "image/jpeg";
+            }
+
+            fallbackHandler.post(() -> {
+                if (!isViewActive()) {
+                    isSending = false;
+                    return;
+                }
+                if (bytes == null || bytes.length == 0) {
+                    isSending = false;
+                    Toast.makeText(fragment.requireContext(), "Không thể đọc tệp hoặc tệp vượt quá 25MB", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                okhttp3.RequestBody reqBody = okhttp3.RequestBody.create(bytes, okhttp3.MediaType.parse(mediaTypeHeader));
+                okhttp3.MultipartBody.Part part = okhttp3.MultipartBody.Part.createFormData("file", fileName, reqBody);
+                RetrofitClient.getApiService().uploadChatMedia(token, part)
+                        .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                            @Override
+                            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                                if (!isViewActive()) {
+                                    isSending = false;
+                                    return;
+                                }
+                                if (response.isSuccessful() && response.body() != null
+                                        && response.body().isSuccess() && response.body().getData() != null) {
+                                    Object rawUrl = response.body().getData().get("url");
+                                    Object rawType = response.body().getData().get("media_type");
+                                    String url = rawUrl != null ? String.valueOf(rawUrl) : "";
+                                    String mType = rawType != null ? String.valueOf(rawType) : (isVideo ? "VIDEO" : "IMAGE");
+                                    sendMediaMessage(token, url, mType);
+                                } else {
+                                    isSending = false;
+                                    Toast.makeText(fragment.requireContext(), "Tải tệp thất bại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                                isSending = false;
+                                if (isViewActive()) {
+                                    Toast.makeText(fragment.requireContext(), "Lỗi tải tệp: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        });
+            });
+        });
+    }
+
+    private void sendMediaMessage(@NonNull String token, @NonNull String mediaUrl, @NonNull String mediaType) {
+        Map<String, String> body = new HashMap<>();
+        body.put("content", "");
+        body.put("message_type", mediaType);
+        body.put("media_url", mediaUrl);
+
+        RetrofitClient.getApiService().sendMessage(token, conversationId, body)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        isSending = false;
+                        if (!isViewActive()) return;
+                        if (response.isSuccessful() && response.body() != null
+                                && response.body().isSuccess() && response.body().getData() != null) {
+                            Map<String, Object> serverMsg = response.body().getData();
+                            serverMsg.put("is_mine", Boolean.TRUE);
+                            adapter.upsertMessage(serverMsg);
+                            if (adapter.getItemCount() > 0) {
+                                recyclerView.scrollToPosition(adapter.getItemCount() - 1);
+                            }
+                        } else {
+                            Toast.makeText(fragment.requireContext(), "Gửi tệp thất bại", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        isSending = false;
+                        if (isViewActive()) {
+                            Toast.makeText(fragment.requireContext(), "Lỗi gửi tệp: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+    }
+
+    @Nullable
+    private static byte[] readStreamBytes(@NonNull android.content.Context ctx, @NonNull Uri uri, int maxBytes) {
+        try (java.io.InputStream is = ctx.getContentResolver().openInputStream(uri);
+             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream()) {
+            if (is == null) return null;
+            byte[] buf = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = is.read(buf)) != -1) {
+                total += read;
+                if (total > maxBytes) return null;
+                bos.write(buf, 0, read);
+            }
+            return bos.toByteArray();
+        } catch (Exception e) {
+            return null;
         }
     }
 

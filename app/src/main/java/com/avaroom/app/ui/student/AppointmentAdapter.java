@@ -24,6 +24,8 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         void onDetailClick(AppointmentResponse appointment);
         void onRoomClick(long roomId);
         void onCancelClick(AppointmentResponse appointment);
+        void onRescheduleClick(AppointmentResponse appointment);
+        void onWriteReviewClick(AppointmentResponse appointment);
         void onCallClick(String phone);
         void onChatClick(AppointmentResponse appointment);
     }
@@ -124,24 +126,24 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             }
 
             // Date & Time badge
-            String timeText = (item.getStartTime() != null ? item.getStartTime() : "") +
+            String timeText = com.avaroom.app.utils.RoomActionHelper.formatShortTime(item.getStartTime()) +
                     " • " + formatDisplayDate(item.getAppointmentDate());
             binding.tvItemTimeBadge.setText(timeText);
+
+            boolean canReschedule = !isPast && ("PENDING".equalsIgnoreCase(status) || "CONFIRMED".equalsIgnoreCase(status));
+            boolean canReview = "COMPLETED".equalsIgnoreCase(status) && item.getRoom() != null && item.getRoom().getId() > 0;
+            binding.btnItemReschedule.setVisibility(canReschedule ? View.VISIBLE : View.GONE);
+            binding.btnItemReview.setVisibility(canReview ? View.VISIBLE : View.GONE);
 
             // Landlord info
             if (item.getLandlord() != null) {
                 binding.tvItemLandlordName.setText(item.getLandlord().getFullName() != null ? item.getLandlord().getFullName() : "Chủ trọ");
                 binding.tvItemLandlordPhone.setText(item.getLandlord().getPhoneNumber() != null ? item.getLandlord().getPhoneNumber() : "Đã xác thực");
-                if (item.getLandlord().getAvatarUrl() != null && !item.getLandlord().getAvatarUrl().isEmpty()) {
-                    Glide.with(itemView.getContext())
-                            .load(item.getLandlord().getAvatarUrl())
-                            .placeholder(R.drawable.student_bg_chip_dark)
-                            .centerCrop()
-                            .into(binding.ivItemLandlordAvatar);
-                }
+                bindLandlordAvatar(item.getLandlord().getAvatarUrl());
             } else {
                 binding.tvItemLandlordName.setText("Chủ trọ");
                 binding.tvItemLandlordPhone.setText("Đã xác thực");
+                bindLandlordAvatar(null);
             }
 
             // Listeners
@@ -159,6 +161,14 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
                 if (listener != null) listener.onCancelClick(item);
             });
 
+            binding.btnItemReschedule.setOnClickListener(v -> {
+                if (listener != null) listener.onRescheduleClick(item);
+            });
+
+            binding.btnItemReview.setOnClickListener(v -> {
+                if (listener != null) listener.onWriteReviewClick(item);
+            });
+
             binding.btnItemCall.setOnClickListener(v -> {
                 if (listener != null && item.getLandlord() != null) {
                     listener.onCallClick(item.getLandlord().getPhoneNumber());
@@ -168,6 +178,25 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             binding.btnItemChat.setOnClickListener(v -> {
                 if (listener != null) listener.onChatClick(item);
             });
+        }
+
+        private void bindLandlordAvatar(String avatarUrl) {
+            if (avatarUrl != null && !avatarUrl.trim().isEmpty()) {
+                binding.ivItemLandlordAvatar.setBackground(null);
+                binding.ivItemLandlordAvatar.setImageTintList(null);
+                binding.ivItemLandlordAvatar.setPadding(0, 0, 0, 0);
+                Glide.with(itemView.getContext())
+                        .load(avatarUrl)
+                        .placeholder(R.drawable.student_bg_chip_dark)
+                        .centerCrop()
+                        .into(binding.ivItemLandlordAvatar);
+            } else {
+                int pad = Math.round(8 * itemView.getResources().getDisplayMetrics().density);
+                binding.ivItemLandlordAvatar.setBackgroundResource(R.drawable.bg_pill_dark);
+                binding.ivItemLandlordAvatar.setImageResource(R.drawable.ic_nav_user);
+                binding.ivItemLandlordAvatar.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+                binding.ivItemLandlordAvatar.setPadding(pad, pad, pad, pad);
+            }
         }
 
         private String formatDisplayDate(String dateYmd) {

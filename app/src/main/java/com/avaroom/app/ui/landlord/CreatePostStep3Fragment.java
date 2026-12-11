@@ -103,16 +103,43 @@ public class CreatePostStep3Fragment extends Fragment {
 
         int sizePx = Math.round(84 * getResources().getDisplayMetrics().density);
         int marginPx = Math.round(8 * getResources().getDisplayMetrics().density);
-        for (String uriStr : selectedImageUris) {
-            ImageView iv = new ImageView(requireContext());
+        int btnSizePx = Math.round(22 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < selectedImageUris.size(); i++) {
+            final int index = i;
+            String uriStr = selectedImageUris.get(i);
+            android.widget.FrameLayout container = new android.widget.FrameLayout(requireContext());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sizePx, sizePx);
             lp.setMarginEnd(marginPx);
-            iv.setLayoutParams(lp);
+            container.setLayoutParams(lp);
+
+            ImageView iv = new ImageView(requireContext());
+            iv.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setBackgroundResource(R.drawable.bg_input_field);
             iv.setClipToOutline(true);
             Glide.with(this).load(Uri.parse(uriStr)).centerCrop().into(iv);
-            layoutSelectedImages.addView(iv);
+            container.addView(iv);
+
+            android.widget.TextView btnRemove = new android.widget.TextView(requireContext());
+            android.widget.FrameLayout.LayoutParams rmLp = new android.widget.FrameLayout.LayoutParams(btnSizePx, btnSizePx);
+            rmLp.gravity = android.view.Gravity.TOP | android.view.Gravity.END;
+            rmLp.topMargin = 4;
+            rmLp.rightMargin = 4;
+            btnRemove.setLayoutParams(rmLp);
+            btnRemove.setText("✕");
+            btnRemove.setTextColor(0xFFFFFFFF);
+            btnRemove.setTextSize(11f);
+            btnRemove.setGravity(android.view.Gravity.CENTER);
+            btnRemove.setBackgroundColor(0xB3000000);
+            btnRemove.setOnClickListener(v -> {
+                if (index >= 0 && index < selectedImageUris.size()) {
+                    selectedImageUris.remove(index);
+                    renderSelectedImages();
+                }
+            });
+            container.addView(btnRemove);
+            layoutSelectedImages.addView(container);
         }
     }
 

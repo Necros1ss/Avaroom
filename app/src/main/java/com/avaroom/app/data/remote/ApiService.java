@@ -313,6 +313,13 @@ public interface ApiService {
             @Body Map<String, String> body
     );
 
+    @Multipart
+    @POST("api/chat/upload-media")
+    Call<ApiResponse<Map<String, Object>>> uploadChatMedia(
+            @Header("Authorization") String token,
+            @Part MultipartBody.Part file
+    );
+
     @PATCH("api/chat/conversations/{conversationId}/read")
     Call<ApiResponse<Map<String, Object>>> markMessagesAsRead(
             @Header("Authorization") String token,

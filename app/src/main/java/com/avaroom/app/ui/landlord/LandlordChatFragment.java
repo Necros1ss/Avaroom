@@ -58,6 +58,9 @@ public class LandlordChatFragment extends Fragment {
 
         chatHelper = new ChatRoomHelper(this, conversationId, rvMessages, adapter, etMsg);
         chatHelper.bindCallButton(btnCall, partnerPhone);
+        chatHelper.bindRoomHeader(view, getArguments(), 0);
+        chatHelper.bindAttachButton(view.findViewById(R.id.btn_attach_media));
+        if (tvRoom != null) tvRoom.setText("Hội thoại phòng trọ");
         if (btnSend != null) {
             btnSend.setOnClickListener(v -> chatHelper.sendMessage());
         }

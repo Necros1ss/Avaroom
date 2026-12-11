@@ -138,25 +138,21 @@ public class AppointmentDetailFragment extends Fragment {
         TextView tvAddress = view.findViewById(R.id.tv_appt_detail_address);
 
         if (tvStatus != null) {
-            String st = appt.getStatus() != null ? appt.getStatus() : "";
-            switch (st) {
-                case "CONFIRMED": tvStatus.setText("Chủ trọ đã xác nhận"); break;
-                case "PENDING": tvStatus.setText("Đang chờ xác nhận"); break;
-                case "COMPLETED": tvStatus.setText("Đã hoàn thành"); break;
-                case "CANCELLED": tvStatus.setText("Đã hủy"); break;
-                case "REJECTED": tvStatus.setText("Bị từ chối"); break;
-                default: tvStatus.setText(st); break;
-            }
+            tvStatus.setText(com.avaroom.app.utils.RoomActionHelper.formatAppointmentStatus(appt.getStatus()));
         }
         if (tvCode != null) tvCode.setText("#AVR-" + appt.getId());
         if (tvTime != null) {
             String start = appt.getStartTime() != null ? appt.getStartTime() : "--:--";
-            tvTime.setText(start.length() >= 5 ? start.substring(0, 5) : start);
+            tvTime.setText(com.avaroom.app.utils.RoomActionHelper.formatShortTime(start));
         }
         if (tvDate != null) {
             tvDate.setText(appt.getAppointmentDate() != null ? appt.getAppointmentDate() : "");
         }
         bindCountdownBadge(view, appt.getStatus(), appt.getAppointmentDate(), appt.getStartTime());
+        android.widget.ImageView ivRoom = view.findViewById(R.id.iv_appt_detail_room);
+        TextView tvRoomType = view.findViewById(R.id.tv_appt_detail_room_type);
+        TextView tvRoomCode = view.findViewById(R.id.tv_appt_detail_room_code);
+        TextView tvRoomArea = view.findViewById(R.id.tv_appt_detail_room_area);
         if (appt.getRoom() != null) {
             if (tvRoomTitle != null && appt.getRoom().getTitle() != null) tvRoomTitle.setText(appt.getRoom().getTitle());
             if (tvAddress != null && appt.getRoom().getAddress() != null) tvAddress.setText(appt.getRoom().getAddress());
@@ -164,6 +160,72 @@ public class AppointmentDetailFragment extends Fragment {
                 long p = (long) appt.getRoom().getPrice();
                 tvPrice.setText(NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(p) + "đ");
             }
+            if (tvRoomCode != null && appt.getRoom().getId() > 0) {
+                tvRoomCode.setText("#AVR-" + appt.getRoom().getId());
+                tvRoomCode.setVisibility(View.VISIBLE);
+            }
+            if (tvRoomType != null) {
+                String rs = appt.getRoom().getRoomStatus();
+                tvRoomType.setText(rs != null && !rs.isEmpty()
+                        ? com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(rs) : "Phòng trọ");
+            }
+            if (tvRoomArea != null) tvRoomArea.setVisibility(View.GONE);
+            if (ivRoom != null && appt.getRoom().getThumbnailUrl() != null && !appt.getRoom().getThumbnailUrl().isEmpty()) {
+                com.bumptech.glide.Glide.with(this)
+                        .load(appt.getRoom().getThumbnailUrl())
+                        .placeholder(R.drawable.student_img_room_1)
+                        .centerCrop()
+                        .into(ivRoom);
+            }
+        }
+        View noteLayout = view.findViewById(R.id.layout_appt_host_note);
+        TextView tvNoteLabel = view.findViewById(R.id.tv_appt_note_label);
+        TextView tvNoteBody = view.findViewById(R.id.tv_appt_note_body);
+        if (noteLayout != null && tvNoteBody != null) {
+            String note = appt.getRejectionReason() != null && !appt.getRejectionReason().trim().isEmpty()
+                    ? appt.getRejectionReason().trim()
+                    : (appt.getCancellationReason() != null && !appt.getCancellationReason().trim().isEmpty()
+                    ? appt.getCancellationReason().trim()
+                    : (appt.getStudentNote() != null ? appt.getStudentNote().trim() : ""));
+            if (!note.isEmpty()) {
+                if (tvNoteLabel != null) {
+                    tvNoteLabel.setText(appt.getRejectionReason() != null && !appt.getRejectionReason().trim().isEmpty()
+                            ? "📢 Lý do từ chủ trọ:"
+                            : (appt.getCancellationReason() != null && !appt.getCancellationReason().trim().isEmpty()
+                            ? "📢 Lý do hủy:" : "📝 Lời nhắn của bạn:"));
+                }
+                tvNoteBody.setText(note);
+                noteLayout.setVisibility(View.VISIBLE);
+            } else {
+                noteLayout.setVisibility(View.GONE);
+            }
+        }
+        TextView btnReschedule = view.findViewById(R.id.btn_reschedule_appt_detail);
+        TextView btnWriteReview = view.findViewById(R.id.btn_write_review_appt_detail);
+        String stUpper = appt.getStatus() != null ? appt.getStatus().toUpperCase(Locale.ROOT) : "";
+        boolean canReschedule = "PENDING".equals(stUpper) || "CONFIRMED".equals(stUpper);
+        boolean canReview = "COMPLETED".equals(stUpper);
+        if (btnReschedule != null) {
+            btnReschedule.setVisibility(canReschedule ? View.VISIBLE : View.GONE);
+            btnReschedule.setOnClickListener(v -> {
+                Bundle args = new Bundle();
+                args.putLong("appointment_id", appt.getId());
+                args.putSerializable("appointment_data", appt);
+                Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_changeAppointment, args);
+            });
+        }
+        if (btnWriteReview != null) {
+            btnWriteReview.setVisibility(canReview ? View.VISIBLE : View.GONE);
+            btnWriteReview.setOnClickListener(v -> {
+                if (appt.getRoom() == null || appt.getRoom().getId() <= 0) {
+                    Toast.makeText(requireContext(), "Không tìm thấy thông tin phòng", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Bundle args = new Bundle();
+                args.putLong("room_id", appt.getRoom().getId());
+                if (appt.getRoom().getTitle() != null) args.putString("room_title", appt.getRoom().getTitle());
+                Navigation.findNavController(v).navigate(R.id.action_appointmentDetail_to_writeReview, args);
+            });
         }
         TextView tvLandlordName = view.findViewById(R.id.tv_appt_landlord_name);
         TextView tvLandlordSub = view.findViewById(R.id.tv_appt_landlord_sub);

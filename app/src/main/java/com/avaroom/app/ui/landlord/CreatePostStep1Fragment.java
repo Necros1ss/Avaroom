@@ -373,13 +373,30 @@ public class CreatePostStep1Fragment extends Fragment {
             Toast.makeText(requireContext(), "Giá thuê và diện tích phải lớn hơn 0", Toast.LENGTH_SHORT).show();
             return null;
         }
-        String[] parts = fullAddress.split(",");
-        String province = parts.length >= 2 ? parts[parts.length - 1].trim() : "TP. Hồ Chí Minh";
-        String district = parts.length >= 2 ? parts[parts.length - 2].trim() : "Khác";
+        String[] rawParts = fullAddress.split(",");
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (String p : rawParts) {
+            String trimmed = p.trim();
+            if (!trimmed.isEmpty()) parts.add(trimmed);
+        }
+        String streetAddress;
+        String district;
+        String province = "TP. Hồ Chí Minh";
+        if (parts.size() >= 3) {
+            province = parts.get(parts.size() - 1);
+            district = parts.get(parts.size() - 2);
+            streetAddress = android.text.TextUtils.join(", ", parts.subList(0, parts.size() - 2));
+        } else if (parts.size() == 2) {
+            streetAddress = parts.get(0);
+            district = parts.get(1);
+        } else {
+            streetAddress = fullAddress.trim();
+            district = "Khác";
+        }
 
         Bundle args = new Bundle();
         args.putString("title", title);
-        args.putString("street_address", fullAddress);
+        args.putString("street_address", streetAddress);
         args.putString("district", district);
         args.putString("province", province);
         args.putLong("price", price);

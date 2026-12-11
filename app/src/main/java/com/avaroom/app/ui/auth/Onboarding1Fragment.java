@@ -30,6 +30,11 @@ public class Onboarding1Fragment extends Fragment {
         binding.btnNextOnboarding.setOnClickListener(v -> {
             Navigation.findNavController(v).navigate(R.id.action_onboarding1_to_onboarding2);
         });
+
+        binding.btnSkipOnboarding.setOnClickListener(v -> {
+            com.avaroom.app.utils.TokenManager.markOnboardingSeen(requireContext());
+            Navigation.findNavController(v).navigate(R.id.action_global_to_loginFragment);
+        });
     }
 
     @Override

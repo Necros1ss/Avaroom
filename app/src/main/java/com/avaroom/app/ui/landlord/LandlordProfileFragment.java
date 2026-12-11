@@ -70,7 +70,7 @@ public class LandlordProfileFragment extends Fragment {
 
         View menuLogout = view.findViewById(R.id.menu_landlord_logout);
         if (menuLogout != null) {
-            menuLogout.setOnClickListener(v -> TokenManager.logout(requireActivity()));
+            menuLogout.setOnClickListener(v -> TokenManager.confirmAndLogout(this));
         }
 
         View menuPrivacy = view.findViewById(R.id.menu_landlord_privacy);
@@ -218,7 +218,7 @@ public class LandlordProfileFragment extends Fragment {
                         if (tvFeaturedTitle != null) tvFeaturedTitle.setText(top.getTitle());
                         if (tvFeaturedMeta != null) {
                             String price = NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(top.getPrice());
-                            tvFeaturedMeta.setText(price + " đ/tháng • " + (top.getStatus() != null ? top.getStatus() : ""));
+                            tvFeaturedMeta.setText(price + " đ/tháng • " + com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(top.getStatus()));
                         }
                         if (ivFeaturedRoom != null && top.getThumbnailUrl() != null) {
                             Glide.with(LandlordProfileFragment.this).load(top.getThumbnailUrl()).centerCrop().into(ivFeaturedRoom);

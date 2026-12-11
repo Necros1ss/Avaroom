@@ -148,7 +148,15 @@ public class RoomDetailFragment extends Fragment {
     private void bindRoomData(RoomResponse room) {
         if (binding == null || room == null) return;
 
-        // Tiêu đề & Địa chỉ
+        // Tiêu đề & Địa chỉ & Mã phòng
+        if (binding.tvDetailRoomCode != null) {
+            if (room.getId() > 0) {
+                binding.tvDetailRoomCode.setText("#AVR-" + room.getId());
+                binding.tvDetailRoomCode.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvDetailRoomCode.setVisibility(View.GONE);
+            }
+        }
         if (binding.tvDetailTitle != null) {
             binding.tvDetailTitle.setText(room.getTitle());
         }
@@ -177,7 +185,11 @@ public class RoomDetailFragment extends Fragment {
             binding.tvDetailInternet.setText(formatFee(numFmt, room.getInternetCost(), "Miễn phí"));
         }
         if (binding.tvDetailParking != null) {
-            binding.tvDetailParking.setText(formatFee(numFmt, room.getParkingFee(), "Miễn phí"));
+            Long parkFee = room.getParkingFee();
+            binding.tvDetailParking.setText(formatFee(numFmt, parkFee, "Miễn phí"));
+            if (binding.tvDetailParkingUnit != null) {
+                binding.tvDetailParkingUnit.setVisibility(parkFee != null && parkFee > 0 ? View.VISIBLE : View.GONE);
+            }
         }
 
         // Diện tích
@@ -192,17 +204,16 @@ public class RoomDetailFragment extends Fragment {
                     average, room.getReviewCount()));
         }
 
-        // Loại phòng
+        // Loại phòng & Trạng thái
+        String formattedType = com.avaroom.app.utils.RoomActionHelper.formatRoomType(room.getRoomType());
         if (binding.tvDetailType != null && room.getRoomType() != null) {
-            String typeName = room.getRoomType();
-            switch (room.getRoomType()) {
-                case "PRIVATE_ROOM": typeName = "Phòng riêng"; break;
-                case "MINI_APARTMENT": typeName = "Chung cư mini"; break;
-                case "WHOLE_HOUSE": typeName = "Nhà nguyên căn"; break;
-                case "DORMITORY": typeName = "Ký túc xá"; break;
-                case "SHARED_ROOM": typeName = "Phòng ở ghép"; break;
-            }
-            binding.tvDetailType.setText(typeName);
+            binding.tvDetailType.setText(formattedType);
+        }
+        if (binding.tvDetailSpecType != null) {
+            binding.tvDetailSpecType.setText(formattedType);
+        }
+        if (binding.tvDetailSpecStatus != null) {
+            binding.tvDetailSpecStatus.setText(com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(room.getStatus()));
         }
 
         // Thông tin chủ trọ
@@ -249,6 +260,10 @@ public class RoomDetailFragment extends Fragment {
 
         // Danh sách ảnh gallery (ẩn slot thừa thay vì lặp lại ảnh đầu)
         List<String> images = room.getImageUrls();
+        int totalPhotos = (images != null && !images.isEmpty()) ? images.size() : 1;
+        if (binding.tvDetailPhotoCount != null) {
+            binding.tvDetailPhotoCount.setText("1 / " + totalPhotos);
+        }
         ImageView[] galleryViews = {binding.ivGallery0, binding.ivGallery1, binding.ivGallery2, binding.ivGallery3, binding.ivGallery4};
         View[] thumbCards = {binding.cardThumb0, binding.cardThumb1, binding.cardThumb2, binding.cardThumb3, binding.cardThumb4};
         if (images != null && !images.isEmpty()) {
@@ -338,19 +353,23 @@ public class RoomDetailFragment extends Fragment {
         }
 
         // Chỉ đường Google Maps
+        View.OnClickListener directionsListener = v -> {
+            if (currentRoom == null) {
+                Toast.makeText(requireContext(), "Đang tải thông tin phòng trọ...", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            com.avaroom.app.utils.RoomActionHelper.openGoogleMapsDirections(
+                    requireContext(),
+                    currentRoom.getLatitude(),
+                    currentRoom.getLongitude(),
+                    currentRoom.getAddress()
+            );
+        };
         if (binding.btnDirectionsRoom != null) {
-            binding.btnDirectionsRoom.setOnClickListener(v -> {
-                if (currentRoom == null) {
-                    Toast.makeText(requireContext(), "Đang tải thông tin phòng trọ...", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                com.avaroom.app.utils.RoomActionHelper.openGoogleMapsDirections(
-                        requireContext(),
-                        currentRoom.getLatitude(),
-                        currentRoom.getLongitude(),
-                        currentRoom.getAddress()
-                );
-            });
+            binding.btnDirectionsRoom.setOnClickListener(directionsListener);
+        }
+        if (binding.btnMapDirectionsOverlay != null) {
+            binding.btnMapDirectionsOverlay.setOnClickListener(directionsListener);
         }
 
         // Gọi chủ trọ
@@ -506,7 +525,12 @@ public class RoomDetailFragment extends Fragment {
                                     : null;
                             args.putString("partner_name", landlordName != null && !landlordName.isEmpty() ? landlordName : "Chủ trọ");
                             args.putString("partner_phone", landlordPhone != null ? landlordPhone : "");
+                            args.putLong("room_id", currentRoom.getId());
                             args.putString("room_title", currentRoom.getTitle() != null ? currentRoom.getTitle() : "");
+                            args.putString("room_price", currentRoom.getFormattedPrice());
+                            args.putString("room_area", currentRoom.getFormattedArea());
+                            args.putString("room_address", currentRoom.getAddress() != null ? currentRoom.getAddress() : "");
+                            args.putString("room_thumbnail", currentRoom.getThumbnailUrl() != null ? currentRoom.getThumbnailUrl() : "");
                             androidx.navigation.NavController nav = Navigation.findNavController(requireView());
                             if (nav.getCurrentDestination() != null
                                     && nav.getCurrentDestination().getAction(R.id.action_roomDetail_to_chat) != null) {

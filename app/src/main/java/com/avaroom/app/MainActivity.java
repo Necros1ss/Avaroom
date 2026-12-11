@@ -97,7 +97,12 @@ public class MainActivity extends AppCompatActivity {
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_auth);
         if (navHostFragment != null) {
-            navHostFragment.getNavController();
+            androidx.navigation.NavController navController = navHostFragment.getNavController();
+            if (TokenManager.hasSeenOnboarding(this)) {
+                androidx.navigation.NavGraph graph = navController.getNavInflater().inflate(R.navigation.nav_graph_auth);
+                graph.setStartDestination(R.id.loginFragment);
+                navController.setGraph(graph);
+            }
         }
     }
 

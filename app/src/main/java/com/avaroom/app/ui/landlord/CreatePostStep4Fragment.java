@@ -53,12 +53,19 @@ public class CreatePostStep4Fragment extends Fragment {
     private void bindPreview(@Nullable Bundle args) {
         if (args == null || binding == null) return;
         binding.tvPreviewTitle.setText(args.getString("title", ""));
-        binding.tvPreviewAddress.setText(args.getString("street_address", ""));
+        String street = args.getString("street_address", "");
+        String dist = args.getString("district", "");
+        String prov = args.getString("province", "");
+        java.util.List<String> addrParts = new java.util.ArrayList<>();
+        if (street != null && !street.trim().isEmpty()) addrParts.add(street.trim());
+        if (dist != null && !dist.trim().isEmpty() && !"Khác".equalsIgnoreCase(dist.trim())) addrParts.add(dist.trim());
+        if (prov != null && !prov.trim().isEmpty()) addrParts.add(prov.trim());
+        binding.tvPreviewAddress.setText(android.text.TextUtils.join(", ", addrParts));
         long price = args.getLong("price", 0);
         String formattedPrice = NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(price) + " đ";
         binding.tvPreviewPrice.setText(formattedPrice);
         double area = args.getDouble("area_sqm", 0);
-        String roomTypeLabel = formatRoomTypeLabel(args.getString("room_type", ""));
+        String roomTypeLabel = com.avaroom.app.utils.RoomActionHelper.formatRoomType(args.getString("room_type", ""));
         binding.tvPreviewBadge.setText(area + " m² • " + roomTypeLabel);
 
         java.util.ArrayList<String> uris = args.getStringArrayList("image_uris");
@@ -68,6 +75,9 @@ public class CreatePostStep4Fragment extends Fragment {
         }
         if (binding.tvPreviewArea != null) {
             binding.tvPreviewArea.setText(area + " m²");
+        }
+        if (binding.tvPreviewRoomType != null) {
+            binding.tvPreviewRoomType.setText(roomTypeLabel);
         }
         if (binding.tvPreviewDeposit != null) {
             long deposit = args.getLong("deposit", -1L);
@@ -79,7 +89,7 @@ public class CreatePostStep4Fragment extends Fragment {
             }
         }
         if (binding.tvPreviewFloor != null) {
-            binding.tvPreviewFloor.setText(roomTypeLabel);
+            binding.tvPreviewFloor.setText(dist != null && !dist.trim().isEmpty() ? dist : "TP. Hồ Chí Minh");
         }
     }
 

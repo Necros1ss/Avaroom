@@ -140,10 +140,14 @@ public class LandlordMessageAdapter extends RecyclerView.Adapter<LandlordMessage
         holder.layoutReceived.setVisibility(isMine ? View.GONE : View.VISIBLE);
 
         if (isMine) {
+            bindMedia(holder.layoutMediaSent, holder.ivMediaSent, holder.tvVideoSent, msg);
             holder.tvSent.setText(content);
+            holder.tvSent.setVisibility(content.isEmpty() ? View.GONE : View.VISIBLE);
             bindSentStatus(holder.tvSentStatus, msg, timeStr);
         } else {
+            bindMedia(holder.layoutMediaReceived, holder.ivMediaReceived, holder.tvVideoReceived, msg);
             holder.tvReceived.setText(content);
+            holder.tvReceived.setVisibility(content.isEmpty() ? View.GONE : View.VISIBLE);
             if (holder.tvReceivedMeta != null) {
                 if (!timeStr.isEmpty()) {
                     holder.tvReceivedMeta.setText(timeStr);
@@ -178,19 +182,59 @@ public class LandlordMessageAdapter extends RecyclerView.Adapter<LandlordMessage
         tvStatus.setVisibility(View.VISIBLE);
     }
 
+    private void bindMedia(@Nullable View container,
+                           @Nullable android.widget.ImageView iv,
+                           @Nullable TextView videoBadge,
+                           @NonNull Map<String, Object> msg) {
+        if (container == null || iv == null) return;
+        String type = msg.get("message_type") != null ? String.valueOf(msg.get("message_type")) : "TEXT";
+        String rawUrl = msg.get("media_url") != null ? String.valueOf(msg.get("media_url")) : "";
+        String url = com.avaroom.app.data.remote.RetrofitClient.resolveMediaUrl(rawUrl);
+        if (("IMAGE".equalsIgnoreCase(type) || "VIDEO".equalsIgnoreCase(type)) && url != null && !url.isEmpty()) {
+            container.setVisibility(View.VISIBLE);
+            boolean isVideo = "VIDEO".equalsIgnoreCase(type);
+            if (videoBadge != null) videoBadge.setVisibility(isVideo ? View.VISIBLE : View.GONE);
+            com.bumptech.glide.Glide.with(iv.getContext())
+                    .load(url)
+                    .centerCrop()
+                    .into(iv);
+            container.setOnClickListener(v -> {
+                try {
+                    android.content.Intent intent = new android.content.Intent(
+                            android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                    intent.setDataAndType(android.net.Uri.parse(url), isVideo ? "video/*" : "image/*");
+                    v.getContext().startActivity(intent);
+                } catch (Exception ignored) {
+                    v.getContext().startActivity(new android.content.Intent(
+                            android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                }
+            });
+        } else {
+            container.setVisibility(View.GONE);
+            container.setOnClickListener(null);
+        }
+    }
+
     @Override
     public int getItemCount() {
         return items.size();
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final View layoutReceived, layoutSent;
-        final TextView tvReceived, tvSent, tvReceivedMeta, tvSentStatus;
+        final View layoutReceived, layoutSent, layoutMediaReceived, layoutMediaSent;
+        final TextView tvReceived, tvSent, tvReceivedMeta, tvSentStatus, tvVideoReceived, tvVideoSent;
+        final android.widget.ImageView ivMediaReceived, ivMediaSent;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             layoutReceived = itemView.findViewById(R.id.layout_msg_received);
             layoutSent = itemView.findViewById(R.id.layout_msg_sent);
+            layoutMediaReceived = itemView.findViewById(R.id.layout_media_received);
+            layoutMediaSent = itemView.findViewById(R.id.layout_media_sent);
+            ivMediaReceived = itemView.findViewById(R.id.iv_msg_media_received);
+            ivMediaSent = itemView.findViewById(R.id.iv_msg_media_sent);
+            tvVideoReceived = itemView.findViewById(R.id.tv_video_badge_received);
+            tvVideoSent = itemView.findViewById(R.id.tv_video_badge_sent);
             tvReceived = itemView.findViewById(R.id.tv_msg_received);
             tvSent = itemView.findViewById(R.id.tv_msg_sent);
             tvReceivedMeta = itemView.findViewById(R.id.tv_msg_received_meta);

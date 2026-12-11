@@ -150,3 +150,30 @@ dependencies {
 if (file("google-services.json").exists()) {
     apply plugin: 'com.google.gms.google-services'
 }
+
+// Tự động map port local (adb reverse) cho mọi thiết bị/emulator đang kết nối khi build debug
+tasks.register('adbReverseDebug') {
+    doLast {
+        def adb = android.adbExecutable
+        if (adb == null || !adb.exists()) return
+        def out = new ByteArrayOutputStream()
+        exec {
+            commandLine adb.absolutePath, 'devices'
+            standardOutput = out
+            ignoreExitValue = true
+        }
+        out.toString().readLines().drop(1).each { line ->
+            def parts = line.trim().split(/\s+/)
+            if (parts.length >= 2 && parts[1] == 'device') {
+                exec {
+                    commandLine adb.absolutePath, '-s', parts[0], 'reverse', "tcp:${devPort}", "tcp:${devPort}"
+                    ignoreExitValue = true
+                }
+            }
+        }
+    }
+}
+
+tasks.matching { it.name == 'preDebugBuild' }.configureEach {
+    dependsOn('adbReverseDebug')
+}

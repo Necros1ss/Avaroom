@@ -178,7 +178,12 @@ public class StudentEkycFragment extends Fragment {
                             binding.tvStudentName.setText(fullName);
                             binding.tvPersonalName.setText(fullName.toUpperCase(java.util.Locale.getDefault()));
                         }
-                        binding.tvPersonalEmail.setText(valueOrPlaceholder(stringValue(data.get("email"))));
+                        String email = stringValue(data.get("email"));
+                        if (email.isEmpty()) {
+                            String cached = TokenManager.getUserEmail(requireContext());
+                            email = cached != null ? cached.trim() : "";
+                        }
+                        binding.tvPersonalEmail.setText(valueOrPlaceholder(email));
                         binding.tvPersonalPhone.setText(valueOrPlaceholder(stringValue(data.get("phone_number"))));
 
                         Object rawProfile = data.get("studentProfile");
@@ -188,6 +193,15 @@ public class StudentEkycFragment extends Fragment {
                                 ? "" : stringValue(studentProfile.get("academic_year"));
                         String studentCode = studentProfile == null
                                 ? "" : stringValue(studentProfile.get("student_code"));
+
+                        binding.tvEkycStep1Desc.setText(email.isEmpty()
+                                ? "Tài khoản sinh viên đã xác thực"
+                                : email + " • Tài khoản đã xác thực");
+                        binding.tvEkycStep2Desc.setText(studentCode.isEmpty()
+                                ? "Chụp ảnh mặt trước thẻ sinh viên để hoàn tất xác thực."
+                                : "Thẻ sinh viên MSSV " + studentCode
+                                + (academicYear.isEmpty() ? "" : " • Khóa " + academicYear)
+                                + " đã được ghi nhận.");
 
                         binding.tvStudentSchool.setText(academicYear.isEmpty()
                                 ? "Thông tin học tập chưa cập nhật"

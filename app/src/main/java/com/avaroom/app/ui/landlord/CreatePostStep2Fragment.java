@@ -29,9 +29,13 @@ public class CreatePostStep2Fragment extends Fragment {
         CheckBox cbFridge = view.findViewById(R.id.cb_amenity_fridge);
         CheckBox cbWasher = view.findViewById(R.id.cb_amenity_washer);
         CheckBox cbSecurity = view.findViewById(R.id.cb_amenity_security);
+        CheckBox cbWifi = view.findViewById(R.id.cb_amenity_wifi);
+        CheckBox cbPrivateBath = view.findViewById(R.id.cb_amenity_private_bath);
+        CheckBox cbKitchen = view.findViewById(R.id.cb_amenity_kitchen);
+        CheckBox cbParking = view.findViewById(R.id.cb_amenity_parking);
         TextView tvCount = view.findViewById(R.id.tv_amenity_count);
 
-        CheckBox[] boxes = {cbAc, cbFridge, cbWasher, cbSecurity};
+        CheckBox[] boxes = {cbAc, cbFridge, cbWasher, cbSecurity, cbWifi, cbPrivateBath, cbKitchen, cbParking};
         Runnable updateCount = () -> {
             int count = 0;
             for (CheckBox cb : boxes) {
@@ -52,15 +56,27 @@ public class CreatePostStep2Fragment extends Fragment {
                 boolean hasFridge = cbFridge != null && cbFridge.isChecked();
                 boolean hasWasher = cbWasher != null && cbWasher.isChecked();
                 boolean hasSecurity = cbSecurity != null && cbSecurity.isChecked();
+                boolean hasWifi = cbWifi != null && cbWifi.isChecked();
+                boolean hasPrivateBath = cbPrivateBath != null && cbPrivateBath.isChecked();
+                boolean hasKitchen = cbKitchen != null && cbKitchen.isChecked();
+                boolean hasParking = cbParking != null && cbParking.isChecked();
 
+                args.putBoolean("has_wifi", hasWifi);
                 args.putBoolean("has_ac", hasAc);
+                args.putBoolean("has_parking", hasParking);
+                args.putBoolean("has_private_bathroom", hasPrivateBath);
+                args.putBoolean("has_kitchen", hasKitchen);
                 args.putBoolean("has_security", hasSecurity);
 
                 List<String> notes = new ArrayList<>();
+                if (hasWifi) notes.add("WiFi");
                 if (hasAc) notes.add("Điều hòa");
+                if (hasPrivateBath) notes.add("WC riêng");
+                if (hasKitchen) notes.add("Khu bếp");
+                if (hasParking) notes.add("Chỗ để xe");
                 if (hasFridge) notes.add("Tủ lạnh 2 cánh");
                 if (hasWasher) notes.add("Máy giặt");
-                if (hasSecurity) notes.add("Khóa vân tay 24/7");
+                if (hasSecurity) notes.add("An ninh 24/7");
                 args.putString("description", notes.isEmpty() ? "" : "Tiện nghi: " + String.join(", ", notes));
 
                 Navigation.findNavController(v).navigate(R.id.action_step2_to_step3, args);

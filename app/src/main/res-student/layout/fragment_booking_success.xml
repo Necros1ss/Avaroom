@@ -36,7 +36,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Booking Confirmation"
+            android:text="Đặt lịch thành công"
             android:textColor="@color/student_success_text_dark"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -199,7 +199,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
                                 android:layout_weight="1"
-                                android:text="#AVR-TOUR-90412"
+                                android:text="#AVR-TOUR"
                                 android:textColor="@color/student_success_text_dark"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -251,7 +251,7 @@
                                     android:id="@+id/tv_success_room_title"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Studio ban công Tạ Quang Bửu"
+                                    android:text="Phòng trọ"
                                     android:textColor="@color/student_success_text_dark"
                                     android:textSize="13sp"
                                     android:textStyle="bold" />
@@ -260,7 +260,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="4.2 tr/tháng"
+                                    android:text="--"
                                     android:textColor="@color/student_booking_accent_red"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
@@ -269,7 +269,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
-                                    android:text="📍 Ngõ 40 Tạ Quang Bửu, Q. Hai Bà Trưng"
+                                    android:text=""
                                     android:textColor="@color/student_success_text_muted"
                                     android:textSize="10sp"
                                     android:maxLines="1"
@@ -311,7 +311,7 @@
                                     android:id="@+id/tv_success_time"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="16:30 • Thứ Tư, 14/10/2026"
+                                    android:text="--:--"
                                     android:textColor="@color/student_success_text_dark"
                                     android:textSize="18sp"
                                     android:textStyle="bold" />
@@ -355,7 +355,7 @@
                                         android:id="@+id/tv_success_landlord_name"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Cô Ánh Tuyết"
+                                        android:text="Chủ trọ"
                                         android:textColor="@color/student_success_text_dark"
                                         android:textSize="13sp"
                                         android:textStyle="bold" />
@@ -370,7 +370,7 @@
                                     android:id="@+id/tv_success_landlord_phone"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Chủ trọ • 0912 345 678"
+                                    android:text="Chủ trọ"
                                     android:textColor="@color/student_success_text_muted"
                                     android:textSize="12sp" />
                             </LinearLayout>

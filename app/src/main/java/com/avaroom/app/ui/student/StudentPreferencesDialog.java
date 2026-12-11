@@ -1,10 +1,12 @@
 package com.avaroom.app.ui.student;
 
-import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -14,30 +16,38 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.avaroom.app.R;
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.remote.RetrofitClient;
 import com.avaroom.app.utils.RoomActionHelper;
 import com.avaroom.app.utils.TokenManager;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Dialog cài đặt nhu cầu tìm trọ cho hệ thống Gợi ý (GET/PUT /api/student/preferences).
+ * BottomSheet bộ lọc Đề xuất & lưu nhu cầu tìm trọ (GET/PUT /api/student/preferences).
  */
 public final class StudentPreferencesDialog {
+
+    public interface OnRecommendFilterListener {
+        void onApply(float minArea, @Nullable String roomCategory);
+        void onResetToLatest();
+    }
 
     public static final String[] HABIT_PRESETS = {
             "Ngủ sớm",
@@ -61,24 +71,140 @@ public final class StudentPreferencesDialog {
     private StudentPreferencesDialog() {}
 
     public static void show(@NonNull Fragment fragment, @Nullable Runnable onSaved) {
+        show(fragment, 0f, new OnRecommendFilterListener() {
+            @Override
+            public void onApply(float minArea, @Nullable String roomCategory) {
+                if (onSaved != null) onSaved.run();
+            }
+
+            @Override
+            public void onResetToLatest() {}
+        });
+    }
+
+    public static void show(@NonNull Fragment fragment,
+                            float initialMinArea,
+                            @Nullable OnRecommendFilterListener listener) {
         Context ctx = fragment.getContext();
         if (ctx == null || !fragment.isAdded()) return;
         String token = TokenManager.getToken(ctx);
         if (token == null || token.isEmpty()) {
-            Toast.makeText(ctx, "Vui lòng đăng nhập để cài đặt nhu cầu tìm trọ", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Vui lòng đăng nhập để dùng bộ lọc Đề xuất", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * d);
+
+        BottomSheetDialog dialog = new BottomSheetDialog(ctx);
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(ContextCompat.getColor(ctx, R.color.bg_white));
+        root.setPadding(pad, pad, pad, pad);
+
+        // Header
+        TextView tvHeader = new TextView(ctx);
+        tvHeader.setText("✨ Bộ lọc Đề xuất");
+        tvHeader.setTextColor(ContextCompat.getColor(ctx, R.color.primary_black));
+        tvHeader.setTextSize(17f);
+        tvHeader.setTypeface(null, Typeface.BOLD);
+        root.addView(tvHeader);
+
+        TextView tvSub = new TextView(ctx);
+        tvSub.setText("Điều chỉnh tiêu chí để hệ thống xếp hạng Top 25 phòng phù hợp nhất");
+        tvSub.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        tvSub.setTextSize(12f);
+        tvSub.setPadding(0, Math.round(2 * d), 0, Math.round(10 * d));
+        root.addView(tvSub);
+
         ScrollView scrollView = new ScrollView(ctx);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(420 * d));
+        scrollView.setLayoutParams(scrollLp);
+
         LinearLayout layout = new LinearLayout(ctx);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(48, 28, 48, 16);
         scrollView.addView(layout);
+        root.addView(scrollView);
 
-        TextView tvUni = new TextView(ctx);
-        tvUni.setText("Trường đại học ưu tiên");
-        layout.addView(tvUni);
+        // 1. Loại phòng trọ: Tất cả / Phòng chủ trọ / Ở ghép
+        addSectionTitle(ctx, layout, "Loại phòng trọ", d);
+        String[] catLabels = {"Tất cả", "Phòng chủ trọ", "Ở ghép"};
+        ChipGroup cgCategory = addSingleChoiceChips(ctx, layout, catLabels, 0);
 
+        String[] landlordTypeKeys = {"", "PRIVATE_ROOM", "MINI_APARTMENT", "DORMITORY", "WHOLE_HOUSE"};
+        String[] landlordTypeLabels = {"Mọi loại chủ trọ", "Phòng trọ riêng", "Chung cư mini", "Ký túc xá", "Nhà nguyên căn"};
+        ChipGroup cgLandlordTypes = addSingleChoiceChips(ctx, layout, landlordTypeLabels, 0);
+        cgLandlordTypes.setVisibility(View.GONE);
+
+        cgCategory.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int idx = getSelectedChipIndex(group);
+            cgLandlordTypes.setVisibility(idx == 1 ? View.VISIBLE : View.GONE);
+        });
+
+        // 2. Giới tính
+        addSectionTitle(ctx, layout, "Giới tính", d);
+        String[] genderKeys = {"ANY", "MALE", "FEMALE"};
+        String[] genderLabels = {"Không yêu cầu", "Nam", "Nữ"};
+        ChipGroup cgGender = addSingleChoiceChips(ctx, layout, genderLabels, 0);
+
+        // 3. Giá tiền
+        addSectionTitle(ctx, layout, "Giá tiền (VNĐ/tháng)", d);
+        String[] priceLabels = {"< 2.5 triệu", "2.5 – 4 triệu", "> 4 triệu"};
+        ChipGroup cgPrice = addSingleChoiceChips(ctx, layout, priceLabels, -1);
+
+        LinearLayout priceRow = new LinearLayout(ctx);
+        priceRow.setOrientation(LinearLayout.HORIZONTAL);
+        priceRow.setPadding(0, Math.round(6 * d), 0, 0);
+        EditText etMin = new EditText(ctx);
+        etMin.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        etMin.setHint("Tối thiểu (đ)");
+        etMin.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etMin.setTextSize(13f);
+        EditText etMax = new EditText(ctx);
+        LinearLayout.LayoutParams maxLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        maxLp.setMarginStart(Math.round(8 * d));
+        etMax.setLayoutParams(maxLp);
+        etMax.setHint("Tối đa (đ)");
+        etMax.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etMax.setTextSize(13f);
+        priceRow.addView(etMin);
+        priceRow.addView(etMax);
+        layout.addView(priceRow);
+
+        cgPrice.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int idx = getSelectedChipIndex(group);
+            if (idx == 0) {
+                etMin.setText("");
+                etMax.setText("2500000");
+            } else if (idx == 1) {
+                etMin.setText("2500000");
+                etMax.setText("4000000");
+            } else if (idx == 2) {
+                etMin.setText("4000000");
+                etMax.setText("");
+            }
+        });
+
+        // 4. Diện tích tối thiểu
+        addSectionTitle(ctx, layout, "Diện tích tối thiểu", d);
+        float[] areaValues = {0f, 15f, 20f, 25f, 30f};
+        String[] areaLabels = {"Bất kỳ", "≥ 15 m²", "≥ 20 m²", "≥ 25 m²", "≥ 30 m²"};
+        int initAreaIdx = 0;
+        for (int i = 0; i < areaValues.length; i++) {
+            if (Math.abs(areaValues[i] - initialMinArea) < 0.1f) {
+                initAreaIdx = i;
+                break;
+            }
+        }
+        ChipGroup cgArea = addSingleChoiceChips(ctx, layout, areaLabels, initAreaIdx);
+
+        // 5. Tiện ích
+        addSectionTitle(ctx, layout, "Tiện ích", d);
+        ChipGroup cgAmenities = addMultiChoiceChips(ctx, layout, AMENITY_PRESETS);
+
+        // 6. Khu vực & Trường ĐH ưu tiên
+        addSectionTitle(ctx, layout, "Trường đại học & Bán kính (km)", d);
         Spinner spUni = new Spinner(ctx);
         List<String> uniNames = new ArrayList<>();
         List<Long> uniIds = new ArrayList<>();
@@ -88,75 +214,15 @@ public final class StudentPreferencesDialog {
         spUni.setAdapter(uniAdapter);
         layout.addView(spUni);
 
-        TextView tvBudget = new TextView(ctx);
-        tvBudget.setText("Ngân sách (VNĐ/tháng)");
-        tvBudget.setPadding(0, 20, 0, 4);
-        layout.addView(tvBudget);
-
-        EditText etMin = new EditText(ctx);
-        etMin.setHint("Tối thiểu (VD: 1500000)");
-        etMin.setInputType(InputType.TYPE_CLASS_NUMBER);
-        layout.addView(etMin);
-
-        EditText etMax = new EditText(ctx);
-        etMax.setHint("Tối đa (VD: 4500000)");
-        etMax.setInputType(InputType.TYPE_CLASS_NUMBER);
-        layout.addView(etMax);
-
-        TextView tvDist = new TextView(ctx);
-        tvDist.setText("Bán kính tối đa (km)");
-        tvDist.setPadding(0, 20, 0, 4);
-        layout.addView(tvDist);
-
         EditText etDist = new EditText(ctx);
-        etDist.setHint("VD: 5");
+        etDist.setHint("Bán kính tối đa (VD: 5 km)");
         etDist.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         etDist.setText("5");
+        etDist.setTextSize(13f);
         layout.addView(etDist);
 
-        TextView tvType = new TextView(ctx);
-        tvType.setText("Loại phòng ưu tiên");
-        tvType.setPadding(0, 20, 0, 4);
-        layout.addView(tvType);
-
-        String[] typeKeys = {"", "PRIVATE_ROOM", "MINI_APARTMENT", "DORMITORY", "SHARED_ROOM", "WHOLE_HOUSE"};
-        String[] typeLabels = {"Tất cả loại phòng", "Phòng trọ riêng", "Chung cư mini", "Ký túc xá", "Ở ghép", "Nhà nguyên căn"};
-        Spinner spType = new Spinner(ctx);
-        spType.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, typeLabels));
-        layout.addView(spType);
-
-        TextView tvGender = new TextView(ctx);
-        tvGender.setText("Giới tính ở ghép (nếu tìm ở ghép / KTX)");
-        tvGender.setPadding(0, 20, 0, 4);
-        layout.addView(tvGender);
-
-        String[] genderKeys = {"ANY", "MALE", "FEMALE"};
-        String[] genderLabels = {"Không yêu cầu", "Nam", "Nữ"};
-        Spinner spGender = new Spinner(ctx);
-        spGender.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, genderLabels));
-        layout.addView(spGender);
-
-        TextView tvDistricts = new TextView(ctx);
-        tvDistricts.setText("Khu vực / Quận ưu tiên");
-        tvDistricts.setPadding(0, 20, 0, 4);
-        layout.addView(tvDistricts);
-        List<CheckBox> districtBoxes = addCheckBoxGroup(ctx, layout, DISTRICT_PRESETS);
-
-        TextView tvAmenities = new TextView(ctx);
-        tvAmenities.setText("Tiện nghi mong muốn");
-        tvAmenities.setPadding(0, 20, 0, 4);
-        layout.addView(tvAmenities);
-        List<CheckBox> amenityBoxes = addCheckBoxGroup(ctx, layout, AMENITY_PRESETS);
-
-        TextView tvHabits = new TextView(ctx);
-        tvHabits.setText("Thói quen sinh hoạt");
-        tvHabits.setPadding(0, 20, 0, 4);
-        layout.addView(tvHabits);
-        List<CheckBox> habitBoxes = addCheckBoxGroup(ctx, layout, HABIT_PRESETS);
-
-        EditText etCustomHabits = new EditText(ctx);
-        etCustomHabits.setHint("Thói quen khác (phân tách bằng dấu phẩy)");
-        layout.addView(etCustomHabits);
+        addSectionTitle(ctx, layout, "Khu vực / Quận ưu tiên", d);
+        ChipGroup cgDistricts = addMultiChoiceChips(ctx, layout, DISTRICT_PRESETS);
 
         final long[] savedUniId = {-1L};
         Runnable applySavedUniSelection = () -> {
@@ -175,7 +241,7 @@ public final class StudentPreferencesDialog {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<List<Map<String, Object>>>> call,
                                            @NonNull Response<ApiResponse<List<Map<String, Object>>>> response) {
-                        if (!fragment.isAdded()) return;
+                        if (!fragment.isAdded() || !dialog.isShowing()) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                             for (Map<String, Object> u : response.body().getData()) {
                                 long id = RoomActionHelper.parseLongId(u.get("id"));
@@ -199,46 +265,62 @@ public final class StudentPreferencesDialog {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                        if (!fragment.isAdded()) return;
+                        if (!fragment.isAdded() || !dialog.isShowing()) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                            Map<String, Object> d = response.body().getData();
-                            if (d.get("budget_min") instanceof Number) {
-                                etMin.setText(String.valueOf(((Number) d.get("budget_min")).longValue()));
+                            Map<String, Object> pref = response.body().getData();
+                            if (pref.get("budget_min") instanceof Number) {
+                                etMin.setText(String.valueOf(((Number) pref.get("budget_min")).longValue()));
                             }
-                            if (d.get("budget_max") instanceof Number) {
-                                etMax.setText(String.valueOf(((Number) d.get("budget_max")).longValue()));
+                            if (pref.get("budget_max") instanceof Number) {
+                                etMax.setText(String.valueOf(((Number) pref.get("budget_max")).longValue()));
                             }
-                            if (d.get("max_distance_km") instanceof Number) {
-                                etDist.setText(String.valueOf(((Number) d.get("max_distance_km")).doubleValue()));
+                            if (pref.get("max_distance_km") instanceof Number) {
+                                etDist.setText(String.valueOf(((Number) pref.get("max_distance_km")).doubleValue()));
                             }
-                            long uniId = RoomActionHelper.parseLongId(d.get("university_id"));
+                            if (pref.get("min_area") instanceof Number) {
+                                float savedArea = ((Number) pref.get("min_area")).floatValue();
+                                for (int i = 0; i < areaValues.length; i++) {
+                                    if (Math.abs(areaValues[i] - savedArea) < 0.5f) {
+                                        selectChipAt(cgArea, i);
+                                        break;
+                                    }
+                                }
+                            }
+                            long uniId = RoomActionHelper.parseLongId(pref.get("university_id"));
                             if (uniId > 0) {
                                 savedUniId[0] = uniId;
                                 applySavedUniSelection.run();
                             }
-                            Object rawTypes = d.get("preferred_room_types");
+                            Object rawTypes = pref.get("preferred_room_types");
                             if (rawTypes instanceof List && !((List<?>) rawTypes).isEmpty()) {
                                 String firstType = String.valueOf(((List<?>) rawTypes).get(0));
-                                for (int i = 0; i < typeKeys.length; i++) {
-                                    if (typeKeys[i].equals(firstType)) {
-                                        spType.setSelection(i);
-                                        break;
+                                if ("SHARED_ROOM".equals(firstType)) {
+                                    selectChipAt(cgCategory, 2);
+                                } else {
+                                    selectChipAt(cgCategory, 1);
+                                    for (int i = 0; i < landlordTypeKeys.length; i++) {
+                                        if (landlordTypeKeys[i].equals(firstType)) {
+                                            selectChipAt(cgLandlordTypes, i);
+                                            break;
+                                        }
                                     }
                                 }
+                            } else if (Boolean.TRUE.equals(pref.get("need_roommate"))) {
+                                selectChipAt(cgCategory, 2);
                             }
-                            Object rawGender = d.get("preferred_roommate_gender");
+
+                            Object rawGender = pref.get("preferred_roommate_gender");
                             if (rawGender != null) {
                                 String g = String.valueOf(rawGender).toUpperCase(Locale.ROOT);
                                 for (int i = 0; i < genderKeys.length; i++) {
                                     if (genderKeys[i].equals(g)) {
-                                        spGender.setSelection(i);
+                                        selectChipAt(cgGender, i);
                                         break;
                                     }
                                 }
                             }
-                            applyCheckedList(districtBoxes, d.get("preferred_districts"), null);
-                            applyCheckedList(amenityBoxes, d.get("desired_amenities"), null);
-                            applyCheckedList(habitBoxes, d.get("habits"), etCustomHabits);
+                            applyCheckedChips(cgDistricts, pref.get("preferred_districts"));
+                            applyCheckedChips(cgAmenities, pref.get("desired_amenities"));
                         }
                     }
 
@@ -246,122 +328,206 @@ public final class StudentPreferencesDialog {
                     public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
                 });
 
-        new AlertDialog.Builder(ctx)
-                .setTitle("Cài đặt nhu cầu tìm trọ")
-                .setView(scrollView)
-                .setPositiveButton("Lưu nhu cầu", (dialog, which) -> {
-                    Map<String, Object> body = new HashMap<>();
-                    int uniPos = spUni.getSelectedItemPosition();
-                    if (uniPos >= 0 && uniPos < uniIds.size() && uniIds.get(uniPos) > 0) {
-                        body.put("university_id", uniIds.get(uniPos));
-                    } else if (savedUniId[0] > 0 && uniIds.size() == 1) {
-                        body.put("university_id", savedUniId[0]);
-                    } else {
-                        body.put("university_id", null);
-                    }
-                    String minStr = etMin.getText().toString().trim();
-                    String maxStr = etMax.getText().toString().trim();
-                    String distStr = etDist.getText().toString().trim();
-                    if (!minStr.isEmpty()) {
-                        try { body.put("budget_min", Long.parseLong(minStr)); } catch (NumberFormatException ignored) {}
-                    }
-                    if (!maxStr.isEmpty()) {
-                        try { body.put("budget_max", Long.parseLong(maxStr)); } catch (NumberFormatException ignored) {}
-                    }
-                    if (!distStr.isEmpty()) {
-                        try {
-                            double dist = Math.max(0.5, Math.min(50.0, Double.parseDouble(distStr)));
-                            body.put("max_distance_km", dist);
-                        } catch (NumberFormatException ignored) {}
-                    }
-                    String selectedType = typeKeys[spType.getSelectedItemPosition()];
-                    body.put("preferred_room_types", selectedType.isEmpty()
-                            ? Collections.emptyList()
-                            : Collections.singletonList(selectedType));
-                    body.put("need_roommate", "SHARED_ROOM".equals(selectedType) || "DORMITORY".equals(selectedType));
-                    body.put("preferred_roommate_gender", genderKeys[spGender.getSelectedItemPosition()]);
-                    body.put("preferred_districts", collectChecked(districtBoxes, null));
-                    body.put("desired_amenities", collectChecked(amenityBoxes, null));
-                    body.put("habits", collectChecked(habitBoxes, etCustomHabits));
+        // Bottom buttons
+        LinearLayout actions = new LinearLayout(ctx);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setPadding(0, Math.round(12 * d), 0, 0);
 
-                    RetrofitClient.getApiService().updateStudentPreferences(token, body)
-                            .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
-                                @Override
-                                public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
-                                                       @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                                    if (!fragment.isAdded()) return;
-                                    if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                                        Toast.makeText(fragment.requireContext(), "Đã lưu nhu cầu tìm trọ!", Toast.LENGTH_SHORT).show();
-                                        if (onSaved != null) onSaved.run();
-                                    } else {
-                                        Toast.makeText(fragment.requireContext(), "Lưu thất bại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                                    }
-                                }
+        TextView btnReset = new TextView(ctx);
+        LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(0, Math.round(44 * d), 1f);
+        resetLp.setMarginEnd(Math.round(8 * d));
+        btnReset.setLayoutParams(resetLp);
+        btnReset.setBackgroundResource(R.drawable.bg_input_field);
+        btnReset.setGravity(Gravity.CENTER);
+        btnReset.setText("Mới nhất");
+        btnReset.setTextColor(ContextCompat.getColor(ctx, R.color.primary_black));
+        btnReset.setTextSize(13.5f);
+        btnReset.setTypeface(null, Typeface.BOLD);
+        btnReset.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (listener != null) listener.onResetToLatest();
+        });
 
-                                @Override
-                                public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
-                                    if (!fragment.isAdded()) return;
-                                    Toast.makeText(fragment.requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                                }
-                            });
-                })
-                .setNegativeButton("Đóng", null)
-                .show();
+        TextView btnApply = new TextView(ctx);
+        LinearLayout.LayoutParams applyLp = new LinearLayout.LayoutParams(0, Math.round(44 * d), 1.4f);
+        btnApply.setLayoutParams(applyLp);
+        btnApply.setBackgroundResource(R.drawable.bg_button_primary);
+        btnApply.setGravity(Gravity.CENTER);
+        btnApply.setText("Áp dụng đề xuất");
+        btnApply.setTextColor(ContextCompat.getColor(ctx, R.color.bg_white));
+        btnApply.setTextSize(13.5f);
+        btnApply.setTypeface(null, Typeface.BOLD);
+        btnApply.setOnClickListener(v -> {
+            Map<String, Object> body = new HashMap<>();
+            int uniPos = spUni.getSelectedItemPosition();
+            if (uniPos >= 0 && uniPos < uniIds.size() && uniIds.get(uniPos) > 0) {
+                body.put("university_id", uniIds.get(uniPos));
+            } else if (savedUniId[0] > 0 && uniIds.size() == 1) {
+                body.put("university_id", savedUniId[0]);
+            } else {
+                body.put("university_id", null);
+            }
+
+            String minStr = etMin.getText().toString().trim();
+            String maxStr = etMax.getText().toString().trim();
+            String distStr = etDist.getText().toString().trim();
+            if (!minStr.isEmpty()) {
+                try { body.put("budget_min", Long.parseLong(minStr)); } catch (NumberFormatException ignored) {}
+            }
+            if (!maxStr.isEmpty()) {
+                try { body.put("budget_max", Long.parseLong(maxStr)); } catch (NumberFormatException ignored) {}
+            }
+            if (!distStr.isEmpty()) {
+                try {
+                    double dist = Math.max(0.5, Math.min(50.0, Double.parseDouble(distStr)));
+                    body.put("max_distance_km", dist);
+                } catch (NumberFormatException ignored) {}
+            }
+
+            int catIdx = getSelectedChipIndex(cgCategory);
+            String roomCategory = null;
+            if (catIdx == 2) {
+                roomCategory = "SHARED_ROOM";
+                body.put("preferred_room_types", Collections.singletonList("SHARED_ROOM"));
+                body.put("need_roommate", true);
+            } else if (catIdx == 1) {
+                roomCategory = "LANDLORD";
+                int typeIdx = Math.max(0, getSelectedChipIndex(cgLandlordTypes));
+                String subType = landlordTypeKeys[typeIdx];
+                body.put("preferred_room_types", subType.isEmpty()
+                        ? Collections.emptyList()
+                        : Collections.singletonList(subType));
+                body.put("need_roommate", false);
+            } else {
+                body.put("preferred_room_types", Collections.emptyList());
+                body.put("need_roommate", false);
+            }
+
+            int genderIdx = Math.max(0, getSelectedChipIndex(cgGender));
+            body.put("preferred_roommate_gender", genderKeys[genderIdx]);
+
+            int areaIdx = Math.max(0, getSelectedChipIndex(cgArea));
+            float minArea = areaValues[areaIdx];
+            if (minArea > 0f) {
+                body.put("min_area", minArea);
+            }
+
+            body.put("preferred_districts", collectCheckedChips(cgDistricts));
+            body.put("desired_amenities", collectCheckedChips(cgAmenities));
+
+            final String finalCategory = roomCategory;
+            btnApply.setEnabled(false);
+            RetrofitClient.getApiService().updateStudentPreferences(token, body)
+                    .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                        @Override
+                        public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                               @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                            if (!fragment.isAdded()) return;
+                            btnApply.setEnabled(true);
+                            if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                                dialog.dismiss();
+                                if (listener != null) listener.onApply(minArea, finalCategory);
+                            } else {
+                                Toast.makeText(fragment.requireContext(), "Lưu bộ lọc thất bại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                            if (!fragment.isAdded()) return;
+                            btnApply.setEnabled(true);
+                            Toast.makeText(fragment.requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+        });
+
+        actions.addView(btnReset);
+        actions.addView(btnApply);
+        root.addView(actions);
+
+        dialog.setContentView(root);
+        dialog.show();
     }
 
-    private static List<CheckBox> addCheckBoxGroup(Context ctx, LinearLayout parent, String[] labels) {
-        List<CheckBox> boxes = new ArrayList<>();
+    private static void addSectionTitle(Context ctx, LinearLayout parent, String title, float d) {
+        TextView tv = new TextView(ctx);
+        tv.setText(title);
+        tv.setTextColor(ContextCompat.getColor(ctx, R.color.primary_black));
+        tv.setTextSize(13f);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setPadding(0, Math.round(12 * d), 0, Math.round(4 * d));
+        parent.addView(tv);
+    }
+
+    private static ChipGroup addSingleChoiceChips(Context ctx, LinearLayout parent, String[] labels, int defaultIndex) {
+        ChipGroup cg = new ChipGroup(ctx);
+        cg.setSingleSelection(true);
+        cg.setSelectionRequired(defaultIndex >= 0);
+        for (int i = 0; i < labels.length; i++) {
+            Chip chip = new Chip(ctx);
+            chip.setId(View.generateViewId());
+            chip.setText(labels[i]);
+            chip.setCheckable(true);
+            chip.setChecked(i == defaultIndex);
+            cg.addView(chip);
+        }
+        parent.addView(cg);
+        return cg;
+    }
+
+    private static ChipGroup addMultiChoiceChips(Context ctx, LinearLayout parent, String[] labels) {
+        ChipGroup cg = new ChipGroup(ctx);
         for (String label : labels) {
-            CheckBox cb = new CheckBox(ctx);
-            cb.setText(label);
-            parent.addView(cb);
-            boxes.add(cb);
+            Chip chip = new Chip(ctx);
+            chip.setId(View.generateViewId());
+            chip.setText(label);
+            chip.setCheckable(true);
+            cg.addView(chip);
         }
-        return boxes;
+        parent.addView(cg);
+        return cg;
     }
 
-    private static void applyCheckedList(List<CheckBox> boxes, @Nullable Object rawList, @Nullable EditText customInput) {
-        if (!(rawList instanceof List)) return;
-        Set<String> presetLower = new LinkedHashSet<>();
-        for (CheckBox cb : boxes) {
-            presetLower.add(cb.getText().toString().trim().toLowerCase(Locale.ROOT));
+    private static int getSelectedChipIndex(ChipGroup group) {
+        int checkedId = group.getCheckedChipId();
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (group.getChildAt(i).getId() == checkedId) return i;
         }
-        List<String> extras = new ArrayList<>();
+        return -1;
+    }
+
+    private static void selectChipAt(ChipGroup group, int index) {
+        if (index >= 0 && index < group.getChildCount()) {
+            View child = group.getChildAt(index);
+            if (child instanceof Chip) ((Chip) child).setChecked(true);
+        }
+    }
+
+    private static void applyCheckedChips(ChipGroup group, @Nullable Object rawList) {
+        if (!(rawList instanceof List)) return;
         for (Object item : (List<?>) rawList) {
             if (item == null) continue;
-            String val = String.valueOf(item).trim();
-            if (val.isEmpty()) continue;
-            String lower = val.toLowerCase(Locale.ROOT);
-            boolean matched = false;
-            for (CheckBox cb : boxes) {
-                if (cb.getText().toString().trim().toLowerCase(Locale.ROOT).equals(lower)) {
-                    cb.setChecked(true);
-                    matched = true;
+            String lower = String.valueOf(item).trim().toLowerCase(Locale.ROOT);
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child instanceof Chip) {
+                    Chip chip = (Chip) child;
+                    if (chip.getText().toString().trim().toLowerCase(Locale.ROOT).equals(lower)) {
+                        chip.setChecked(true);
+                    }
                 }
             }
-            if (!matched && customInput != null && !presetLower.contains(lower)) {
-                extras.add(val);
-            }
-        }
-        if (customInput != null && !extras.isEmpty()) {
-            customInput.setText(android.text.TextUtils.join(", ", extras));
         }
     }
 
-    private static List<String> collectChecked(List<CheckBox> boxes, @Nullable EditText customInput) {
-        Set<String> result = new LinkedHashSet<>();
-        for (CheckBox cb : boxes) {
-            if (cb.isChecked()) result.add(cb.getText().toString().trim());
-        }
-        if (customInput != null && customInput.getText() != null) {
-            String raw = customInput.getText().toString().trim();
-            if (!raw.isEmpty()) {
-                for (String part : raw.split(",")) {
-                    String trimmed = part.trim();
-                    if (!trimmed.isEmpty()) result.add(trimmed);
-                }
+    private static List<String> collectCheckedChips(ChipGroup group) {
+        List<String> list = new ArrayList<>();
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof Chip && ((Chip) child).isChecked()) {
+                list.add(((Chip) child).getText().toString().trim());
             }
         }
-        return new ArrayList<>(result);
+        return list;
     }
 }

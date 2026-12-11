@@ -100,5 +100,11 @@
         android:name="com.avaroom.app.ui.ekyc.EkycFragment"
         android:label="Xác thực CCCD" />
 
+    <action
+        android:id="@+id/action_global_to_loginFragment"
+        app:destination="@id/loginFragment"
+        app:popUpTo="@id/nav_graph_auth"
+        app:popUpToInclusive="true" />
+
 </navigation>
 

@@ -114,6 +114,17 @@ public class LandlordConversationAdapter extends RecyclerView.Adapter<LandlordCo
                 ? String.valueOf(partner.get("full_name")) : fallbackName;
         holder.tvName.setText(name);
 
+        Map<String, Object> room = conv.get("room") instanceof Map ? (Map<String, Object>) conv.get("room") : null;
+        if (room != null && (room.get("title") != null || room.get("id") != null)) {
+            String roomTitle = room.get("title") != null ? String.valueOf(room.get("title")).trim() : "";
+            long roomId = RoomActionHelper.parseLongId(room.get("id"));
+            String label = !roomTitle.isEmpty() ? "🏠 " + roomTitle : "🏠 Phòng #AVR-" + roomId;
+            holder.tvRoomTag.setText(label);
+            holder.tvRoomTag.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvRoomTag.setVisibility(View.GONE);
+        }
+
         String content = "Chưa có tin nhắn";
         if (lastMsg != null && lastMsg.get("content") != null) {
             String rawContent = String.valueOf(lastMsg.get("content"));
@@ -154,11 +165,12 @@ public class LandlordConversationAdapter extends RecyclerView.Adapter<LandlordCo
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView tvName, tvTime, tvLastMsg, tvUnread;
+        final TextView tvName, tvRoomTag, tvTime, tvLastMsg, tvUnread;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             tvName = itemView.findViewById(R.id.tv_conv_name);
+            tvRoomTag = itemView.findViewById(R.id.tv_conv_room_tag);
             tvTime = itemView.findViewById(R.id.tv_conv_time);
             tvLastMsg = itemView.findViewById(R.id.tv_conv_last_msg);
             tvUnread = itemView.findViewById(R.id.tv_conv_unread);

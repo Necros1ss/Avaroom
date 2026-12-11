@@ -34,13 +34,15 @@ public class ChatFragment extends Fragment {
         long conversationId = -1L;
         String partnerPhone = "";
         if (getArguments() != null) {
-            conversationId = getArguments().getLong("conversation_id", -1L);
-            partnerPhone = getArguments().getString("partner_phone", "");
-            String partnerName = getArguments().getString("partner_name", "Chủ trọ");
-            String roomTitle = getArguments().getString("room_title", "");
+            Bundle args = getArguments();
+            conversationId = args.getLong("conversation_id", -1L);
+            partnerPhone = args.getString("partner_phone", "");
+            String partnerName = args.getString("partner_name", "Chủ trọ");
+            String roomTitle = args.getString("room_title", "");
             binding.tvChatPartnerName.setText(partnerName);
             binding.tvChatRoomInfo.setText(roomTitle.isEmpty() ? "AVAROOM" : roomTitle);
             binding.etChatInput.setHint("Nhập tin nhắn cho " + partnerName + "...");
+            bindRoomBanner(args);
         }
 
         LandlordMessageAdapter adapter = new LandlordMessageAdapter();
@@ -51,7 +53,54 @@ public class ChatFragment extends Fragment {
 
         chatHelper = new ChatRoomHelper(this, conversationId, binding.rvMessages, adapter, binding.etChatInput);
         chatHelper.bindCallButton(binding.btnCallChat, partnerPhone);
+        chatHelper.bindRoomHeader(view, getArguments(), com.avaroom.app.R.id.action_chat_to_roomDetail);
+        chatHelper.bindAttachButton(view.findViewById(com.avaroom.app.R.id.btn_attach_media));
         binding.btnSendChat.setOnClickListener(v -> chatHelper.sendMessage());
+    }
+
+    private void bindRoomBanner(@NonNull Bundle args) {
+        long roomId = args.getLong("room_id", -1L);
+        String roomTitle = args.getString("room_title", "");
+        String roomPrice = args.getString("room_price", "");
+        String roomArea = args.getString("room_area", "");
+        String roomAddress = args.getString("room_address", "");
+        String roomThumb = args.getString("room_thumbnail", "");
+
+        if (roomTitle.isEmpty() && roomId <= 0) {
+            binding.layoutChatRoomBanner.setVisibility(View.GONE);
+            return;
+        }
+        // Chỉ hiện banner khi có thông tin phòng cơ bản từ RoomDetail
+        if (roomPrice.isEmpty() && roomAddress.isEmpty() && roomThumb.isEmpty()) {
+            binding.layoutChatRoomBanner.setVisibility(View.GONE);
+            return;
+        }
+
+        binding.layoutChatRoomBanner.setVisibility(View.VISIBLE);
+        binding.tvChatRoomBannerTitle.setText(roomTitle);
+        String meta = roomPrice;
+        if (!roomArea.isEmpty() && !"N/A".equals(roomArea)) {
+            meta = meta.isEmpty() ? roomArea : (meta + " • " + roomArea);
+        }
+        binding.tvChatRoomBannerMeta.setText(meta);
+        binding.tvChatRoomBannerMeta.setVisibility(meta.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.tvChatRoomBannerAddress.setText(roomAddress.isEmpty() ? "" : "📍 " + roomAddress);
+        binding.tvChatRoomBannerAddress.setVisibility(roomAddress.isEmpty() ? View.GONE : View.VISIBLE);
+
+        if (!roomThumb.isEmpty()) {
+            com.bumptech.glide.Glide.with(this)
+                    .load(roomThumb)
+                    .placeholder(com.avaroom.app.R.drawable.student_img_room_1)
+                    .centerCrop()
+                    .into(binding.ivChatRoomThumb);
+        }
+
+        binding.layoutChatRoomBanner.setOnClickListener(v -> {
+            if (roomId <= 0) return;
+            Bundle detailArgs = new Bundle();
+            detailArgs.putLong("room_id", roomId);
+            Navigation.findNavController(v).navigate(com.avaroom.app.R.id.action_chat_to_roomDetail, detailArgs);
+        });
     }
 
     @Override

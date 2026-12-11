@@ -460,8 +460,12 @@
 
                     <!-- Menu 2: Bộ lọc đẩy tin phòng tự động -->
                     <LinearLayout
+                        android:id="@+id/menu_auto_filter"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="14dp">
@@ -495,9 +499,10 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tv_auto_filter_subtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Bán kính &lt; 2km ĐH Bách Khoa • Dưới 3.000.000đ"
+                                android:text="Chạm để thiết lập tiêu chí gợi ý phòng"
                                 android:textColor="@color/student_text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>

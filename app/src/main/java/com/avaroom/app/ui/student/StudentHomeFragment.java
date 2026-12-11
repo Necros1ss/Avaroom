@@ -42,6 +42,8 @@ public class StudentHomeFragment extends Fragment {
     private boolean isLoading = false;
     private boolean hasMorePages = true;
     private boolean isAiMode = false;
+    private float recommendMinArea = 0f;
+    private String recommendCategory = null;
 
     @Nullable
     @Override
@@ -232,11 +234,9 @@ public class StudentHomeFragment extends Fragment {
                     Navigation.findNavController(v).navigate(R.id.action_home_to_ekyc));
         }
 
-        // Cài đặt nhu cầu tìm trọ cho AI Gợi ý
+        // Cài đặt nhu cầu tìm trọ cho Đề xuất
         if (binding.tvLocationSub != null) {
-            binding.tvLocationSub.setOnClickListener(v -> StudentPreferencesDialog.show(this, () -> {
-                if (isAiMode) loadRecommendedRooms();
-            }));
+            binding.tvLocationSub.setOnClickListener(v -> openRecommendFilterSheet());
         }
 
         // Tìm bạn ở ghép
@@ -245,29 +245,44 @@ public class StudentHomeFragment extends Fragment {
                     Navigation.findNavController(v).navigate(R.id.action_home_to_roommateFeed));
         }
 
-        // Gợi ý phòng phù hợp
+        // Đề xuất phòng phù hợp (mở BottomSheet bộ lọc)
         if (binding.btnAiRecommend != null) {
-            binding.btnAiRecommend.setOnClickListener(v -> {
-                isAiMode = !isAiMode;
-                if (isAiMode) {
-                    binding.btnAiRecommend.setText("📋 Mới nhất");
-                    if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("✨ Top 25 phòng gợi ý cho bạn");
-                    loadRecommendedRooms();
-                } else {
-                    binding.btnAiRecommend.setText("✨ Gợi ý cho bạn");
-                    if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("Bài đăng mới nhất hôm nay");
-                    loadRooms(true);
-                }
-            });
+            binding.btnAiRecommend.setOnClickListener(v -> openRecommendFilterSheet());
         }
+    }
+
+    private void openRecommendFilterSheet() {
+        StudentPreferencesDialog.show(this, recommendMinArea, new StudentPreferencesDialog.OnRecommendFilterListener() {
+            @Override
+            public void onApply(float minArea, @Nullable String roomCategory) {
+                if (!isAdded() || binding == null) return;
+                recommendMinArea = minArea;
+                recommendCategory = roomCategory;
+                isAiMode = true;
+                if (binding.btnAiRecommend != null) binding.btnAiRecommend.setText("✨ Đề xuất ✓");
+                if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("✨ Top 25 đề xuất");
+                loadRecommendedRooms();
+            }
+
+            @Override
+            public void onResetToLatest() {
+                if (!isAdded() || binding == null) return;
+                recommendMinArea = 0f;
+                recommendCategory = null;
+                isAiMode = false;
+                if (binding.btnAiRecommend != null) binding.btnAiRecommend.setText("✨ Đề xuất");
+                if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("Bài đăng mới nhất");
+                loadRooms(true);
+            }
+        });
     }
 
     private void loadRecommendedRooms() {
         String token = TokenManager.getToken(requireContext());
         if (token == null || token.isEmpty()) {
-            Toast.makeText(requireContext(), "Vui lòng đăng nhập để xem gợi ý phòng", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Vui lòng đăng nhập để xem phòng đề xuất", Toast.LENGTH_SHORT).show();
             isAiMode = false;
-            binding.btnAiRecommend.setText("✨ Gợi ý cho bạn");
+            if (binding.btnAiRecommend != null) binding.btnAiRecommend.setText("✨ Đề xuất");
             return;
         }
         isLoading = true;
@@ -302,13 +317,14 @@ public class StudentHomeFragment extends Fragment {
                                     }
                                 }
                             }
-                            roomAdapter.setRooms(recRooms);
-                            boolean isEmpty = recRooms.isEmpty();
+                            List<RoomResponse> filtered = filterRecommendedRooms(recRooms, recommendMinArea, recommendCategory);
+                            roomAdapter.setRooms(filtered);
+                            boolean isEmpty = filtered.isEmpty();
                             binding.tvEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
                             binding.rvRoomList.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-                            if (isEmpty) binding.tvEmptyState.setText("Chưa có gợi ý phù hợp. Hãy xem thêm phòng!");
+                            if (isEmpty) binding.tvEmptyState.setText("Chưa có phòng đề xuất phù hợp với bộ lọc.");
                         } else {
-                            Toast.makeText(requireContext(), "Không thể tải gợi ý AI (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(requireContext(), "Không thể tải danh sách đề xuất (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                         }
                     }
 
@@ -318,9 +334,22 @@ public class StudentHomeFragment extends Fragment {
                         if (!isAdded() || binding == null) return;
                         binding.progressBarHome.setVisibility(View.GONE);
                         if (binding.swipeRefresh != null) binding.swipeRefresh.setRefreshing(false);
-                        Toast.makeText(requireContext(), "Lỗi kết nối gợi ý AI: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), "Lỗi kết nối danh sách đề xuất: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    public static List<RoomResponse> filterRecommendedRooms(List<RoomResponse> rooms, float minArea, @Nullable String roomCategory) {
+        List<RoomResponse> out = new java.util.ArrayList<>();
+        if (rooms == null) return out;
+        for (RoomResponse r : rooms) {
+            if (r == null) continue;
+            if (minArea > 0f && r.getArea() < minArea) continue;
+            if ("SHARED_ROOM".equals(roomCategory) && !"SHARED_ROOM".equals(r.getRoomType())) continue;
+            if ("LANDLORD".equals(roomCategory) && "SHARED_ROOM".equals(r.getRoomType())) continue;
+            out.add(r);
+        }
+        return out;
     }
 
     private void openSearchWithKeyword(View v) {

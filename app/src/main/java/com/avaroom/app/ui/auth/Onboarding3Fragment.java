@@ -28,11 +28,13 @@ public class Onboarding3Fragment extends Fragment {
 
         // Figma Prototype Connection 1: Button - Primary CTA: Register ==> Đăng ký - Avaroom (Warm Cream)
         binding.btnOnboardingRegister.setOnClickListener(v -> {
+            com.avaroom.app.utils.TokenManager.markOnboardingSeen(requireContext());
             Navigation.findNavController(v).navigate(R.id.action_onboarding3_to_registerFragment);
         });
 
         // Figma Prototype Connection 2: Button - Secondary CTA: Sign In ==> Đăng nhập - Avaroom (Warm Cream)
         binding.btnOnboardingLogin.setOnClickListener(v -> {
+            com.avaroom.app.utils.TokenManager.markOnboardingSeen(requireContext());
             Navigation.findNavController(v).navigate(R.id.action_onboarding3_to_loginFragment);
         });
     }

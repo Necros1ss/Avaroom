@@ -53,7 +53,7 @@
     <fragment
         android:id="@+id/bookingSuccessFragment"
         android:name="com.avaroom.app.ui.student.BookingSuccessFragment"
-        android:label="Booking Confirmation">
+        android:label="Đặt lịch thành công">
         <action android:id="@+id/action_bookingSuccess_to_home" app:destination="@id/studentHomeFragment" app:popUpTo="@id/studentHomeFragment" app:popUpToInclusive="true"/>
         <action android:id="@+id/action_bookingSuccess_to_appointments" app:destination="@id/appointmentsFragment" app:popUpTo="@id/studentHomeFragment" />
     </fragment>
@@ -97,7 +97,9 @@
     <fragment
         android:id="@+id/chatFragment"
         android:name="com.avaroom.app.ui.student.ChatFragment"
-        android:label="Chat" />
+        android:label="Chat">
+        <action android:id="@+id/action_chat_to_roomDetail" app:destination="@id/roomDetailFragment" />
+    </fragment>
 
     <!-- Thông Tin Chủ Trọ (Landlord Profile) -->
     <fragment
@@ -154,6 +156,7 @@
         <action android:id="@+id/action_appointments_to_roomDetail" app:destination="@id/roomDetailFragment" />
         <action android:id="@+id/action_appointments_to_appointmentDetail" app:destination="@id/appointmentDetailFragment" />
         <action android:id="@+id/action_appointments_to_changeAppointment" app:destination="@id/changeAppointmentFragment" />
+        <action android:id="@+id/action_appointments_to_writeReview" app:destination="@id/writeReviewFragment" />
         <action android:id="@+id/action_appointments_to_chat" app:destination="@id/chatFragment" />
     </fragment>
 
@@ -165,6 +168,8 @@
         <action android:id="@+id/action_appointmentDetail_to_roomDetail" app:destination="@id/roomDetailFragment" />
         <action android:id="@+id/action_appointmentDetail_to_map" app:destination="@id/mapFragment" />
         <action android:id="@+id/action_appointmentDetail_to_chat" app:destination="@id/chatFragment" />
+        <action android:id="@+id/action_appointmentDetail_to_changeAppointment" app:destination="@id/changeAppointmentFragment" />
+        <action android:id="@+id/action_appointmentDetail_to_writeReview" app:destination="@id/writeReviewFragment" />
     </fragment>
 
     <!-- Yêu cầu đổi lịch hẹn -->

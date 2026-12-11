@@ -91,9 +91,10 @@ public class WriteReviewFragment extends Fragment {
                             Toast.makeText(requireContext(), "Gửi đánh giá thành công", Toast.LENGTH_SHORT).show();
                             Navigation.findNavController(view).navigateUp();
                         } else {
-                            String message = response.code() == 409
+                            String fallback = response.code() == 409
                                     ? "Bạn đã đánh giá phòng này rồi"
                                     : "Không gửi được đánh giá (" + response.code() + ")";
+                            String message = com.avaroom.app.utils.RoomActionHelper.extractErrorMessage(response, fallback);
                             Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
                         }
                     }

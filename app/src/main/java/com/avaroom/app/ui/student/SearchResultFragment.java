@@ -35,6 +35,8 @@ public class SearchResultFragment extends Fragment {
     private FragmentSearchResultBinding binding;
     private RoomCardAdapter adapter;
     private final List<RoomResponse> currentRooms = new ArrayList<>();
+    private final Map<String, String> activeFilters = new HashMap<>();
+    private String universityNameLabel;
 
     @Nullable
     @Override
@@ -54,6 +56,8 @@ public class SearchResultFragment extends Fragment {
 
         setupRecyclerView();
         setupSortDropdown();
+        initFiltersFromArgs();
+        renderFilterChips();
         loadSearchResults();
     }
 
@@ -119,23 +123,125 @@ public class SearchResultFragment extends Fragment {
         });
     }
 
-    private void loadSearchResults() {
-        Map<String, String> filters = new HashMap<>();
-        filters.put("limit", "50");
+    private void initFiltersFromArgs() {
+        activeFilters.clear();
+        activeFilters.put("limit", "50");
+        universityNameLabel = null;
         Bundle args = getArguments();
         if (args != null) {
-            putIfPresent(filters, "keyword", args.getString("keyword"));
-            putIfPresent(filters, "min_price", args.getString("min_price"));
-            putIfPresent(filters, "max_price", args.getString("max_price"));
-            putIfPresent(filters, "room_type", args.getString("room_type"));
-            putIfPresent(filters, "university_id", args.getString("university_id"));
-            putIfPresent(filters, "radius_km", args.getString("radius_km"));
-            putIfPresent(filters, "amenities", args.getString("amenities"));
-            putIfPresent(filters, "has_wifi", args.getString("has_wifi"));
-            putIfPresent(filters, "has_kitchen", args.getString("has_kitchen"));
-            putIfPresent(filters, "has_parking", args.getString("has_parking"));
-            putIfPresent(filters, "has_security", args.getString("has_security"));
+            putIfPresent(activeFilters, "keyword", args.getString("keyword"));
+            putIfPresent(activeFilters, "min_price", args.getString("min_price"));
+            putIfPresent(activeFilters, "max_price", args.getString("max_price"));
+            putIfPresent(activeFilters, "room_type", args.getString("room_type"));
+            putIfPresent(activeFilters, "university_id", args.getString("university_id"));
+            putIfPresent(activeFilters, "radius_km", args.getString("radius_km"));
+            putIfPresent(activeFilters, "amenities", args.getString("amenities"));
+            putIfPresent(activeFilters, "has_wifi", args.getString("has_wifi"));
+            putIfPresent(activeFilters, "has_kitchen", args.getString("has_kitchen"));
+            putIfPresent(activeFilters, "has_parking", args.getString("has_parking"));
+            putIfPresent(activeFilters, "has_security", args.getString("has_security"));
+            universityNameLabel = args.getString("university_name");
         }
+    }
+
+    private void renderFilterChips() {
+        if (binding == null || !isAdded()) return;
+        binding.layoutActiveFilterChips.removeAllViews();
+
+        List<String[]> chips = new ArrayList<>(); // [key, label]
+        String kw = activeFilters.get("keyword");
+        if (kw != null) chips.add(new String[]{"keyword", "Từ khóa: " + kw});
+
+        String rt = activeFilters.get("room_type");
+        if (rt != null) chips.add(new String[]{"room_type", RoomActionHelper.formatRoomType(rt)});
+
+        String minP = activeFilters.get("min_price");
+        String maxP = activeFilters.get("max_price");
+        if (minP != null || maxP != null) {
+            String label = (minP != null ? formatMillion(minP) : "0") + " - " + (maxP != null ? formatMillion(maxP) : "Không giới hạn");
+            chips.add(new String[]{"price", label});
+        }
+
+        String rad = activeFilters.get("radius_km");
+        if (rad != null) {
+            chips.add(new String[]{"radius_km", "≤ " + rad + "km"});
+            binding.pillSearchRadius.setVisibility(View.VISIBLE);
+            binding.tvSearchRadiusBadge.setText("≤ " + rad + "km");
+        } else {
+            binding.pillSearchRadius.setVisibility(View.GONE);
+        }
+
+        if ("true".equalsIgnoreCase(activeFilters.get("has_wifi"))) chips.add(new String[]{"has_wifi", "WiFi"});
+        if ("true".equalsIgnoreCase(activeFilters.get("has_kitchen"))) chips.add(new String[]{"has_kitchen", "Có bếp"});
+        if ("true".equalsIgnoreCase(activeFilters.get("has_parking"))) chips.add(new String[]{"has_parking", "Giữ xe"});
+        if ("true".equalsIgnoreCase(activeFilters.get("has_security"))) chips.add(new String[]{"has_security", "An ninh 24/7"});
+        String am = activeFilters.get("amenities");
+        if (am != null) chips.add(new String[]{"amenities", am});
+        String uniId = activeFilters.get("university_id");
+        if (uniId != null) {
+            String uLabel = universityNameLabel != null && !universityNameLabel.trim().isEmpty()
+                    ? universityNameLabel.trim() : "Quanh trường đã chọn";
+            chips.add(new String[]{"university_id", uLabel});
+            binding.tvSearchSubtitle.setText("🎓 " + uLabel);
+        } else if (kw != null) {
+            binding.tvSearchSubtitle.setText("🔍 Tìm kiếm: " + kw);
+        } else {
+            binding.tvSearchSubtitle.setText("Danh sách phòng trọ phù hợp");
+        }
+
+        int count = chips.size();
+        if (count > 0) {
+            binding.tvFilterCountBadge.setText(String.valueOf(count));
+            binding.tvFilterCountBadge.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvFilterCountBadge.setVisibility(View.GONE);
+        }
+
+        float d = getResources().getDisplayMetrics().density;
+        int padH = (int) (10 * d);
+        int padV = (int) (6 * d);
+        int marginEnd = (int) (6 * d);
+        for (String[] chip : chips) {
+            android.widget.TextView tv = new android.widget.TextView(requireContext());
+            tv.setText(chip[1] + " ✕");
+            tv.setTextSize(11f);
+            tv.setTypeface(null, android.graphics.Typeface.BOLD);
+            tv.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.student_text_primary));
+            tv.setBackgroundResource(R.drawable.student_search_bg_filter_blue);
+            tv.setPadding(padH, padV, padH, padV);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(marginEnd);
+            tv.setLayoutParams(lp);
+            tv.setOnClickListener(v -> {
+                if ("price".equals(chip[0])) {
+                    activeFilters.remove("min_price");
+                    activeFilters.remove("max_price");
+                } else {
+                    activeFilters.remove(chip[0]);
+                }
+                renderFilterChips();
+                loadSearchResults();
+            });
+            binding.layoutActiveFilterChips.addView(tv);
+        }
+    }
+
+    private String formatMillion(String raw) {
+        try {
+            double val = Double.parseDouble(raw);
+            if (val >= 1_000_000) {
+                double m = val / 1_000_000.0;
+                return (m == Math.floor(m) ? String.valueOf((long) m) : String.format(java.util.Locale.US, "%.1f", m)) + "M";
+            }
+            return raw;
+        } catch (NumberFormatException e) {
+            return raw;
+        }
+    }
+
+    private void loadSearchResults() {
+        Map<String, String> filters = new HashMap<>(activeFilters);
 
         binding.progressSearch.setVisibility(View.VISIBLE);
         binding.tvEmptySearch.setVisibility(View.GONE);

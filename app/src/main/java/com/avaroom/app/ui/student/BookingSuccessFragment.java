@@ -89,7 +89,7 @@ public class BookingSuccessFragment extends Fragment {
             binding.tvSuccessAppointmentStatus.setBackgroundResource(R.drawable.student_success_bg_badge_green);
             binding.tvSuccessAppointmentStatus.setTextColor(0xFF047857);
         } else if ("REJECTED".equalsIgnoreCase(status) || "CANCELLED".equalsIgnoreCase(status)) {
-            binding.tvSuccessAppointmentStatus.setText("🔴 " + status);
+            binding.tvSuccessAppointmentStatus.setText("🔴 " + com.avaroom.app.utils.RoomActionHelper.formatAppointmentStatus(status));
             binding.tvSuccessAppointmentStatus.setBackgroundResource(R.drawable.student_bg_chip_red);
             binding.tvSuccessAppointmentStatus.setTextColor(0xFFB51822);
         } else {
@@ -168,20 +168,30 @@ public class BookingSuccessFragment extends Fragment {
         }
 
         if (landlordAvatar != null && !landlordAvatar.isEmpty()) {
+            binding.ivSuccessLandlordAvatar.setBackground(null);
+            binding.ivSuccessLandlordAvatar.setImageTintList(null);
+            binding.ivSuccessLandlordAvatar.setPadding(0, 0, 0, 0);
             Glide.with(this)
                     .load(landlordAvatar)
                     .placeholder(R.drawable.student_bg_chip_dark)
                     .centerCrop()
                     .into(binding.ivSuccessLandlordAvatar);
+        } else {
+            int pad = Math.round(7 * getResources().getDisplayMetrics().density);
+            binding.ivSuccessLandlordAvatar.setBackgroundResource(R.drawable.bg_pill_dark);
+            binding.ivSuccessLandlordAvatar.setImageResource(R.drawable.ic_nav_user);
+            binding.ivSuccessLandlordAvatar.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+            binding.ivSuccessLandlordAvatar.setPadding(pad, pad, pad, pad);
         }
 
         // Thời gian hẹn
         String dateStr = (appointmentData != null && appointmentData.getAppointmentDate() != null)
                 ? appointmentData.getAppointmentDate() : selectedDate;
-        String timeStr = (appointmentData != null && appointmentData.getStartTime() != null)
+        String rawTimeStr = (appointmentData != null && appointmentData.getStartTime() != null)
                 ? appointmentData.getStartTime() : selectedTime;
+        String timeStr = com.avaroom.app.utils.RoomActionHelper.formatShortTime(rawTimeStr);
 
-        if (dateStr != null && timeStr != null) {
+        if (dateStr != null && !timeStr.isEmpty()) {
             String formattedDateTime = formatDateTimeDisplay(dateStr, timeStr);
             binding.tvSuccessTime.setText(formattedDateTime);
             binding.tvStep3Time.setText(timeStr + " " + formatDateShort(dateStr));

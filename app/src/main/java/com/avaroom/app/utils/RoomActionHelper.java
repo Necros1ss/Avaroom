@@ -323,7 +323,7 @@ public final class RoomActionHelper {
         String token = TokenManager.getToken(context);
         if (token == null || token.isEmpty()) return;
 
-        RetrofitClient.getApiService().getSavedRooms(token, 1, 100)
+        RetrofitClient.getApiService().getSavedRooms(token, 1, 50)
                 .enqueue(new Callback<ApiResponse<List<com.avaroom.app.data.model.response.RoomResponse>>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<List<com.avaroom.app.data.model.response.RoomResponse>>> call,
@@ -422,5 +422,88 @@ public final class RoomActionHelper {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
                 });
+    }
+
+    public static String extractErrorMessage(@Nullable retrofit2.Response<?> response, @NonNull String fallback) {
+        if (response == null) return fallback;
+        try {
+            if (response.errorBody() != null) {
+                String raw = response.errorBody().string();
+                if (raw != null && !raw.trim().isEmpty()) {
+                    com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(raw).getAsJsonObject();
+                    String msg = json.has("message") && !json.get("message").isJsonNull()
+                            ? json.get("message").getAsString() : "";
+                    if (msg.trim().isEmpty() && json.has("error") && !json.get("error").isJsonNull()) {
+                        msg = json.get("error").getAsString();
+                    }
+                    if (!msg.trim().isEmpty()) return msg.trim();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return fallback;
+    }
+
+    @NonNull
+    public static String formatRoomStatus(@Nullable String status) {
+        if (status == null) return "Không rõ";
+        switch (status.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "AVAILABLE":
+                return "Còn phòng";
+            case "RENTED":
+                return "Đã cho thuê";
+            case "HIDDEN":
+                return "Đang ẩn";
+            default:
+                return status;
+        }
+    }
+
+    @NonNull
+    public static String formatRoomType(@Nullable String type) {
+        if (type == null) return "Phòng trọ";
+        switch (type.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "PRIVATE_ROOM":
+                return "Phòng trọ riêng";
+            case "MINI_APARTMENT":
+                return "Chung cư mini";
+            case "SHARED_ROOM":
+                return "Ở ghép";
+            case "DORMITORY":
+                return "Ký túc xá";
+            case "WHOLE_HOUSE":
+                return "Nhà nguyên căn";
+            default:
+                return type;
+        }
+    }
+
+    @NonNull
+    public static String formatAppointmentStatus(@Nullable String status) {
+        if (status == null) return "Không rõ";
+        switch (status.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "PENDING":
+                return "Chờ xác nhận";
+            case "CONFIRMED":
+                return "Đã xác nhận";
+            case "COMPLETED":
+                return "Đã hoàn thành";
+            case "CANCELLED":
+                return "Đã hủy";
+            case "REJECTED":
+                return "Từ chối";
+            default:
+                return status;
+        }
+    }
+
+    @NonNull
+    public static String formatShortTime(@Nullable String time) {
+        if (time == null) return "";
+        String t = time.trim();
+        if (t.length() >= 8 && t.charAt(2) == ':' && t.charAt(5) == ':') {
+            return t.substring(0, 5);
+        }
+        return t;
     }
 }

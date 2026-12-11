@@ -252,6 +252,39 @@ public class TokenManager {
         return false;
     }
 
+    private static final String APP_PREFS = "AvaroomAppPrefs";
+    private static final String KEY_HAS_SEEN_ONBOARDING = "has_seen_onboarding";
+
+    public static boolean hasSeenOnboarding(Context context) {
+        if (context == null) return false;
+        return context.getSharedPreferences(APP_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_HAS_SEEN_ONBOARDING, false);
+    }
+
+    public static void markOnboardingSeen(Context context) {
+        if (context == null) return;
+        context.getSharedPreferences(APP_PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_HAS_SEEN_ONBOARDING, true)
+                .apply();
+    }
+
+    /** Hiển thị hộp thoại xác nhận trước khi đăng xuất. */
+    public static void confirmAndLogout(@NonNull Fragment fragment) {
+        if (!fragment.isAdded()) return;
+        new AlertDialog.Builder(fragment.requireContext())
+                .setTitle("Đăng xuất")
+                .setMessage("Bạn có chắc muốn đăng xuất khỏi tài khoản hiện tại?")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Đăng xuất", (dialog, which) -> {
+                    if (fragment.getActivity() != null) {
+                        markOnboardingSeen(fragment.requireContext());
+                        logout(fragment.requireActivity());
+                    }
+                })
+                .show();
+    }
+
     /** Đưa người dùng về MainActivity với task mới (dùng khi 401 hoặc sai role). */
     public static void redirectToLogin(Context context) {
         if (context == null) return;

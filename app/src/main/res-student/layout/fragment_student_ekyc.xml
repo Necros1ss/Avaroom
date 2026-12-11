@@ -266,10 +266,11 @@
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <TextView
+                                android:id="@+id/tv_ekyc_step1_desc"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="tung.nt210892@sis.hust.edu.vn • Xác thực OTP 10/2023"
+                                android:text="Tài khoản email sinh viên"
                                 android:textColor="@color/student_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -332,10 +333,11 @@
                                     android:textSize="10sp" />
                             </LinearLayout>
                             <TextView
+                                android:id="@+id/tv_ekyc_step2_desc"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Thẻ sinh viên K66 &amp; Giấy xác nhận học tập kỳ 2023.2 được xác thực điện tử."
+                                android:text="Chụp ảnh thẻ sinh viên để xác thực cấp 2."
                                 android:textColor="@color/student_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>

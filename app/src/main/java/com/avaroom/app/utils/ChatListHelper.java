@@ -250,9 +250,12 @@ public final class ChatListHelper {
         List<Map<String, Object>> filtered = new ArrayList<>();
         for (Map<String, Object> conv : allConversations) {
             Map<String, Object> partner = conv.get("partner") instanceof Map ? (Map<String, Object>) conv.get("partner") : null;
+            Map<String, Object> room = conv.get("room") instanceof Map ? (Map<String, Object>) conv.get("room") : null;
             String name = partner != null && partner.get("full_name") != null
                     ? String.valueOf(partner.get("full_name")).toLowerCase() : "";
-            if (name.contains(searchQuery)) filtered.add(conv);
+            String roomTitle = room != null && room.get("title") != null
+                    ? String.valueOf(room.get("title")).toLowerCase() : "";
+            if (name.contains(searchQuery) || roomTitle.contains(searchQuery)) filtered.add(conv);
         }
         adapter.setItems(filtered);
         if (emptyView != null) {
