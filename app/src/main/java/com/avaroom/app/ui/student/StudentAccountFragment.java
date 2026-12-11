@@ -122,10 +122,10 @@ public class StudentAccountFragment extends Fragment {
             binding.menuLanguage.setVisibility(View.GONE);
         }
 
-        // Click Bộ lọc đẩy tin phòng tự động
+        // Click Chỉnh sửa hồ sơ cá nhân
         if (binding.menuAutoFilter != null) {
             binding.menuAutoFilter.setOnClickListener(v ->
-                    StudentPreferencesDialog.show(this, this::loadAutoFilterSummary));
+                    Navigation.findNavController(v).navigate(R.id.action_account_to_editProfile));
         }
 
         // Click Đăng xuất
@@ -133,14 +133,6 @@ public class StudentAccountFragment extends Fragment {
             binding.menuLogout.setOnClickListener(v -> TokenManager.confirmAndLogout(this));
         }
 
-        if (binding.menuPrivacyPolicy != null) {
-            binding.menuPrivacyPolicy.setOnClickListener(v ->
-                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.PRIVACY_POLICY_URL));
-        }
-        if (binding.menuTermsOfService != null) {
-            binding.menuTermsOfService.setOnClickListener(v ->
-                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.TERMS_URL));
-        }
         if (binding.btnDeleteAccount != null) {
             binding.btnDeleteAccount.setOnClickListener(v ->
                     TokenManager.confirmAndDeleteAccount(this));

@@ -29,10 +29,8 @@ import retrofit2.Response;
 public class LandlordProfileFragment extends Fragment {
 
     private TextView tvName, tvPhone, tvEmail, tvVerifiedBadge;
-    private TextView tvTotalRooms, tvOccupancy, tvRevenue, tvPendingBadge;
-    private TextView tvFeaturedDistrict, tvFeaturedTitle, tvFeaturedMeta;
-    private ImageView ivAvatar, ivFeaturedRoom;
-    private View cardFeaturedRoom;
+    private TextView tvTotalRooms, tvOccupancy, tvRevenue;
+    private ImageView ivAvatar;
 
     @Nullable
     @Override
@@ -53,39 +51,15 @@ public class LandlordProfileFragment extends Fragment {
         tvTotalRooms = view.findViewById(R.id.tv_profile_total_rooms);
         tvOccupancy = view.findViewById(R.id.tv_profile_occupancy);
         tvRevenue = view.findViewById(R.id.tv_profile_revenue);
-        tvPendingBadge = view.findViewById(R.id.tv_profile_pending_badge);
-
-        cardFeaturedRoom = view.findViewById(R.id.card_featured_room);
-        tvFeaturedDistrict = view.findViewById(R.id.tv_featured_district);
-        tvFeaturedTitle = view.findViewById(R.id.tv_featured_title);
-        tvFeaturedMeta = view.findViewById(R.id.tv_featured_meta);
-        ivFeaturedRoom = view.findViewById(R.id.iv_featured_room);
 
         bindNav(view, R.id.btn_edit_landlord_profile, R.id.action_profile_to_editProfile);
         bindNav(view, R.id.menu_stats, R.id.action_profile_to_stats);
         bindNav(view, R.id.menu_landlord_reviews, R.id.action_profile_to_reviews);
         bindNav(view, R.id.btn_profile_notifications, R.id.action_profile_to_notifications);
-        bindNav(view, R.id.menu_profile_appointments, R.id.landlordAppointmentsFragment);
-        bindNav(view, R.id.menu_profile_rooms, R.id.landlordDashboardFragment);
 
         View menuLogout = view.findViewById(R.id.menu_landlord_logout);
         if (menuLogout != null) {
             menuLogout.setOnClickListener(v -> TokenManager.confirmAndLogout(this));
-        }
-
-        View menuPrivacy = view.findViewById(R.id.menu_landlord_privacy);
-        if (menuPrivacy != null) {
-            menuPrivacy.setOnClickListener(v ->
-                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.PRIVACY_POLICY_URL));
-        }
-        View menuTerms = view.findViewById(R.id.menu_landlord_terms);
-        if (menuTerms != null) {
-            menuTerms.setOnClickListener(v ->
-                    TokenManager.openExternalUrl(this, com.avaroom.app.BuildConfig.TERMS_URL));
-        }
-        View btnDelete = view.findViewById(R.id.btn_landlord_delete_account);
-        if (btnDelete != null) {
-            btnDelete.setOnClickListener(v -> TokenManager.confirmAndDeleteAccount(this));
         }
     }
 
@@ -164,15 +138,6 @@ public class LandlordProfileFragment extends Fragment {
             public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                    @NonNull Response<ApiResponse<Map<String, Object>>> response) {
                 if (!isAdded()) return;
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
-                        && response.body().getData() != null) {
-                    int pending = response.body().getData().get("pending_appointments") instanceof Number
-                            ? ((Number) response.body().getData().get("pending_appointments")).intValue() : 0;
-                    if (tvPendingBadge != null) {
-                        tvPendingBadge.setVisibility(pending > 0 ? View.VISIBLE : View.GONE);
-                        tvPendingBadge.setText(pending + " đang chờ");
-                    }
-                }
             }
 
             @Override
@@ -210,20 +175,6 @@ public class LandlordProfileFragment extends Fragment {
                         double millions = revenue / 1_000_000.0;
                         tvRevenue.setText(String.format(Locale.US, "%.1f tr", millions));
                     }
-
-                    if (!rooms.isEmpty() && cardFeaturedRoom != null) {
-                        RoomResponse top = rooms.get(0);
-                        cardFeaturedRoom.setVisibility(View.VISIBLE);
-                        if (tvFeaturedDistrict != null) tvFeaturedDistrict.setText(top.getDistrict() != null ? top.getDistrict() : "");
-                        if (tvFeaturedTitle != null) tvFeaturedTitle.setText(top.getTitle());
-                        if (tvFeaturedMeta != null) {
-                            String price = NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(top.getPrice());
-                            tvFeaturedMeta.setText(price + " đ/tháng • " + com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(top.getStatus()));
-                        }
-                        if (ivFeaturedRoom != null && top.getThumbnailUrl() != null) {
-                            Glide.with(LandlordProfileFragment.this).load(top.getThumbnailUrl()).centerCrop().into(ivFeaturedRoom);
-                        }
-                    }
                 }
             }
 
@@ -244,12 +195,6 @@ public class LandlordProfileFragment extends Fragment {
         tvTotalRooms = null;
         tvOccupancy = null;
         tvRevenue = null;
-        tvPendingBadge = null;
-        tvFeaturedDistrict = null;
-        tvFeaturedTitle = null;
-        tvFeaturedMeta = null;
         ivAvatar = null;
-        ivFeaturedRoom = null;
-        cardFeaturedRoom = null;
     }
 }

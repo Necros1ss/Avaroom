@@ -121,6 +121,7 @@
         <action android:id="@+id/action_account_to_changePassword" app:destination="@id/changePasswordFragment" />
         <action android:id="@+id/action_account_to_notifications" app:destination="@id/notificationsFragment" />
         <action android:id="@+id/action_account_to_createRoommatePost" app:destination="@id/createRoommatePostFragment" />
+        <action android:id="@+id/action_account_to_editProfile" app:destination="@id/studentEditProfileFragment" />
     </fragment>
 
     <!-- Đăng / Sửa tin tìm bạn ở ghép -->
