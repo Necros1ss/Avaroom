@@ -36,6 +36,12 @@ public class PostDetailFragment extends Fragment {
     private android.widget.ImageView ivHero;
     private View hsvPhotos;
     private LinearLayout layoutPhotos;
+    private EditText etEditTitle, etEditPrice, etEditDeposit, etEditElectricity, etEditWater, etEditInternet, etEditParking, etEditDesc;
+    private android.widget.Spinner spEditStatus;
+    private View layoutEditAmenities;
+    private android.widget.CheckBox cbEditWifi, cbEditAc, cbEditBath, cbEditKitchen, cbEditParking, cbEditSecurity;
+    private android.widget.Button btnEditAction, btnCancelEdit;
+    private boolean isEditMode = false;
     private long roomId = -1L;
     private RoomResponse currentRoom;
 
@@ -75,14 +81,45 @@ public class PostDetailFragment extends Fragment {
         ivHero = view.findViewById(R.id.iv_post_hero);
         hsvPhotos = view.findViewById(R.id.hsv_post_detail_photos);
         layoutPhotos = view.findViewById(R.id.layout_post_detail_photos);
-        View btnEditAction = view.findViewById(R.id.btn_edit_post_action);
+        etEditTitle = view.findViewById(R.id.et_post_edit_title);
+        etEditPrice = view.findViewById(R.id.et_post_edit_price);
+        etEditDeposit = view.findViewById(R.id.et_post_edit_deposit);
+        etEditElectricity = view.findViewById(R.id.et_post_edit_electricity);
+        etEditWater = view.findViewById(R.id.et_post_edit_water);
+        etEditInternet = view.findViewById(R.id.et_post_edit_internet);
+        etEditParking = view.findViewById(R.id.et_post_edit_parking);
+        etEditDesc = view.findViewById(R.id.et_post_edit_description);
+        spEditStatus = view.findViewById(R.id.sp_post_edit_status);
+        layoutEditAmenities = view.findViewById(R.id.layout_post_edit_amenities);
+        cbEditWifi = view.findViewById(R.id.cb_edit_wifi);
+        cbEditAc = view.findViewById(R.id.cb_edit_ac);
+        cbEditBath = view.findViewById(R.id.cb_edit_bath);
+        cbEditKitchen = view.findViewById(R.id.cb_edit_kitchen);
+        cbEditParking = view.findViewById(R.id.cb_edit_parking);
+        cbEditSecurity = view.findViewById(R.id.cb_edit_security);
+        btnEditAction = view.findViewById(R.id.btn_edit_post_action);
+        btnCancelEdit = view.findViewById(R.id.btn_cancel_edit_post);
+
+        if (spEditStatus != null) {
+            spEditStatus.setAdapter(new android.widget.ArrayAdapter<>(requireContext(),
+                    android.R.layout.simple_spinner_dropdown_item, new String[]{"Còn phòng", "Đã cho thuê", "Đang ẩn"}));
+        }
 
         if (getArguments() != null) {
             roomId = getArguments().getLong("room_id", -1L);
         }
 
         if (btnEditAction != null) {
-            btnEditAction.setOnClickListener(v -> showEditDialog());
+            btnEditAction.setOnClickListener(v -> {
+                if (!isEditMode) {
+                    setEditMode(true);
+                } else {
+                    saveInlineEdits();
+                }
+            });
+        }
+        if (btnCancelEdit != null) {
+            btnCancelEdit.setOnClickListener(v -> setEditMode(false));
         }
 
         if (roomId > 0) {
@@ -204,6 +241,109 @@ public class PostDetailFragment extends Fragment {
 
     private String formatPrice(long price) {
         return NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(price) + " đ/th";
+    }
+
+    private void setEditMode(boolean editing) {
+        isEditMode = editing;
+        int viewVis = editing ? View.GONE : View.VISIBLE;
+        int editVis = editing ? View.VISIBLE : View.GONE;
+
+        if (tvDetailTitle != null) tvDetailTitle.setVisibility(viewVis);
+        if (tvDetailPrice != null) tvDetailPrice.setVisibility(viewVis);
+        if (tvPostDeposit != null) tvPostDeposit.setVisibility(viewVis);
+        if (tvPostElectricity != null) tvPostElectricity.setVisibility(viewVis);
+        if (tvPostWater != null) tvPostWater.setVisibility(viewVis);
+        if (tvPostInternet != null) tvPostInternet.setVisibility(viewVis);
+        if (tvPostParking != null) tvPostParking.setVisibility(viewVis);
+        if (tvPostDetailAmenities != null) tvPostDetailAmenities.setVisibility(viewVis);
+        if (tvPostDescription != null) tvPostDescription.setVisibility(viewVis);
+
+        if (etEditTitle != null) etEditTitle.setVisibility(editVis);
+        if (spEditStatus != null) spEditStatus.setVisibility(editVis);
+        if (etEditPrice != null) etEditPrice.setVisibility(editVis);
+        if (etEditDeposit != null) etEditDeposit.setVisibility(editVis);
+        if (etEditElectricity != null) etEditElectricity.setVisibility(editVis);
+        if (etEditWater != null) etEditWater.setVisibility(editVis);
+        if (etEditInternet != null) etEditInternet.setVisibility(editVis);
+        if (etEditParking != null) etEditParking.setVisibility(editVis);
+        if (layoutEditAmenities != null) layoutEditAmenities.setVisibility(editVis);
+        if (etEditDesc != null) etEditDesc.setVisibility(editVis);
+        if (btnCancelEdit != null) btnCancelEdit.setVisibility(editVis);
+        if (btnEditAction != null) {
+            btnEditAction.setText(editing ? "💾 Lưu thay đổi" : "✏️ Cập nhật / Sửa thông tin phòng");
+        }
+
+        if (editing && currentRoom != null) {
+            if (etEditTitle != null) etEditTitle.setText(currentRoom.getTitle() != null ? currentRoom.getTitle() : "");
+            if (etEditPrice != null) etEditPrice.setText(String.valueOf(currentRoom.getPrice()));
+            if (etEditDeposit != null) etEditDeposit.setText(currentRoom.getDeposit() != null ? String.valueOf(currentRoom.getDeposit()) : "0");
+            if (etEditElectricity != null) etEditElectricity.setText(currentRoom.getElectricityCost() != null ? String.valueOf(currentRoom.getElectricityCost()) : "0");
+            if (etEditWater != null) etEditWater.setText(currentRoom.getWaterCost() != null ? String.valueOf(currentRoom.getWaterCost()) : "0");
+            if (etEditInternet != null) etEditInternet.setText(currentRoom.getInternetCost() != null ? String.valueOf(currentRoom.getInternetCost()) : "0");
+            if (etEditParking != null) etEditParking.setText(currentRoom.getParkingFee() != null ? String.valueOf(currentRoom.getParkingFee()) : "0");
+            if (etEditDesc != null) etEditDesc.setText(currentRoom.getDescription() != null ? currentRoom.getDescription() : "");
+            if (cbEditWifi != null) cbEditWifi.setChecked(currentRoom.isHasWifi());
+            if (cbEditAc != null) cbEditAc.setChecked(currentRoom.isHasAc());
+            if (cbEditBath != null) cbEditBath.setChecked(currentRoom.isHasPrivateBathroom());
+            if (cbEditKitchen != null) cbEditKitchen.setChecked(currentRoom.isHasKitchen());
+            if (cbEditParking != null) cbEditParking.setChecked(currentRoom.isHasParking());
+            if (cbEditSecurity != null) cbEditSecurity.setChecked(currentRoom.isHasSecurity());
+            if (spEditStatus != null && currentRoom.getStatus() != null) {
+                String[] keys = {"AVAILABLE", "RENTED", "HIDDEN"};
+                for (int i = 0; i < keys.length; i++) {
+                    if (keys[i].equalsIgnoreCase(currentRoom.getStatus())) {
+                        spEditStatus.setSelection(i);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private void saveInlineEdits() {
+        String newTitle = etEditTitle != null ? etEditTitle.getText().toString().trim() : "";
+        String priceRaw = etEditPrice != null ? etEditPrice.getText().toString().replaceAll("[^0-9]", "") : "";
+        String newDesc = etEditDesc != null ? etEditDesc.getText().toString().trim() : "";
+        if (newTitle.isEmpty() || priceRaw.isEmpty()) {
+            Toast.makeText(requireContext(), "Vui lòng nhập tiêu đề và giá hợp lệ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long newPrice;
+        try {
+            newPrice = Long.parseLong(priceRaw);
+        } catch (NumberFormatException e) {
+            Toast.makeText(requireContext(), "Giá thuê không hợp lệ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (newPrice <= 0) {
+            Toast.makeText(requireContext(), "Giá thuê phải lớn hơn 0", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] statusKeys = {"AVAILABLE", "RENTED", "HIDDEN"};
+        String newStatus = spEditStatus != null ? statusKeys[spEditStatus.getSelectedItemPosition()] : "AVAILABLE";
+
+        Map<String, Object> extra = new HashMap<>();
+        if (etEditDeposit != null) putCostIfValid(extra, "deposit", etEditDeposit);
+        if (etEditElectricity != null) putCostIfValid(extra, "electricity_cost", etEditElectricity);
+        if (etEditWater != null) putCostIfValid(extra, "water_cost", etEditWater);
+        if (etEditInternet != null) putCostIfValid(extra, "internet_cost", etEditInternet);
+        if (etEditParking != null) putCostIfValid(extra, "parking_fee", etEditParking);
+        if (cbEditWifi != null) extra.put("has_wifi", cbEditWifi.isChecked());
+        if (cbEditAc != null) extra.put("has_ac", cbEditAc.isChecked());
+        if (cbEditBath != null) extra.put("has_private_bathroom", cbEditBath.isChecked());
+        if (cbEditKitchen != null) extra.put("has_kitchen", cbEditKitchen.isChecked());
+        if (cbEditParking != null) extra.put("has_parking", cbEditParking.isChecked());
+        if (cbEditSecurity != null) extra.put("has_security", cbEditSecurity.isChecked());
+
+        java.util.List<String> slots = currentRoom != null && currentRoom.getAvailableSlots() != null
+                ? currentRoom.getAvailableSlots() : new java.util.ArrayList<>();
+        String gender = currentRoom != null && currentRoom.getGenderRequirement() != null
+                ? currentRoom.getGenderRequirement() : "ANY";
+        java.util.List<String> tags = currentRoom != null && currentRoom.getLifestyleTags() != null
+                ? currentRoom.getLifestyleTags() : new java.util.ArrayList<>();
+
+        setEditMode(false);
+        updateRoomOnServer(newTitle, newPrice, newDesc, newStatus, slots, gender, tags, extra);
     }
 
     private void showEditDialog() {
