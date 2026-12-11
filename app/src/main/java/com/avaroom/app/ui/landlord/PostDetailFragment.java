@@ -30,7 +30,10 @@ import retrofit2.Response;
 public class PostDetailFragment extends Fragment {
 
     private TextView tvDetailTitle, tvDetailAddress, tvDetailPrice, tvDetailAreaType;
-    private TextView tvStatusBadge, tvCode, tvPostDetailFees, tvPostDetailAmenities;
+    private TextView tvStatusBadge, tvCode, tvPostDetailAmenities;
+    private TextView tvPostTypeChip, tvPostStatusChip, tvPostDeposit, tvPostSpecType, tvPostSpecStatus;
+    private TextView tvPostElectricity, tvPostWater, tvPostInternet, tvPostParking, tvPostDescription, tvPhotoCount;
+    private android.widget.ImageView ivHero;
     private View hsvPhotos;
     private LinearLayout layoutPhotos;
     private long roomId = -1L;
@@ -57,8 +60,19 @@ public class PostDetailFragment extends Fragment {
         tvDetailAreaType = view.findViewById(R.id.tv_detail_area_type);
         tvStatusBadge = view.findViewById(R.id.tv_post_detail_status_badge);
         tvCode = view.findViewById(R.id.tv_post_detail_code);
-        tvPostDetailFees = view.findViewById(R.id.tv_post_detail_fees);
         tvPostDetailAmenities = view.findViewById(R.id.tv_post_detail_amenities);
+        tvPostTypeChip = view.findViewById(R.id.tv_post_type_chip);
+        tvPostStatusChip = view.findViewById(R.id.tv_post_status_chip);
+        tvPostDeposit = view.findViewById(R.id.tv_post_deposit);
+        tvPostSpecType = view.findViewById(R.id.tv_post_spec_type);
+        tvPostSpecStatus = view.findViewById(R.id.tv_post_spec_status);
+        tvPostElectricity = view.findViewById(R.id.tv_post_electricity);
+        tvPostWater = view.findViewById(R.id.tv_post_water);
+        tvPostInternet = view.findViewById(R.id.tv_post_internet);
+        tvPostParking = view.findViewById(R.id.tv_post_parking);
+        tvPostDescription = view.findViewById(R.id.tv_post_description);
+        tvPhotoCount = view.findViewById(R.id.tv_post_photo_count);
+        ivHero = view.findViewById(R.id.iv_post_hero);
         hsvPhotos = view.findViewById(R.id.hsv_post_detail_photos);
         layoutPhotos = view.findViewById(R.id.layout_post_detail_photos);
         View btnEditAction = view.findViewById(R.id.btn_edit_post_action);
@@ -105,26 +119,35 @@ public class PostDetailFragment extends Fragment {
     }
 
     private void bindRoom(RoomResponse room) {
-        if (tvStatusBadge != null) {
-            tvStatusBadge.setText(com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(room.getStatus()));
-        }
-        if (tvCode != null) {
-            tvCode.setText("AVR-" + room.getId());
-        }
+        String statusText = com.avaroom.app.utils.RoomActionHelper.formatRoomStatus(room.getStatus());
+        String typeText = com.avaroom.app.utils.RoomActionHelper.formatRoomType(room.getRoomType());
+        NumberFormat nf = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+
+        if (tvStatusBadge != null) tvStatusBadge.setText(statusText);
+        if (tvCode != null) tvCode.setText("#AVR-" + room.getId());
+        if (tvPostTypeChip != null) tvPostTypeChip.setText(typeText);
+        if (tvPostStatusChip != null) tvPostStatusChip.setText(statusText);
         if (tvDetailTitle != null) tvDetailTitle.setText(room.getTitle());
-        if (tvDetailAddress != null && room.getAddress() != null) tvDetailAddress.setText(room.getAddress());
-        if (tvDetailPrice != null) tvDetailPrice.setText(formatPrice(room.getPrice()));
-        if (tvDetailAreaType != null) {
-            tvDetailAreaType.setText(room.getArea() + " m² • " + com.avaroom.app.utils.RoomActionHelper.formatRoomType(room.getRoomType()));
+        if (tvDetailAddress != null && room.getAddress() != null) {
+            tvDetailAddress.setText("📍 " + room.getAddress());
         }
-        if (tvPostDetailFees != null) {
-            NumberFormat nf = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
-            String fees = "• Tiền cọc: " + formatOptionalCost(nf, room.getDeposit(), "Thỏa thuận")
-                    + "\n• Điện: " + formatOptionalCost(nf, room.getElectricityCost(), "Thỏa thuận")
-                    + "\n• Nước: " + formatOptionalCost(nf, room.getWaterCost(), "Thỏa thuận")
-                    + "\n• Internet: " + formatOptionalCost(nf, room.getInternetCost(), "Miễn phí")
-                    + "\n• Gửi xe: " + formatOptionalCost(nf, room.getParkingFee(), "Miễn phí");
-            tvPostDetailFees.setText(fees);
+        if (tvDetailPrice != null) tvDetailPrice.setText(nf.format(room.getPrice()));
+        if (tvPostDeposit != null) {
+            Long dep = room.getDeposit();
+            tvPostDeposit.setText(dep != null && dep > 0
+                    ? "Tiền cọc: " + nf.format(dep) + " đ"
+                    : "Tiền cọc: Không cọc / Thỏa thuận");
+        }
+        if (tvDetailAreaType != null) tvDetailAreaType.setText(room.getFormattedArea());
+        if (tvPostSpecType != null) tvPostSpecType.setText(typeText);
+        if (tvPostSpecStatus != null) tvPostSpecStatus.setText(statusText);
+        if (tvPostElectricity != null) tvPostElectricity.setText(formatOptionalCost(nf, room.getElectricityCost(), "Thỏa thuận"));
+        if (tvPostWater != null) tvPostWater.setText(formatOptionalCost(nf, room.getWaterCost(), "Thỏa thuận"));
+        if (tvPostInternet != null) tvPostInternet.setText(formatOptionalCost(nf, room.getInternetCost(), "Miễn phí"));
+        if (tvPostParking != null) tvPostParking.setText(formatOptionalCost(nf, room.getParkingFee(), "Miễn phí"));
+        if (tvPostDescription != null) {
+            String desc = room.getDescription();
+            tvPostDescription.setText(desc != null && !desc.trim().isEmpty() ? desc.trim() : "Chưa có mô tả chi tiết.");
         }
         if (tvPostDetailAmenities != null) {
             java.util.List<String> items = new java.util.ArrayList<>();
@@ -136,18 +159,26 @@ public class PostDetailFragment extends Fragment {
             if (room.isHasSecurity()) items.add("• An ninh 24/7");
             tvPostDetailAmenities.setText(items.isEmpty() ? "Chưa chọn tiện ích" : android.text.TextUtils.join("   ", items));
         }
+
+        java.util.List<String> urls = room.getImageUrls();
+        if ((urls == null || urls.isEmpty()) && room.getThumbnailUrl() != null) {
+            urls = java.util.Collections.singletonList(room.getThumbnailUrl());
+        }
+        int totalPhotos = (urls != null && !urls.isEmpty()) ? urls.size() : 1;
+        if (tvPhotoCount != null) tvPhotoCount.setText("🖼️ 1 / " + totalPhotos);
+        if (ivHero != null && urls != null && !urls.isEmpty()) {
+            com.bumptech.glide.Glide.with(this).load(urls.get(0)).placeholder(R.drawable.student_img_room_1).centerCrop().into(ivHero);
+        }
         if (hsvPhotos != null && layoutPhotos != null) {
-            java.util.List<String> urls = room.getImageUrls();
-            if ((urls == null || urls.isEmpty()) && room.getThumbnailUrl() != null) {
-                urls = java.util.Collections.singletonList(room.getThumbnailUrl());
-            }
             layoutPhotos.removeAllViews();
-            if (urls != null && !urls.isEmpty()) {
+            if (urls != null && urls.size() > 1) {
                 hsvPhotos.setVisibility(View.VISIBLE);
-                int w = Math.round(112 * getResources().getDisplayMetrics().density);
-                int h = Math.round(84 * getResources().getDisplayMetrics().density);
+                int w = Math.round(72 * getResources().getDisplayMetrics().density);
+                int h = Math.round(54 * getResources().getDisplayMetrics().density);
                 int gap = Math.round(8 * getResources().getDisplayMetrics().density);
-                for (String u : urls) {
+                for (int i = 0; i < urls.size(); i++) {
+                    final int idx = i;
+                    final String u = urls.get(i);
                     if (u == null || u.trim().isEmpty()) continue;
                     android.widget.ImageView iv = new android.widget.ImageView(requireContext());
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
@@ -155,6 +186,10 @@ public class PostDetailFragment extends Fragment {
                     iv.setLayoutParams(lp);
                     iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
                     com.bumptech.glide.Glide.with(this).load(u).centerCrop().into(iv);
+                    iv.setOnClickListener(v -> {
+                        if (ivHero != null) com.bumptech.glide.Glide.with(this).load(u).centerCrop().into(ivHero);
+                        if (tvPhotoCount != null) tvPhotoCount.setText("🖼️ " + (idx + 1) + " / " + totalPhotos);
+                    });
                     layoutPhotos.addView(iv);
                 }
             } else {
@@ -408,8 +443,19 @@ public class PostDetailFragment extends Fragment {
         tvDetailAreaType = null;
         tvStatusBadge = null;
         tvCode = null;
-        tvPostDetailFees = null;
         tvPostDetailAmenities = null;
+        tvPostTypeChip = null;
+        tvPostStatusChip = null;
+        tvPostDeposit = null;
+        tvPostSpecType = null;
+        tvPostSpecStatus = null;
+        tvPostElectricity = null;
+        tvPostWater = null;
+        tvPostInternet = null;
+        tvPostParking = null;
+        tvPostDescription = null;
+        tvPhotoCount = null;
+        ivHero = null;
         hsvPhotos = null;
         layoutPhotos = null;
     }
