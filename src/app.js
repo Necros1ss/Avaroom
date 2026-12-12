@@ -20,6 +20,7 @@ const recommendationRoutes = require('./routes/recommendation.routes');
 const universityRoutes = require('./routes/university.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const reportRoutes = require('./routes/report.routes');
+const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -72,6 +73,8 @@ app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/universities', universityRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/admin', express.static(path.join(__dirname, '..', 'public', 'admin')));
 
 // Error handlers
 app.use(notFound);
