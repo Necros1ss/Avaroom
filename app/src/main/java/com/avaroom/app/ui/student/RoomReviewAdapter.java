@@ -43,6 +43,8 @@ public class RoomReviewAdapter extends RecyclerView.Adapter<RoomReviewAdapter.Re
 
     static class ReviewViewHolder extends RecyclerView.ViewHolder {
         private final TextView name;
+        private final TextView avatar;
+        private final TextView date;
         private final TextView rating;
         private final TextView comment;
         private final TextView reply;
@@ -51,17 +53,33 @@ public class RoomReviewAdapter extends RecyclerView.Adapter<RoomReviewAdapter.Re
         ReviewViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.tv_review_student);
+            avatar = itemView.findViewById(R.id.tv_review_avatar);
+            date = itemView.findViewById(R.id.tv_review_date);
             rating = itemView.findViewById(R.id.tv_review_rating);
             comment = itemView.findViewById(R.id.tv_review_comment);
             reply = itemView.findViewById(R.id.tv_review_landlord_reply);
             replyContainer = itemView.findViewById(R.id.layout_review_reply);
         }
 
+        static String stars(int r) {
+            r = Math.max(0, Math.min(5, r));
+            return "★★★★★".substring(0, r) + "☆☆☆☆☆".substring(0, 5 - r);
+        }
+
         void bind(ReviewResponse review) {
             ReviewResponse.StudentInfo student = review.getStudent();
-            name.setText(student != null && student.getFullName() != null
-                    ? student.getFullName() : "Sinh viên");
-            rating.setText("★ " + review.getRating() + "/5");
+            String fullName = student != null && student.getFullName() != null
+                    && !student.getFullName().trim().isEmpty() ? student.getFullName().trim() : "Sinh viên";
+            name.setText(fullName);
+            avatar.setText(fullName.substring(0, 1).toUpperCase());
+            rating.setText(stars(review.getRating()));
+            String created = review.getCreatedAt();
+            if (created != null && created.length() >= 10) {
+                String[] p = created.substring(0, 10).split("-");
+                date.setText(p.length == 3 ? p[2] + "/" + p[1] + "/" + p[0] : created);
+            } else {
+                date.setText("");
+            }
             comment.setText(review.getComment() != null ? review.getComment() : "");
             String landlordReply = review.getLandlordReply();
             replyContainer.setVisibility(landlordReply == null || landlordReply.trim().isEmpty()

@@ -71,6 +71,18 @@ public class LandlordProfileResponse {
         return landlordProfile != null ? landlordProfile.issuePlace : null;
     }
 
+    public String getBankName() {
+        return landlordProfile != null ? landlordProfile.bankName : null;
+    }
+
+    public String getBankAccountNumber() {
+        return landlordProfile != null ? landlordProfile.bankAccountNumber : null;
+    }
+
+    public String getBankAccountHolder() {
+        return landlordProfile != null ? landlordProfile.bankAccountHolder : null;
+    }
+
     public boolean hasCccdInfo() {
         String idNum = getIdentityCardNumber();
         return idNum != null && !idNum.trim().isEmpty();
@@ -107,6 +119,15 @@ public class LandlordProfileResponse {
         @SerializedName("issue_place")
         private String issuePlace;
 
+        @SerializedName("bank_name")
+        private String bankName;
+
+        @SerializedName("bank_account_number")
+        private String bankAccountNumber;
+
+        @SerializedName("bank_account_holder")
+        private String bankAccountHolder;
+
         public String getPhoneNumber() { return phoneNumber; }
         public String getContactAddress() { return contactAddress; }
         public String getIdentityCardNumber() { return identityCardNumber; }
@@ -117,5 +138,8 @@ public class LandlordProfileResponse {
         public String getPlaceOfResidence() { return placeOfResidence; }
         public String getIssueDate() { return issueDate; }
         public String getIssuePlace() { return issuePlace; }
+        public String getBankName() { return bankName; }
+        public String getBankAccountNumber() { return bankAccountNumber; }
+        public String getBankAccountHolder() { return bankAccountHolder; }
     }
 }

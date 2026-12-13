@@ -76,8 +76,12 @@ public class ReviewResponse implements Serializable {
         @SerializedName("summary")
         private Summary summary;
 
+        @SerializedName("can_review")
+        private boolean canReview;
+
         public List<ReviewResponse> getReviews() { return reviews; }
         public Summary getSummary() { return summary; }
+        public boolean isCanReview() { return canReview; }
     }
 
     public static class Summary implements Serializable {

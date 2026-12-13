@@ -35,7 +35,7 @@ import java.util.Set;
 public class StudentAccountFragment extends Fragment {
 
     private FragmentStudentAccountBinding binding;
-    private final List<AppointmentResponse> rentingAppointments = new ArrayList<>();
+    private final List<AppointmentResponse.AppointmentRoom> rentedRooms = new ArrayList<>();
     private RoommatePostViewModel roommateViewModel;
 
     @Nullable
@@ -66,7 +66,7 @@ public class StudentAccountFragment extends Fragment {
         // Click Đang thuê
         if (binding.cardStatRenting != null) {
             binding.cardStatRenting.setOnClickListener(v -> {
-                if (rentingAppointments.isEmpty()) {
+                if (rentedRooms.isEmpty()) {
                     new AlertDialog.Builder(requireContext())
                             .setTitle("Phòng đang thuê")
                             .setMessage("Bạn chưa có phòng đang thuê nào.")
@@ -80,7 +80,7 @@ public class StudentAccountFragment extends Fragment {
                     roommateViewModel = new androidx.lifecycle.ViewModelProvider(requireActivity())
                             .get(RoommatePostViewModel.class);
                 }
-                AppointmentResponse.AppointmentRoom firstRoom = rentingAppointments.get(0).getRoom();
+                AppointmentResponse.AppointmentRoom firstRoom = rentedRooms.get(0);
                 String token = TokenManager.getToken(requireContext());
                 if (token == null || token.isEmpty()) {
                     showMyRentedSheet(v, firstRoom, roommateViewModel.getCachedActivePost(firstRoom.getId()));
@@ -196,29 +196,30 @@ public class StudentAccountFragment extends Fragment {
                             List<AppointmentResponse> list = response.body().getData();
                             int count = list != null ? list.size() : 0;
                             binding.tvStatAppointmentsCount.setText(String.format(Locale.getDefault(), "%02d", count));
-
-                            // shortcut: derives renting rooms from COMPLETED appointments whose room_status is RENTED (up to 50); switch to a contracts table when added
-                            rentingAppointments.clear();
-                            Set<Long> seenRoomIds = new HashSet<>();
-                            if (list != null) {
-                                for (AppointmentResponse appt : list) {
-                                    AppointmentResponse.AppointmentRoom r = appt.getRoom();
-                                    if ("COMPLETED".equals(appt.getStatus())
-                                            && r != null
-                                            && "RENTED".equals(r.getRoomStatus())
-                                            && seenRoomIds.add(r.getId())) {
-                                        rentingAppointments.add(appt);
-                                    }
-                                }
-                            }
-                            if (binding.tvStatRentingCount != null) {
-                                binding.tvStatRentingCount.setText(String.format(Locale.getDefault(), "%02d", rentingAppointments.size()));
-                            }
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<AppointmentResponse.AppointmentsListData> call, @NonNull Throwable t) {}
+                });
+
+        RetrofitClient.getApiService().getStudentRentedRooms(token)
+                .enqueue(new Callback<ApiResponse<List<AppointmentResponse.AppointmentRoom>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<List<AppointmentResponse.AppointmentRoom>>> call,
+                                           @NonNull Response<ApiResponse<List<AppointmentResponse.AppointmentRoom>>> response) {
+                        if (binding == null || !isAdded()) return;
+                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                            rentedRooms.clear();
+                            rentedRooms.addAll(response.body().getData());
+                            if (binding.tvStatRentingCount != null) {
+                                binding.tvStatRentingCount.setText(String.format(Locale.getDefault(), "%02d", rentedRooms.size()));
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<List<AppointmentResponse.AppointmentRoom>>> call, @NonNull Throwable t) {}
                 });
     }
 

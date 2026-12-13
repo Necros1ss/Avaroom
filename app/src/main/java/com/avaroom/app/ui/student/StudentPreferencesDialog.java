@@ -27,6 +27,9 @@ import com.avaroom.app.utils.TokenManager;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.slider.RangeSlider;
+
+import java.text.NumberFormat;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -150,54 +153,57 @@ public final class StudentPreferencesDialog {
 
         // 3. Giá tiền
         addSectionTitle(ctx, layout, "Giá tiền (VNĐ/tháng)", d);
-        String[] priceLabels = {"< 2.5 triệu", "2.5 – 4 triệu", "> 4 triệu"};
-        ChipGroup cgPrice = addSingleChoiceChips(ctx, layout, priceLabels, -1);
+        final float priceMaxLimit = 10_000_000f;
+        final float priceStep = 500_000f;
+        RangeSlider priceSlider = new RangeSlider(ctx);
+        priceSlider.setValueFrom(0f);
+        priceSlider.setValueTo(priceMaxLimit);
+        priceSlider.setStepSize(priceStep);
+        priceSlider.setValues(0f, priceMaxLimit);
+        layout.addView(priceSlider);
 
-        LinearLayout priceRow = new LinearLayout(ctx);
-        priceRow.setOrientation(LinearLayout.HORIZONTAL);
-        priceRow.setPadding(0, Math.round(6 * d), 0, 0);
-        EditText etMin = new EditText(ctx);
-        etMin.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        etMin.setHint("Tối thiểu (đ)");
-        etMin.setInputType(InputType.TYPE_CLASS_NUMBER);
-        etMin.setTextSize(13f);
-        EditText etMax = new EditText(ctx);
-        LinearLayout.LayoutParams maxLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        maxLp.setMarginStart(Math.round(8 * d));
-        etMax.setLayoutParams(maxLp);
-        etMax.setHint("Tối đa (đ)");
-        etMax.setInputType(InputType.TYPE_CLASS_NUMBER);
-        etMax.setTextSize(13f);
-        priceRow.addView(etMin);
-        priceRow.addView(etMax);
-        layout.addView(priceRow);
+        TextView tvPriceRange = new TextView(ctx);
+        tvPriceRange.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        tvPriceRange.setTextSize(13f);
+        tvPriceRange.setPadding(0, 0, 0, Math.round(4 * d));
+        layout.addView(tvPriceRange);
 
-        cgPrice.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            int idx = getSelectedChipIndex(group);
-            if (idx == 0) {
-                etMin.setText("");
-                etMax.setText("2500000");
-            } else if (idx == 1) {
-                etMin.setText("2500000");
-                etMax.setText("4000000");
-            } else if (idx == 2) {
-                etMin.setText("4000000");
-                etMax.setText("");
-            }
-        });
+        NumberFormat vndFormat = NumberFormat.getInstance(new Locale("vi", "VN"));
+        Runnable updatePriceLabel = () -> {
+            List<Float> vals = priceSlider.getValues();
+            long minV = vals.get(0).longValue();
+            long maxV = vals.get(1).longValue();
+            tvPriceRange.setText(vndFormat.format(minV) + " đ – " + vndFormat.format(maxV) + " đ");
+        };
+        updatePriceLabel.run();
+        priceSlider.addOnChangeListener((slider, value, fromUser) -> updatePriceLabel.run());
 
-        // 4. Diện tích tối thiểu
-        addSectionTitle(ctx, layout, "Diện tích tối thiểu", d);
-        float[] areaValues = {0f, 15f, 20f, 25f, 30f};
-        String[] areaLabels = {"Bất kỳ", "≥ 15 m²", "≥ 20 m²", "≥ 25 m²", "≥ 30 m²"};
-        int initAreaIdx = 0;
-        for (int i = 0; i < areaValues.length; i++) {
-            if (Math.abs(areaValues[i] - initialMinArea) < 0.1f) {
-                initAreaIdx = i;
-                break;
-            }
-        }
-        ChipGroup cgArea = addSingleChoiceChips(ctx, layout, areaLabels, initAreaIdx);
+        // 4. Diện tích
+        addSectionTitle(ctx, layout, "Diện tích (m²)", d);
+        final float areaMaxLimit = 100f;
+        final float areaStep = 5f;
+        float initMinArea = Math.max(0f, Math.min(areaMaxLimit, Math.round(initialMinArea / areaStep) * areaStep));
+        RangeSlider areaSlider = new RangeSlider(ctx);
+        areaSlider.setValueFrom(0f);
+        areaSlider.setValueTo(areaMaxLimit);
+        areaSlider.setStepSize(areaStep);
+        areaSlider.setValues(initMinArea, areaMaxLimit);
+        layout.addView(areaSlider);
+
+        TextView tvAreaRange = new TextView(ctx);
+        tvAreaRange.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        tvAreaRange.setTextSize(13f);
+        tvAreaRange.setPadding(0, 0, 0, Math.round(4 * d));
+        layout.addView(tvAreaRange);
+
+        Runnable updateAreaLabel = () -> {
+            List<Float> vals = areaSlider.getValues();
+            int minA = vals.get(0).intValue();
+            int maxA = vals.get(1).intValue();
+            tvAreaRange.setText(minA + " m² – " + maxA + " m²");
+        };
+        updateAreaLabel.run();
+        areaSlider.addOnChangeListener((slider, value, fromUser) -> updateAreaLabel.run());
 
         // 5. Tiện ích
         addSectionTitle(ctx, layout, "Tiện ích", d);
@@ -268,23 +274,31 @@ public final class StudentPreferencesDialog {
                         if (!fragment.isAdded() || !dialog.isShowing()) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                             Map<String, Object> pref = response.body().getData();
+                            float savedMinPrice = 0f;
+                            float savedMaxPrice = priceMaxLimit;
                             if (pref.get("budget_min") instanceof Number) {
-                                etMin.setText(String.valueOf(((Number) pref.get("budget_min")).longValue()));
+                                float v = ((Number) pref.get("budget_min")).floatValue();
+                                savedMinPrice = Math.max(0f, Math.min(priceMaxLimit, Math.round(v / priceStep) * priceStep));
                             }
                             if (pref.get("budget_max") instanceof Number) {
-                                etMax.setText(String.valueOf(((Number) pref.get("budget_max")).longValue()));
+                                float v = ((Number) pref.get("budget_max")).floatValue();
+                                savedMaxPrice = Math.max(0f, Math.min(priceMaxLimit, Math.round(v / priceStep) * priceStep));
                             }
+                            if (savedMinPrice > savedMaxPrice) {
+                                savedMaxPrice = savedMinPrice;
+                            }
+                            priceSlider.setValues(savedMinPrice, savedMaxPrice);
+                            updatePriceLabel.run();
+
                             if (pref.get("max_distance_km") instanceof Number) {
                                 etDist.setText(String.valueOf(((Number) pref.get("max_distance_km")).doubleValue()));
                             }
                             if (pref.get("min_area") instanceof Number) {
                                 float savedArea = ((Number) pref.get("min_area")).floatValue();
-                                for (int i = 0; i < areaValues.length; i++) {
-                                    if (Math.abs(areaValues[i] - savedArea) < 0.5f) {
-                                        selectChipAt(cgArea, i);
-                                        break;
-                                    }
-                                }
+                                float snappedArea = Math.max(0f, Math.min(areaMaxLimit, Math.round(savedArea / areaStep) * areaStep));
+                                float currentMaxArea = Math.max(snappedArea, areaSlider.getValues().get(1));
+                                areaSlider.setValues(snappedArea, currentMaxArea);
+                                updateAreaLabel.run();
                             }
                             long uniId = RoomActionHelper.parseLongId(pref.get("university_id"));
                             if (uniId > 0) {
@@ -368,14 +382,15 @@ public final class StudentPreferencesDialog {
                 body.put("university_id", null);
             }
 
-            String minStr = etMin.getText().toString().trim();
-            String maxStr = etMax.getText().toString().trim();
+            List<Float> priceVals = priceSlider.getValues();
+            long minPrice = priceVals.get(0).longValue();
+            long maxPrice = priceVals.get(1).longValue();
             String distStr = etDist.getText().toString().trim();
-            if (!minStr.isEmpty()) {
-                try { body.put("budget_min", Long.parseLong(minStr)); } catch (NumberFormatException ignored) {}
+            if (minPrice > 0) {
+                body.put("budget_min", minPrice);
             }
-            if (!maxStr.isEmpty()) {
-                try { body.put("budget_max", Long.parseLong(maxStr)); } catch (NumberFormatException ignored) {}
+            if (maxPrice < (long) priceMaxLimit) {
+                body.put("budget_max", maxPrice);
             }
             if (!distStr.isEmpty()) {
                 try {
@@ -406,8 +421,7 @@ public final class StudentPreferencesDialog {
             int genderIdx = Math.max(0, getSelectedChipIndex(cgGender));
             body.put("preferred_roommate_gender", genderKeys[genderIdx]);
 
-            int areaIdx = Math.max(0, getSelectedChipIndex(cgArea));
-            float minArea = areaValues[areaIdx];
+            float minArea = areaSlider.getValues().get(0);
             if (minArea > 0f) {
                 body.put("min_area", minArea);
             }

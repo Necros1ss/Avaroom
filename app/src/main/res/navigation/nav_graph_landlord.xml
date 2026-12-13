@@ -111,7 +111,19 @@
         <action
             android:id="@+id/action_editProfile_to_ekyc"
             app:destination="@id/landlordEkycFragment" />
+        <action
+            android:id="@+id/action_editProfile_to_changePassword"
+            app:destination="@id/landlordChangePasswordFragment" />
+        <action
+            android:id="@+id/action_editProfile_to_notifications"
+            app:destination="@id/landlordNotificationsFragment" />
     </fragment>
+
+    <!-- Đổi mật khẩu (tái dùng ChangePasswordFragment) -->
+    <fragment
+        android:id="@+id/landlordChangePasswordFragment"
+        android:name="com.avaroom.app.ui.student.ChangePasswordFragment"
+        android:label="Đổi mật khẩu" />
 
     <!-- Cập nhật CCCD 2 mặt -->
     <fragment

@@ -270,6 +270,14 @@ public interface ApiService {
     @PATCH("api/landlord/appointments/{id}/complete")
     Call<ApiResponse<Map<String, Object>>> completeAppointment(@Header("Authorization") String token, @Path("id") long id);
 
+    @PATCH("api/landlord/appointments/{id}/mark-rented")
+    Call<ApiResponse<Map<String, Object>>> markAppointmentRented(@Header("Authorization") String token, @Path("id") long id);
+
+    @GET("api/student/rented-rooms")
+    Call<ApiResponse<List<com.avaroom.app.data.model.response.AppointmentResponse.AppointmentRoom>>> getStudentRentedRooms(
+            @Header("Authorization") String token
+    );
+
     @Multipart
     @POST("api/landlord/ekyc")
     Call<ApiResponse<EkycResponse.EkycData>> uploadLandlordEkyc(
@@ -369,9 +377,12 @@ public interface ApiService {
             @Query("lng") Double lng
     );
 
-    /** Danh sách đánh giá công khai của phòng */
+    /** Danh sách đánh giá công khai của phòng (kèm cờ can_review nếu đã đăng nhập) */
     @GET("api/rooms/{id}/reviews")
-    Call<ApiResponse<ReviewResponse.ReviewsData>> getRoomReviews(@Path("id") long roomId);
+    Call<ApiResponse<ReviewResponse.ReviewsData>> getRoomReviews(
+            @Header("Authorization") String token,
+            @Path("id") long roomId
+    );
 
     /** Sinh viên gửi đánh giá sao và bình luận */
     @POST("api/student/reviews")

@@ -35,7 +35,7 @@ public class AppointmentDetailFragment extends Fragment {
     private String currentStudentPhone = null;
     private TextView tvStatus, tvCode, tvTime, tvRoomCode, tvRoomTitle, tvRoomPrice;
     private TextView tvStudentName, tvStudentPhone, tvStudentNote;
-    private View layoutBottomActions, layoutPendingActions, btnCompleteDetail;
+    private View layoutBottomActions, layoutPendingActions, btnCompleteDetail, btnMarkRentedDetail;
 
     @Nullable
     @Override
@@ -64,6 +64,7 @@ public class AppointmentDetailFragment extends Fragment {
         layoutBottomActions = view.findViewById(R.id.layout_bottom_actions);
         layoutPendingActions = view.findViewById(R.id.layout_pending_actions);
         btnCompleteDetail = view.findViewById(R.id.btn_complete_detail);
+        btnMarkRentedDetail = view.findViewById(R.id.btn_mark_rented_detail);
 
         if (getArguments() != null) {
             appointmentId = getArguments().getLong("appointment_id", -1L);
@@ -81,6 +82,10 @@ public class AppointmentDetailFragment extends Fragment {
 
         if (btnCompleteDetail != null) {
             btnCompleteDetail.setOnClickListener(v -> showCompleteDialog());
+        }
+
+        if (btnMarkRentedDetail != null) {
+            btnMarkRentedDetail.setOnClickListener(v -> showMarkRentedDialog());
         }
 
         View btnCall = view.findViewById(R.id.btn_detail_call);
@@ -145,14 +150,19 @@ public class AppointmentDetailFragment extends Fragment {
         if (tvStatus != null) tvStatus.setText(com.avaroom.app.utils.RoomActionHelper.formatAppointmentStatus(status));
         boolean isPending = "PENDING".equals(status);
         boolean isConfirmed = "CONFIRMED".equals(status);
+        boolean isCompleted = "COMPLETED".equals(status);
+        boolean canMarkRented = isConfirmed || isCompleted;
         if (layoutBottomActions != null) {
-            layoutBottomActions.setVisibility((isPending || isConfirmed) ? View.VISIBLE : View.GONE);
+            layoutBottomActions.setVisibility((isPending || canMarkRented) ? View.VISIBLE : View.GONE);
         }
         if (layoutPendingActions != null) {
             layoutPendingActions.setVisibility(isPending ? View.VISIBLE : View.GONE);
         }
         if (btnCompleteDetail != null) {
             btnCompleteDetail.setVisibility(isConfirmed ? View.VISIBLE : View.GONE);
+        }
+        if (btnMarkRentedDetail != null) {
+            btnMarkRentedDetail.setVisibility(canMarkRented ? View.VISIBLE : View.GONE);
         }
 
         if (appt.getRoom() != null) {
@@ -322,5 +332,47 @@ public class AppointmentDetailFragment extends Fragment {
         layoutBottomActions = null;
         layoutPendingActions = null;
         btnCompleteDetail = null;
+        btnMarkRentedDetail = null;
+    }
+
+    private void showMarkRentedDialog() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Xác nhận đã cho thuê phòng")
+                .setMessage("Xác nhận sinh viên này đã ký hợp đồng và thuê phòng?")
+                .setPositiveButton("Xác nhận", (dialog, which) -> markAppointmentRented())
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void markAppointmentRented() {
+        String token = TokenManager.getToken(requireContext());
+        if (token == null || appointmentId <= 0) return;
+
+        if (btnMarkRentedDetail != null) btnMarkRentedDetail.setEnabled(false);
+        RetrofitClient.getApiService().markAppointmentRented(token, appointmentId)
+                .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                           @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                        if (!isAdded()) return;
+                        if (btnMarkRentedDetail != null) btnMarkRentedDetail.setEnabled(true);
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            Toast.makeText(requireContext(), "Đã xác nhận cho thuê phòng thành công!", Toast.LENGTH_SHORT).show();
+                            loadAppointmentDetail();
+                        } else {
+                            String msg = (response.body() != null && response.body().getMessage() != null)
+                                    ? response.body().getMessage()
+                                    : "Xác nhận thất bại (" + response.code() + ")";
+                            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        if (btnMarkRentedDetail != null) btnMarkRentedDetail.setEnabled(true);
+                        Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 }

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -74,7 +75,9 @@ public class ReviewsFragment extends Fragment {
         }
 
         binding.swipeRefreshReviews.setRefreshing(true);
-        RetrofitClient.getApiService().getRoomReviews(roomId)
+        String token = TokenManager.getToken(requireContext());
+        String authHeader = (token != null && !token.isEmpty()) ? token : null;
+        RetrofitClient.getApiService().getRoomReviews(authHeader, roomId)
                 .enqueue(new Callback<ApiResponse<ReviewResponse.ReviewsData>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<ReviewResponse.ReviewsData>> call,
@@ -89,6 +92,7 @@ public class ReviewsFragment extends Fragment {
                         }
 
                         ReviewResponse.ReviewsData data = response.body().getData();
+                        binding.btnWriteReview.setVisibility(data.isCanReview() ? View.VISIBLE : View.GONE);
                         List<ReviewResponse> reviews = data.getReviews();
                         adapter.setReviews(reviews);
                         ReviewResponse.Summary summary = data.getSummary();
@@ -96,7 +100,27 @@ public class ReviewsFragment extends Fragment {
                                 : (reviews != null ? reviews.size() : 0);
                         double average = summary != null ? summary.getAverageRating() : 0;
                         binding.tvReviewsAverage.setText(count == 0 ? "—"
-                                : String.format(Locale.getDefault(), "★ %.1f", average));
+                                : String.format(Locale.getDefault(), "%.1f", average));
+                        int filled = (int) Math.round(average);
+                        binding.tvReviewsStars.setText(count == 0 ? ""
+                                : "★★★★★".substring(0, filled) + "☆☆☆☆☆".substring(0, 5 - filled));
+                        int[] dist = new int[6];
+                        if (reviews != null) {
+                            for (ReviewResponse r : reviews) {
+                                int s = Math.max(1, Math.min(5, r.getRating()));
+                                dist[s]++;
+                            }
+                        }
+                        int total = reviews != null ? reviews.size() : 0;
+                        android.widget.ProgressBar[] bars = {null, binding.pbStar1, binding.pbStar2,
+                                binding.pbStar3, binding.pbStar4, binding.pbStar5};
+                        TextView[] pcts = {null, binding.tvStarPct1, binding.tvStarPct2,
+                                binding.tvStarPct3, binding.tvStarPct4, binding.tvStarPct5};
+                        for (int s = 1; s <= 5; s++) {
+                            int pct = total == 0 ? 0 : Math.round(dist[s] * 100f / total);
+                            bars[s].setProgress(pct);
+                            pcts[s].setText(pct + "%");
+                        }
                         binding.tvReviewsCount.setText(count == 1
                                 ? "1 đánh giá" : count + " đánh giá");
                         binding.tvReviewsEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
