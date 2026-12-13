@@ -497,14 +497,6 @@
                                 android:textColor="@color/student_text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_auto_filter_subtitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Cập nhật ảnh đại diện &amp; thông tin liên hệ"
-                                android:textColor="@color/student_text_secondary"
-                                android:textSize="12sp" />
                         </LinearLayout>
 
                         <TextView

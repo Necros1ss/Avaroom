@@ -440,16 +440,20 @@
                                 android:clickable="true"
                                 android:focusable="true" />
                             <TextView
+                                android:id="@+id/tv_time_1130"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:layout_marginStart="8dp"
-                                android:background="@drawable/student_booking_bg_time_disabled"
+                                android:background="@drawable/student_booking_bg_card_highlight"
                                 android:gravity="center"
                                 android:paddingVertical="10dp"
-                                android:text="Kín lịch"
-                                android:textColor="@color/student_booking_disabled"
-                                android:textSize="11sp" />
+                                android:text="11:30"
+                                android:textColor="@color/student_booking_text_dark"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                android:clickable="true"
+                                android:focusable="true" />
                         </LinearLayout>
 
                         <!-- CHIỀU -->

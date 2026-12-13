@@ -60,7 +60,7 @@ public class BookingFragment extends Fragment {
 
     // Các button giờ
     private TextView[] timeButtons;
-    private String[] timeValues = {"09:00", "10:30", "14:00", "15:30", "16:30", "18:00", "19:30"};
+    private String[] timeValues = {"09:00", "10:30", "11:30", "14:00", "15:30", "16:30", "18:00", "19:30"};
 
     // Tập hợp các giờ đã bị chiếm/kín lịch
     private final Set<String> occupiedTimes = new HashSet<>();
@@ -171,7 +171,7 @@ public class BookingFragment extends Fragment {
     // ── Khởi tạo danh sách nút chọn giờ ──────────────────────────────────────────
     private void initTimeButtons() {
         timeButtons = new TextView[]{
-                binding.tvTime0900, binding.tvTime1030, binding.tvTime1400,
+                binding.tvTime0900, binding.tvTime1030, binding.tvTime1130, binding.tvTime1400,
                 binding.tvTime1530, binding.tvTime1630, binding.tvTime1800, binding.tvTime1930
         };
 

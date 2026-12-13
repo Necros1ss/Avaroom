@@ -908,17 +908,20 @@
                                 android:layout_height="56dp"
                                 android:background="@drawable/student_bg_chip_gray">
                                 <ImageView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    tools:src="@tools:sample/backgrounds/scenic" 
-            android:contentDescription="@null"
-            android:importantForAccessibility="no" />
-                                <View
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_user"
+                                    app:tint="@color/student_detail_text_dark"
+                                    android:contentDescription="@null"
+                                    android:importantForAccessibility="no" />
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
                                     android:layout_gravity="bottom|end"
-                                    android:background="@drawable/student_bg_chip_red" />
+                                    android:src="@drawable/ic_verified_badge"
+                                    android:contentDescription="@null"
+                                    android:importantForAccessibility="no" />
                             </FrameLayout>
 
                             <LinearLayout

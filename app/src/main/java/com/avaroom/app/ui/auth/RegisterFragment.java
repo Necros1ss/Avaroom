@@ -240,7 +240,7 @@ public class RegisterFragment extends Fragment {
             binding.etFullname.setHint("Nguyễn Văn A");
 
             binding.tvLabelEmail.setText("Email sinh viên *");
-            binding.etEmail.setHint("example@gmail.edu.vn");
+            binding.etEmail.setHint("sinhvien@gm.uit.edu.vn");
         }
     }
 

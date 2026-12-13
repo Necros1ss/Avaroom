@@ -186,7 +186,7 @@ public final class RoomActionHelper {
                             args.putLong("conversation_id", convId);
                             args.putString("partner_name", partnerName != null && !partnerName.isEmpty() ? partnerName : "Chủ trọ");
                             args.putString("partner_phone", partnerPhone);
-                            args.putString("room_title", roomTitle != null ? roomTitle : "");
+                            populateRoomArgs(args, convData.get("room"), roomId, roomTitle);
                             NavController nav = Navigation.findNavController(fragment.requireView());
                             if (nav.getCurrentDestination() != null && nav.getCurrentDestination().getAction(actionId) != null) {
                                 nav.navigate(actionId, args);
@@ -256,7 +256,7 @@ public final class RoomActionHelper {
                             args.putLong("conversation_id", convId);
                             args.putString("partner_name", resolvedName);
                             args.putString("partner_phone", resolvedPhone);
-                            args.putString("room_title", roomTitle != null ? roomTitle : "");
+                            populateRoomArgs(args, convData.get("room"), roomId, roomTitle);
 
                             NavController nav = Navigation.findNavController(fragment.requireView());
                             if (nav.getCurrentDestination() != null
@@ -275,6 +275,37 @@ public final class RoomActionHelper {
                         Toast.makeText(fragment.requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private static void populateRoomArgs(@NonNull Bundle args,
+                                         @Nullable Object roomObj,
+                                         long fallbackRoomId,
+                                         @Nullable String fallbackRoomTitle) {
+        Map<?, ?> roomMap = roomObj instanceof Map ? (Map<?, ?>) roomObj : null;
+        long rId = roomMap != null ? parseLongId(roomMap.get("id")) : -1L;
+        if (rId <= 0) rId = fallbackRoomId;
+        if (rId > 0) args.putLong("room_id", rId);
+
+        String title = roomMap != null && roomMap.get("title") != null
+                ? String.valueOf(roomMap.get("title")).trim() : "";
+        if (title.isEmpty() && fallbackRoomTitle != null) title = fallbackRoomTitle.trim();
+        args.putString("room_title", title);
+
+        if (roomMap != null) {
+            Object rawPrice = roomMap.get("price");
+            if (rawPrice instanceof Number && ((Number) rawPrice).longValue() > 0) {
+                String formatted = java.text.NumberFormat.getNumberInstance(new java.util.Locale("vi", "VN"))
+                        .format(((Number) rawPrice).longValue());
+                args.putString("room_price", formatted + " đ/tháng");
+            }
+            Object rawStatus = roomMap.get("room_status") != null ? roomMap.get("room_status") : roomMap.get("status");
+            if (rawStatus != null) {
+                args.putString("room_status", String.valueOf(rawStatus));
+            }
+            if (roomMap.get("thumbnail_url") != null) {
+                args.putString("room_thumbnail", String.valueOf(roomMap.get("thumbnail_url")));
+            }
+        }
     }
 
     /** Mở Google Maps chỉ đường theo tọa độ hoặc địa chỉ, fallback sang trình duyệt web nếu máy không cài Maps. */

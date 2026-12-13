@@ -186,8 +186,13 @@ public class EditProfileFragment extends Fragment {
         binding.tvEditProfileVerified.setText(isCccdVerified
                 ? "Chủ trọ đã Xác thực CCCD"
                 : "Chưa xác thực CCCD • Bấm để xác thực");
-        binding.ivVerifiedIcon.setColorFilter(ContextCompat.getColor(
-                requireContext(), isCccdVerified ? R.color.accent_red : R.color.text_muted));
+        if (isCccdVerified) {
+            binding.ivVerifiedIcon.clearColorFilter();
+            binding.ivVerifiedIcon.setAlpha(1f);
+        } else {
+            binding.ivVerifiedIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.text_muted));
+            binding.ivVerifiedIcon.setAlpha(0.75f);
+        }
 
         bindBankCard(displayName);
     }

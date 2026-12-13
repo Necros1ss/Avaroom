@@ -282,7 +282,7 @@ public class StudentAccountFragment extends Fragment {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
                                            @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                        if (!isAdded() || binding == null || binding.tvAutoFilterSubtitle == null) return;
+                        if (!isAdded() || binding == null) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                             Map<String, Object> pref = response.body().getData();
                             java.util.List<String> parts = new java.util.ArrayList<>();
@@ -304,9 +304,7 @@ public class StudentAccountFragment extends Fragment {
                                     parts.add(com.avaroom.app.utils.RoomActionHelper.formatRoomType(String.valueOf(types.get(0))));
                                 }
                             }
-                            binding.tvAutoFilterSubtitle.setText(parts.isEmpty()
-                                    ? "Chạm để thiết lập tiêu chí gợi ý phòng"
-                                    : android.text.TextUtils.join(" • ", parts));
+                            // Subtitle removed from profile edit button
                         }
                     }
 

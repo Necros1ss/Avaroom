@@ -50,7 +50,7 @@
                 android:background="@drawable/bg_chip_pill"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
-                android:text="📍 ĐH Bách Khoa · 850m"
+                android:text="📍 Gần trường đại học · 850m"
                 android:textColor="@color/primary_dark"
                 android:textSize="14sp"
                 android:textStyle="bold" />

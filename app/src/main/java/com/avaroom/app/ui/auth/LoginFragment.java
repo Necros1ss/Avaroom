@@ -133,20 +133,10 @@ public class LoginFragment extends Fragment {
                     } else if (statusCode == 500) {
                         errorMsg = "Lỗi hệ thống máy chủ (500). Vui lòng thử lại sau!";
                     } else {
-                        errorMsg = statusCode == 429
+                        String fallback = statusCode == 429
                                 ? "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau."
                                 : "Email hoặc mật khẩu không chính xác";
-                        try {
-                            if (response.errorBody() != null) {
-                                String errJson = response.errorBody().string();
-                                org.json.JSONObject obj = new org.json.JSONObject(errJson);
-                                if (obj.has("message")) {
-                                    errorMsg = obj.getString("message");
-                                }
-                            }
-                        } catch (Exception ignored) {
-                            // Trường hợp không parse được JSON
-                        }
+                        errorMsg = com.avaroom.app.utils.RoomActionHelper.extractErrorMessage(response, fallback);
                     }
                     Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show();
                 }

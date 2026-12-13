@@ -44,6 +44,7 @@ public class StudentHomeFragment extends Fragment {
     private boolean isAiMode = false;
     private float recommendMinArea = 0f;
     private String recommendCategory = null;
+    private float recommendMinLandlordRating = 0f;
 
     @Nullable
     @Override
@@ -252,12 +253,13 @@ public class StudentHomeFragment extends Fragment {
     }
 
     private void openRecommendFilterSheet() {
-        StudentPreferencesDialog.show(this, recommendMinArea, new StudentPreferencesDialog.OnRecommendFilterListener() {
+        StudentPreferencesDialog.show(this, recommendMinArea, recommendMinLandlordRating, new StudentPreferencesDialog.OnRecommendFilterListener() {
             @Override
-            public void onApply(float minArea, @Nullable String roomCategory) {
+            public void onApply(float minArea, @Nullable String roomCategory, float minLandlordRating) {
                 if (!isAdded() || binding == null) return;
                 recommendMinArea = minArea;
                 recommendCategory = roomCategory;
+                recommendMinLandlordRating = minLandlordRating;
                 isAiMode = true;
                 if (binding.btnAiRecommend != null) binding.btnAiRecommend.setText("✨ Đề xuất ✓");
                 if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("✨ Top 25 đề xuất");
@@ -269,6 +271,7 @@ public class StudentHomeFragment extends Fragment {
                 if (!isAdded() || binding == null) return;
                 recommendMinArea = 0f;
                 recommendCategory = null;
+                recommendMinLandlordRating = 0f;
                 isAiMode = false;
                 if (binding.btnAiRecommend != null) binding.btnAiRecommend.setText("✨ Đề xuất");
                 if (binding.tvFeedTitle != null) binding.tvFeedTitle.setText("Bài đăng mới nhất");
@@ -317,7 +320,7 @@ public class StudentHomeFragment extends Fragment {
                                     }
                                 }
                             }
-                            List<RoomResponse> filtered = filterRecommendedRooms(recRooms, recommendMinArea, recommendCategory);
+                            List<RoomResponse> filtered = filterRecommendedRooms(recRooms, recommendMinArea, recommendCategory, recommendMinLandlordRating);
                             roomAdapter.setRooms(filtered);
                             boolean isEmpty = filtered.isEmpty();
                             binding.tvEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
@@ -340,6 +343,10 @@ public class StudentHomeFragment extends Fragment {
     }
 
     public static List<RoomResponse> filterRecommendedRooms(List<RoomResponse> rooms, float minArea, @Nullable String roomCategory) {
+        return filterRecommendedRooms(rooms, minArea, roomCategory, 0f);
+    }
+
+    public static List<RoomResponse> filterRecommendedRooms(List<RoomResponse> rooms, float minArea, @Nullable String roomCategory, float minLandlordRating) {
         List<RoomResponse> out = new java.util.ArrayList<>();
         if (rooms == null) return out;
         for (RoomResponse r : rooms) {
@@ -347,6 +354,12 @@ public class StudentHomeFragment extends Fragment {
             if (minArea > 0f && r.getArea() < minArea) continue;
             if ("SHARED_ROOM".equals(roomCategory) && !"SHARED_ROOM".equals(r.getRoomType())) continue;
             if ("LANDLORD".equals(roomCategory) && "SHARED_ROOM".equals(r.getRoomType())) continue;
+            if (minLandlordRating > 0f) {
+                double rating = (r.getLandlord() != null && r.getLandlord().getAverageRating() != null)
+                        ? r.getLandlord().getAverageRating()
+                        : (r.getAverageRating() != null ? r.getAverageRating() : 0.0);
+                if (rating < minLandlordRating) continue;
+            }
             out.add(r);
         }
         return out;

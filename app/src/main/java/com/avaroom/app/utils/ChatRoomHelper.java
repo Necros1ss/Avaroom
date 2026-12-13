@@ -170,34 +170,6 @@ public final class ChatRoomHelper {
 
     public void bindCallButton(@Nullable View callButton, @Nullable String initialPhone) {
         partnerPhone = initialPhone != null ? initialPhone.trim() : "";
-        if (partnerPhone.isEmpty() && conversationId > 0 && fragment.isAdded()) {
-            String token = TokenManager.getToken(fragment.requireContext());
-            if (token != null && !token.isEmpty()) {
-                RetrofitClient.getApiService().getConversationDetail(token, conversationId)
-                        .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
-                            @Override
-                            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
-                                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
-                                if (!fragment.isAdded() || fragment.getView() == null) return;
-                                if (response.isSuccessful() && response.body() != null
-                                        && response.body().getData() != null) {
-                                    Map<String, Object> conv = response.body().getData();
-                                    Object p = conv.get("partner");
-                                    if (p instanceof Map && ((Map<?, ?>) p).get("phone_number") != null) {
-                                        partnerPhone = String.valueOf(((Map<?, ?>) p).get("phone_number")).trim();
-                                    }
-                                    Object r = conv.get("room");
-                                    if (r instanceof Map) {
-                                        applyRoomHeaderMap((Map<?, ?>) r);
-                                    }
-                                }
-                            }
-
-                            @Override
-                            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
-                        });
-            }
-        }
         if (callButton != null) {
             callButton.setOnClickListener(v -> {
                 if (!fragment.isAdded()) return;
@@ -218,20 +190,51 @@ public final class ChatRoomHelper {
     public void bindRoomHeader(@NonNull View root, @Nullable android.os.Bundle args, int detailActionId) {
         this.roomHeaderCard = root.findViewById(com.avaroom.app.R.id.card_chat_room_header);
         this.roomDetailActionId = detailActionId;
-        if (this.roomHeaderCard == null) return;
 
-        if (args != null) {
+        if (this.roomHeaderCard != null && args != null) {
             long rId = args.getLong("room_id", -1L);
             String rTitle = args.getString("room_title", "");
             String rPrice = args.getString("room_price", "");
+            String rStatus = args.getString("room_status", "");
             String rThumb = args.getString("room_thumbnail", "");
             if (rId > 0 || !rTitle.isEmpty()) {
                 Map<String, Object> initial = new HashMap<>();
                 if (rId > 0) initial.put("id", rId);
                 if (!rTitle.isEmpty()) initial.put("title", rTitle);
                 if (!rPrice.isEmpty()) initial.put("price_text", rPrice);
+                if (!rStatus.isEmpty()) initial.put("room_status", rStatus);
                 if (!rThumb.isEmpty()) initial.put("thumbnail_url", rThumb);
                 applyRoomHeaderMap(initial);
+            }
+        }
+
+        if (conversationId > 0 && fragment.isAdded()) {
+            String token = TokenManager.getToken(fragment.requireContext());
+            if (token != null && !token.isEmpty()) {
+                RetrofitClient.getApiService().getConversationDetail(token, conversationId)
+                        .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+                            @Override
+                            public void onResponse(@NonNull Call<ApiResponse<Map<String, Object>>> call,
+                                                   @NonNull Response<ApiResponse<Map<String, Object>>> response) {
+                                if (!fragment.isAdded() || fragment.getView() == null) return;
+                                if (response.isSuccessful() && response.body() != null
+                                        && response.body().getData() != null) {
+                                    Map<String, Object> conv = response.body().getData();
+                                    Object p = conv.get("partner");
+                                    if ((partnerPhone == null || partnerPhone.isEmpty())
+                                            && p instanceof Map && ((Map<?, ?>) p).get("phone_number") != null) {
+                                        partnerPhone = String.valueOf(((Map<?, ?>) p).get("phone_number")).trim();
+                                    }
+                                    Object r = conv.get("room");
+                                    if (r instanceof Map) {
+                                        applyRoomHeaderMap((Map<?, ?>) r);
+                                    }
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(@NonNull Call<ApiResponse<Map<String, Object>>> call, @NonNull Throwable t) {}
+                        });
             }
         }
     }
@@ -273,7 +276,8 @@ public final class ChatRoomHelper {
             }
         }
         if (tvStatus != null) {
-            String rawStatus = room.get("status") != null ? String.valueOf(room.get("status")) : "AVAILABLE";
+            Object rawStatusObj = room.get("room_status") != null ? room.get("room_status") : room.get("status");
+            String rawStatus = rawStatusObj != null ? String.valueOf(rawStatusObj) : "AVAILABLE";
             tvStatus.setText(RoomActionHelper.formatRoomStatus(rawStatus));
         }
         if (ivThumb != null && room.get("thumbnail_url") != null) {

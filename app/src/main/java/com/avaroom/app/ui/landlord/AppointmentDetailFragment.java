@@ -151,9 +151,10 @@ public class AppointmentDetailFragment extends Fragment {
         boolean isPending = "PENDING".equals(status);
         boolean isConfirmed = "CONFIRMED".equals(status);
         boolean isCompleted = "COMPLETED".equals(status);
-        boolean canMarkRented = isConfirmed || isCompleted;
+        boolean alreadyRented = appt.isRentedByStudent();
+        boolean canMarkRented = (isConfirmed || isCompleted) && !alreadyRented;
         if (layoutBottomActions != null) {
-            layoutBottomActions.setVisibility((isPending || canMarkRented) ? View.VISIBLE : View.GONE);
+            layoutBottomActions.setVisibility((isPending || isConfirmed || canMarkRented) ? View.VISIBLE : View.GONE);
         }
         if (layoutPendingActions != null) {
             layoutPendingActions.setVisibility(isPending ? View.VISIBLE : View.GONE);

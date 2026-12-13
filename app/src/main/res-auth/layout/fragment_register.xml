@@ -299,7 +299,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="10dp"
                 android:background="@null"
-                android:hint="example@gmail.edu.vn"
+                android:hint="sinhvien@gm.uit.edu.vn"
                 android:inputType="textEmailAddress"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_muted"
@@ -561,7 +561,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đã có tài khoản ? "
+                android:text="Đã có tài khoản? "
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 

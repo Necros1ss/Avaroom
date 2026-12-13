@@ -19,7 +19,10 @@ public class AppointmentResponse implements Serializable {
     private String endTime;
 
     @SerializedName("status")
-    private String status; // PENDING, CONFIRMED, COMPLETED, CANCELLED, REJECTED
+    private String status;
+
+    @SerializedName("is_rented_by_student")
+    private boolean rentedByStudent; // PENDING, CONFIRMED, COMPLETED, CANCELLED, REJECTED
 
     @SerializedName("student_note")
     private String studentNote;
@@ -196,6 +199,9 @@ public class AppointmentResponse implements Serializable {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public boolean isRentedByStudent() { return rentedByStudent; }
+    public void setRentedByStudent(boolean rentedByStudent) { this.rentedByStudent = rentedByStudent; }
 
     public String getStudentNote() { return studentNote; }
     public void setStudentNote(String studentNote) { this.studentNote = studentNote; }

@@ -2,7 +2,9 @@ package com.avaroom.app.ui.student;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,7 +50,7 @@ import retrofit2.Response;
 public final class StudentPreferencesDialog {
 
     public interface OnRecommendFilterListener {
-        void onApply(float minArea, @Nullable String roomCategory);
+        void onApply(float minArea, @Nullable String roomCategory, float minLandlordRating);
         void onResetToLatest();
     }
 
@@ -74,9 +76,9 @@ public final class StudentPreferencesDialog {
     private StudentPreferencesDialog() {}
 
     public static void show(@NonNull Fragment fragment, @Nullable Runnable onSaved) {
-        show(fragment, 0f, new OnRecommendFilterListener() {
+        show(fragment, 0f, 0f, new OnRecommendFilterListener() {
             @Override
-            public void onApply(float minArea, @Nullable String roomCategory) {
+            public void onApply(float minArea, @Nullable String roomCategory, float minLandlordRating) {
                 if (onSaved != null) onSaved.run();
             }
 
@@ -87,6 +89,7 @@ public final class StudentPreferencesDialog {
 
     public static void show(@NonNull Fragment fragment,
                             float initialMinArea,
+                            float initialMinLandlordRating,
                             @Nullable OnRecommendFilterListener listener) {
         Context ctx = fragment.getContext();
         if (ctx == null || !fragment.isAdded()) return;
@@ -168,15 +171,78 @@ public final class StudentPreferencesDialog {
         tvPriceRange.setPadding(0, 0, 0, Math.round(4 * d));
         layout.addView(tvPriceRange);
 
+        LinearLayout priceInputRow = new LinearLayout(ctx);
+        priceInputRow.setOrientation(LinearLayout.HORIZONTAL);
+        priceInputRow.setPadding(0, Math.round(2 * d), 0, Math.round(4 * d));
+
+        EditText etMinPrice = new EditText(ctx);
+        etMinPrice.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        etMinPrice.setHint("Tối thiểu (đ)");
+        etMinPrice.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etMinPrice.setTextSize(13f);
+        etMinPrice.setText("0");
+
+        EditText etMaxPrice = new EditText(ctx);
+        LinearLayout.LayoutParams maxPriceLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        maxPriceLp.setMarginStart(Math.round(8 * d));
+        etMaxPrice.setLayoutParams(maxPriceLp);
+        etMaxPrice.setHint("Tối đa (đ)");
+        etMaxPrice.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etMaxPrice.setTextSize(13f);
+        etMaxPrice.setText(String.valueOf((long) priceMaxLimit));
+
+        priceInputRow.addView(etMinPrice);
+        priceInputRow.addView(etMaxPrice);
+        layout.addView(priceInputRow);
+
         NumberFormat vndFormat = NumberFormat.getInstance(new Locale("vi", "VN"));
+        final boolean[] isSyncingPrice = {false};
+
         Runnable updatePriceLabel = () -> {
+            List<Float> vals = priceSlider.getValues();
+            long minV = parseLongOr(etMinPrice.getText().toString(), vals.get(0).longValue());
+            long maxV = parseLongOr(etMaxPrice.getText().toString(), vals.get(1).longValue());
+            tvPriceRange.setText(vndFormat.format(minV) + " đ – " + vndFormat.format(maxV) + " đ");
+        };
+
+        Runnable syncInputsFromSlider = () -> {
+            isSyncingPrice[0] = true;
             List<Float> vals = priceSlider.getValues();
             long minV = vals.get(0).longValue();
             long maxV = vals.get(1).longValue();
+            etMinPrice.setText(String.valueOf(minV));
+            etMaxPrice.setText(String.valueOf(maxV));
             tvPriceRange.setText(vndFormat.format(minV) + " đ – " + vndFormat.format(maxV) + " đ");
+            isSyncingPrice[0] = false;
         };
+
+        Runnable syncSliderFromInputs = () -> {
+            if (isSyncingPrice[0]) return;
+            isSyncingPrice[0] = true;
+            long rawMin = Math.max(0L, parseLongOr(etMinPrice.getText().toString(), 0L));
+            long rawMax = Math.max(0L, parseLongOr(etMaxPrice.getText().toString(), (long) priceMaxLimit));
+            float snapMin = Math.max(0f, Math.min(priceMaxLimit, Math.round(rawMin / priceStep) * priceStep));
+            float snapMax = Math.max(0f, Math.min(priceMaxLimit, Math.round(rawMax / priceStep) * priceStep));
+            if (snapMin > snapMax) {
+                snapMax = snapMin;
+            }
+            priceSlider.setValues(snapMin, snapMax);
+            tvPriceRange.setText(vndFormat.format(rawMin) + " đ – " + vndFormat.format(rawMax) + " đ");
+            isSyncingPrice[0] = false;
+        };
+
+        TextWatcher priceTextWatcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { syncSliderFromInputs.run(); }
+        };
+        etMinPrice.addTextChangedListener(priceTextWatcher);
+        etMaxPrice.addTextChangedListener(priceTextWatcher);
+
         updatePriceLabel.run();
-        priceSlider.addOnChangeListener((slider, value, fromUser) -> updatePriceLabel.run());
+        priceSlider.addOnChangeListener((slider, value, fromUser) -> {
+            if (fromUser) syncInputsFromSlider.run();
+        });
 
         // 4. Diện tích
         addSectionTitle(ctx, layout, "Diện tích (m²)", d);
@@ -204,6 +270,19 @@ public final class StudentPreferencesDialog {
         };
         updateAreaLabel.run();
         areaSlider.addOnChangeListener((slider, value, fromUser) -> updateAreaLabel.run());
+
+        // 4b. Đánh giá chủ trọ (sao)
+        addSectionTitle(ctx, layout, "Đánh giá chủ trọ (sao)", d);
+        float[] ratingValues = {0f, 3.0f, 3.5f, 4.0f, 4.5f};
+        String[] ratingLabels = {"Tất cả", "★ ≥ 3.0", "★ ≥ 3.5", "★ ≥ 4.0", "★ ≥ 4.5"};
+        int initRatingIdx = 0;
+        for (int i = 0; i < ratingValues.length; i++) {
+            if (Math.abs(ratingValues[i] - initialMinLandlordRating) < 0.05f) {
+                initRatingIdx = i;
+                break;
+            }
+        }
+        ChipGroup cgLandlordRating = addSingleChoiceChips(ctx, layout, ratingLabels, initRatingIdx);
 
         // 5. Tiện ích
         addSectionTitle(ctx, layout, "Tiện ích", d);
@@ -274,21 +353,28 @@ public final class StudentPreferencesDialog {
                         if (!fragment.isAdded() || !dialog.isShowing()) return;
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                             Map<String, Object> pref = response.body().getData();
-                            float savedMinPrice = 0f;
-                            float savedMaxPrice = priceMaxLimit;
+                            long savedMinRaw = 0L;
+                            long savedMaxRaw = (long) priceMaxLimit;
                             if (pref.get("budget_min") instanceof Number) {
-                                float v = ((Number) pref.get("budget_min")).floatValue();
-                                savedMinPrice = Math.max(0f, Math.min(priceMaxLimit, Math.round(v / priceStep) * priceStep));
+                                savedMinRaw = Math.max(0L, ((Number) pref.get("budget_min")).longValue());
                             }
                             if (pref.get("budget_max") instanceof Number) {
-                                float v = ((Number) pref.get("budget_max")).floatValue();
-                                savedMaxPrice = Math.max(0f, Math.min(priceMaxLimit, Math.round(v / priceStep) * priceStep));
+                                savedMaxRaw = Math.max(0L, ((Number) pref.get("budget_max")).longValue());
                             }
+                            if (savedMinRaw > savedMaxRaw) {
+                                savedMaxRaw = savedMinRaw;
+                            }
+                            float savedMinPrice = Math.max(0f, Math.min(priceMaxLimit, Math.round(savedMinRaw / priceStep) * priceStep));
+                            float savedMaxPrice = Math.max(0f, Math.min(priceMaxLimit, Math.round(savedMaxRaw / priceStep) * priceStep));
                             if (savedMinPrice > savedMaxPrice) {
                                 savedMaxPrice = savedMinPrice;
                             }
+                            isSyncingPrice[0] = true;
                             priceSlider.setValues(savedMinPrice, savedMaxPrice);
-                            updatePriceLabel.run();
+                            etMinPrice.setText(String.valueOf(savedMinRaw));
+                            etMaxPrice.setText(String.valueOf(savedMaxRaw));
+                            tvPriceRange.setText(vndFormat.format(savedMinRaw) + " đ – " + vndFormat.format(savedMaxRaw) + " đ");
+                            isSyncingPrice[0] = false;
 
                             if (pref.get("max_distance_km") instanceof Number) {
                                 etDist.setText(String.valueOf(((Number) pref.get("max_distance_km")).doubleValue()));
@@ -383,13 +469,18 @@ public final class StudentPreferencesDialog {
             }
 
             List<Float> priceVals = priceSlider.getValues();
-            long minPrice = priceVals.get(0).longValue();
-            long maxPrice = priceVals.get(1).longValue();
+            long minPrice = parseLongOr(etMinPrice.getText().toString(), priceVals.get(0).longValue());
+            long maxPrice = parseLongOr(etMaxPrice.getText().toString(), priceVals.get(1).longValue());
+            if (minPrice > maxPrice && maxPrice > 0) {
+                long tmp = minPrice;
+                minPrice = maxPrice;
+                maxPrice = tmp;
+            }
             String distStr = etDist.getText().toString().trim();
             if (minPrice > 0) {
                 body.put("budget_min", minPrice);
             }
-            if (maxPrice < (long) priceMaxLimit) {
+            if (maxPrice > 0 && maxPrice < (long) priceMaxLimit) {
                 body.put("budget_max", maxPrice);
             }
             if (!distStr.isEmpty()) {
@@ -429,6 +520,8 @@ public final class StudentPreferencesDialog {
             body.put("preferred_districts", collectCheckedChips(cgDistricts));
             body.put("desired_amenities", collectCheckedChips(cgAmenities));
 
+            int ratingIdx = Math.max(0, getSelectedChipIndex(cgLandlordRating));
+            final float minLandlordRating = ratingValues[ratingIdx];
             final String finalCategory = roomCategory;
             btnApply.setEnabled(false);
             RetrofitClient.getApiService().updateStudentPreferences(token, body)
@@ -440,7 +533,7 @@ public final class StudentPreferencesDialog {
                             btnApply.setEnabled(true);
                             if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                                 dialog.dismiss();
-                                if (listener != null) listener.onApply(minArea, finalCategory);
+                                if (listener != null) listener.onApply(minArea, finalCategory, minLandlordRating);
                             } else {
                                 Toast.makeText(fragment.requireContext(), "Lưu bộ lọc thất bại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                             }
@@ -461,6 +554,17 @@ public final class StudentPreferencesDialog {
 
         dialog.setContentView(root);
         dialog.show();
+    }
+
+    private static long parseLongOr(@Nullable String s, long fallback) {
+        if (s == null) return fallback;
+        String cleaned = s.replaceAll("[^0-9]", "");
+        if (cleaned.isEmpty()) return fallback;
+        try {
+            return Long.parseLong(cleaned);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private static void addSectionTitle(Context ctx, LinearLayout parent, String title, float d) {
