@@ -74,7 +74,6 @@ app.use('/api/universities', universityRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/admin', express.static(path.join(__dirname, '..', 'public', 'admin')));
 
 // Error handlers
 app.use(notFound);

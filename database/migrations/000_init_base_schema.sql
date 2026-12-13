@@ -101,6 +101,13 @@ CREATE TABLE IF NOT EXISTS landlord_profiles (
     identity_card_number VARCHAR(20),
     identity_card_front VARCHAR(500),
     identity_card_back VARCHAR(500),
+    cccd_full_name VARCHAR(150),
+    date_of_birth VARCHAR(30),
+    gender VARCHAR(20),
+    place_of_origin TEXT,
+    place_of_residence TEXT,
+    issue_date VARCHAR(30),
+    issue_place VARCHAR(255),
     contact_address TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -286,6 +293,9 @@ CREATE TABLE IF NOT EXISTS messages (
     conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
     sender_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
+    message_type VARCHAR(20) NOT NULL DEFAULT 'TEXT',
+    media_url TEXT,
+    is_delivered BOOLEAN NOT NULL DEFAULT FALSE,
     is_read BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -341,3 +351,28 @@ CREATE TABLE IF NOT EXISTS room_views (
 );
 CREATE INDEX IF NOT EXISTS idx_room_views_room ON room_views(room_id);
 CREATE INDEX IF NOT EXISTS idx_room_views_date ON room_views(viewed_at);
+
+-- Đồng bộ bảng password_reset_otps cho Sequelize model PasswordResetOTP
+CREATE TABLE IF NOT EXISTS password_reset_otps (
+  id BIGSERIAL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  otp_code VARCHAR(6) NOT NULL,
+  reset_token VARCHAR(255),
+  expires_at TIMESTAMPTZ NOT NULL,
+  is_used BOOLEAN DEFAULT FALSE,
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_otps_email ON password_reset_otps(email);
+
+CREATE TABLE IF NOT EXISTS room_tenants (
+    id BIGSERIAL PRIMARY KEY,
+    room_id BIGINT NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    rented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ended_at TIMESTAMPTZ NULL
+);
+CREATE INDEX IF NOT EXISTS idx_room_tenants_student_status ON room_tenants(student_id, status);
+CREATE INDEX IF NOT EXISTS idx_room_tenants_room_status ON room_tenants(room_id, status);

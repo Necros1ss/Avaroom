@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { Op } = require('sequelize');
 
 const { sequelize } = require('../src/config/database');
-const { buildRoomSearchQuery, formatRoomForApp } = require('../src/controllers/room.controller');
+const { buildRoomSearchQuery, formatRoomForApp, normalizeAvailableSlots } = require('../src/controllers/room.controller');
 
 test('buildRoomSearchQuery: supports radius geo search (lat, lng, radius_km)', async () => {
   const res = await buildRoomSearchQuery({
@@ -85,4 +85,17 @@ test('formatRoomForApp: includes rounded distance_km only when present', () => {
 
   const withDist = formatRoomForApp({ ...baseRoom, distance_km: 1.23456 });
   assert.equal(withDist.distance_km, 1.23);
+});
+
+test('normalizeAvailableSlots: rejects overlapping or invalid slots and allows touching slots', () => {
+  const overlap = normalizeAvailableSlots(['09:00 - 10:00', '09:30 - 10:30']);
+  assert.ok(overlap.error);
+  assert.equal(overlap.slots, null);
+
+  const reversed = normalizeAvailableSlots(['10:00-09:00']);
+  assert.ok(reversed.error);
+
+  const touching = normalizeAvailableSlots(['10:00 - 11:00', '09:00 - 10:00']);
+  assert.equal(touching.error, null);
+  assert.deepEqual(touching.slots, ['09:00-10:00', '10:00-11:00']);
 });

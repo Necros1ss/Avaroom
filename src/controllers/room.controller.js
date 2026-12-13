@@ -640,13 +640,46 @@ const parseOptionalFee = (val) => {
 };
 
 const normalizeAvailableSlots = (raw) => {
-  if (!Array.isArray(raw)) return null;
-  const cleaned = Array.from(new Set(
+  if (!Array.isArray(raw)) return { slots: null, error: null };
+  const unique = Array.from(new Set(
     raw
       .filter((s) => typeof s === 'string' && /^\d{2}:\d{2}(\s*-\s*\d{2}:\d{2})?$/.test(s.trim()))
       .map((s) => s.trim().replace(/\s*-\s*/, '-'))
   )).slice(0, 12);
-  return cleaned.length > 0 ? cleaned : null;
+
+  const parsed = [];
+  for (const label of unique) {
+    const [, sh, sm, eh, em] = label.match(/^(\d{2}):(\d{2})(?:-(\d{2}):(\d{2}))?$/);
+    const startH = Number(sh), startM = Number(sm);
+    if (startH > 23 || startM > 59) {
+      return { slots: null, error: `Khung giờ không hợp lệ: ${label}` };
+    }
+    const start = startH * 60 + startM;
+    let end = start;
+    if (eh !== undefined) {
+      const endH = Number(eh), endM = Number(em);
+      if (endH > 23 || endM > 59) {
+        return { slots: null, error: `Khung giờ không hợp lệ: ${label}` };
+      }
+      end = endH * 60 + endM;
+      if (end <= start) {
+        return { slots: null, error: `Giờ kết thúc phải sau giờ bắt đầu: ${label}` };
+      }
+    }
+    parsed.push({ label, start, end });
+  }
+
+  parsed.sort((a, b) => a.start - b.start || a.end - b.end);
+  for (let i = 1; i < parsed.length; i++) {
+    if (parsed[i].start < parsed[i - 1].end) {
+      return {
+        slots: null,
+        error: `Khung giờ ${parsed[i].label} bị trùng lặp với ${parsed[i - 1].label}`,
+      };
+    }
+  }
+
+  return { slots: parsed.length > 0 ? parsed.map((p) => p.label) : null, error: null };
 };
 
 const normalizeLifestyleTags = (raw) => {
@@ -684,7 +717,10 @@ const createRoom = async (req, res, next) => {
       .filter((u) => typeof u === 'string' && /^(https?:\/\/|\/uploads\/)/i.test(u.trim()))
       .slice(0, 10);
 
-    const validSlots = normalizeAvailableSlots(available_slots);
+    const { slots: validSlots, error: slotsError } = normalizeAvailableSlots(available_slots);
+    if (slotsError) {
+      return res.status(400).json({ success: false, message: slotsError });
+    }
 
     const transaction = await sequelize.transaction();
     let newRoom;
@@ -786,7 +822,12 @@ const updateRoom = async (req, res, next) => {
       }
     });
     if (req.body.available_slots !== undefined) {
-      room.available_slots = normalizeAvailableSlots(req.body.available_slots);
+      const { slots: validSlots, error: slotsError } = normalizeAvailableSlots(req.body.available_slots);
+      if (slotsError) {
+        await transaction.rollback();
+        return res.status(400).json({ success: false, message: slotsError });
+      }
+      room.available_slots = validSlots;
     }
     if (req.body.gender_requirement !== undefined) {
       room.gender_requirement = normalizeGenderRequirement(req.body.gender_requirement);
@@ -1070,6 +1111,7 @@ module.exports = {
   resolveImageUrl,
   formatRoomForApp,
   buildRoomSearchQuery,
+  normalizeAvailableSlots,
   getRooms,
   getRoomsOnMap,
   getRoomById,

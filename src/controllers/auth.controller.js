@@ -276,7 +276,7 @@ const refreshToken = async (req, res, next) => {
         token: refresh_token,
         is_revoked: false,
       },
-      include: [{ model: User, as: 'user' }],
+      include: [{ model: User, as: 'user', required: true }],
       lock: transaction.LOCK.UPDATE,
       transaction,
     });
