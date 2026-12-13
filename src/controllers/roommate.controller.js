@@ -1,5 +1,42 @@
+const { Op } = require('sequelize');
 const { RoommatePost, Room, User, StudentPreference, RoomTenant } = require('../models');
 const { sequelize } = require('../config/database');
+
+/**
+ * Đóng toàn bộ tin tìm bạn ở ghép đang ACTIVE của một phòng và đồng bộ lại cờ need_roommate.
+ */
+const closeActiveRoommatePostsForRoom = async (roomId, { excludeAuthorId = null, transaction = null } = {}) => {
+  const where = { room_id: roomId, status: 'ACTIVE' };
+  if (excludeAuthorId != null) {
+    where.author_id = { [Op.ne]: excludeAuthorId };
+  }
+  const activePosts = await RoommatePost.findAll({
+    where,
+    attributes: ['id', 'author_id'],
+    transaction,
+  });
+  if (!activePosts.length) return 0;
+
+  await RoommatePost.update(
+    { status: 'CLOSED' },
+    { where, transaction }
+  );
+
+  const authorIds = [...new Set(activePosts.map((p) => Number(p.author_id)).filter(Boolean))];
+  for (const authorId of authorIds) {
+    const remainingActive = await RoommatePost.count({
+      where: { author_id: authorId, status: 'ACTIVE' },
+      transaction,
+    });
+    if (remainingActive === 0) {
+      await StudentPreference.update(
+        { need_roommate: false },
+        { where: { user_id: authorId }, transaction }
+      );
+    }
+  }
+  return activePosts.length;
+};
 
 const formatPost = (post) => {
   if (!post) return null;
@@ -142,10 +179,21 @@ const createRoommatePost = async (req, res, next) => {
       transaction,
     });
     if (existingActive) {
-      await transaction.rollback();
-      return res.status(409).json({
-        success: false,
-        message: 'Phòng này đã có một tin tìm bạn ở ghép đang hoạt động.',
+      const existingAuthorStillActive = await RoomTenant.findOne({
+        where: { room_id: roomId, student_id: existingActive.author_id, status: 'ACTIVE' },
+        transaction,
+      });
+      if (existingAuthorStillActive) {
+        await transaction.rollback();
+        return res.status(409).json({
+          success: false,
+          message: 'Phòng này đã có một tin tìm bạn ở ghép đang hoạt động.',
+        });
+      }
+      // Tự chữa lành tin mồ côi của người thuê cũ không còn ACTIVE
+      await closeActiveRoommatePostsForRoom(roomId, {
+        excludeAuthorId: studentId,
+        transaction,
       });
     }
 
@@ -277,6 +325,17 @@ const updateRoommatePostStatus = async (req, res, next) => {
     }
 
     if (status === 'ACTIVE' && post.room_id) {
+      const activeTenant = await RoomTenant.findOne({
+        where: { room_id: post.room_id, student_id: studentId, status: 'ACTIVE' },
+        transaction,
+      });
+      if (!activeTenant) {
+        await transaction.rollback();
+        return res.status(403).json({
+          success: false,
+          message: 'Bạn chỉ có thể mở lại tin tìm bạn ở ghép cho phòng bạn đang thuê',
+        });
+      }
       const otherActive = await RoommatePost.findOne({
         where: { room_id: post.room_id, status: 'ACTIVE' },
         transaction,
@@ -322,4 +381,5 @@ module.exports = {
   createRoommatePost,
   updateRoommatePost,
   updateRoommatePostStatus,
+  closeActiveRoommatePostsForRoom,
 };

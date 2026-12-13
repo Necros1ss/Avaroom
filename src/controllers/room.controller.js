@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { Room, RoomImage, Amenity, User, LandlordUser, RoomView, Review, RoomTenant } = require('../models');
+const { closeActiveRoommatePostsForRoom } = require('./roommate.controller');
 const { Op, Sequelize } = require('sequelize');
 const { sequelize } = require('../config/database');
 const env = require('../config/env');
@@ -768,6 +769,7 @@ const updateRoom = async (req, res, next) => {
       });
     }
 
+    const previousStatus = room.room_status;
     const fields = [
       'title', 'description', 'price', 'deposit',
       'electricity_cost', 'water_cost', 'internet_cost', 'parking_fee',
@@ -795,11 +797,16 @@ const updateRoom = async (req, res, next) => {
 
     await room.save({ transaction });
 
-    if (req.body.room_status === 'AVAILABLE' || req.body.room_status === 'HIDDEN') {
+    const shouldEndActiveTenants =
+      room.room_status === 'HIDDEN' ||
+      (previousStatus === 'RENTED' && room.room_status === 'AVAILABLE');
+
+    if (shouldEndActiveTenants) {
       await RoomTenant.update(
         { status: 'ENDED', ended_at: new Date() },
         { where: { room_id: room.id, status: 'ACTIVE' }, transaction }
       );
+      await closeActiveRoommatePostsForRoom(room.id, { transaction });
     }
 
     let removedImageUrls = [];

@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
 const env = require('../config/env');
 const { formatRoomForApp, resolveImageUrl } = require('./room.controller');
+const { closeActiveRoommatePostsForRoom } = require('./roommate.controller');
 const { createNotification } = require('../services/notification.service');
 
 const isPositiveInt = (val) => /^\d+$/.test(String(val)) && Number(val) > 0;
@@ -174,6 +175,12 @@ const getLandlordAppointmentDetail = async (req, res, next) => {
     const plain = appointment.get({ plain: true });
     const images = plain.room?.images || [];
     const coverImg = images.find((i) => i.is_cover) || images[0];
+    const activeTenant = plain.room_id && plain.student_id
+      ? await RoomTenant.findOne({
+          where: { room_id: plain.room_id, student_id: plain.student_id, status: 'ACTIVE' },
+          attributes: ['id'],
+        })
+      : null;
 
     return res.json({
       success: true,
@@ -183,6 +190,7 @@ const getLandlordAppointmentDetail = async (req, res, next) => {
         start_time: plain.start_time ? plain.start_time.slice(0, 5) : null,
         end_time: plain.end_time ? plain.end_time.slice(0, 5) : null,
         status: plain.status,
+        is_rented_by_student: Boolean(activeTenant),
         student_note: plain.student_note,
         rejection_reason: plain.rejection_reason,
         cancellation_reason: plain.cancellation_reason,
@@ -192,6 +200,7 @@ const getLandlordAppointmentDetail = async (req, res, next) => {
               id: plain.room.id,
               title: plain.room.title,
               price: plain.room.price,
+              room_status: plain.room.room_status,
               address: `${plain.room.street_address}, ${plain.room.ward}, ${plain.room.district}, ${plain.room.province}`,
               thumbnail_url: coverImg ? resolveImageUrl(coverImg.image_url) : null,
             }
@@ -454,46 +463,61 @@ const markAppointmentRented = async (req, res, next) => {
       }
     }
 
-    appointment.status = 'COMPLETED';
-    await appointment.save({ transaction });
-
-    if (!isSharedType) {
-      room.room_status = 'RENTED';
-      await room.save({ transaction });
-    }
-
     let tenant = await RoomTenant.findOne({
       where: { room_id: room.id, student_id: appointment.student_id },
       transaction,
     });
-    const now = new Date();
-    if (tenant) {
-      tenant.status = 'ACTIVE';
-      tenant.rented_at = now;
-      tenant.ended_at = null;
-      await tenant.save({ transaction });
-    } else {
-      tenant = await RoomTenant.create(
-        {
-          room_id: room.id,
-          student_id: appointment.student_id,
-          status: 'ACTIVE',
-          rented_at: now,
-          ended_at: null,
-        },
-        { transaction }
-      );
+    const alreadyActive = Boolean(tenant && tenant.status === 'ACTIVE');
+
+    if (appointment.status !== 'COMPLETED') {
+      appointment.status = 'COMPLETED';
+      await appointment.save({ transaction });
+    }
+
+    if (!isSharedType && room.room_status !== 'RENTED') {
+      room.room_status = 'RENTED';
+      await room.save({ transaction });
+    }
+
+    if (!isSharedType) {
+      await closeActiveRoommatePostsForRoom(room.id, {
+        excludeAuthorId: appointment.student_id,
+        transaction,
+      });
+    }
+
+    if (!alreadyActive) {
+      const now = new Date();
+      if (tenant) {
+        tenant.status = 'ACTIVE';
+        tenant.rented_at = now;
+        tenant.ended_at = null;
+        await tenant.save({ transaction });
+      } else {
+        tenant = await RoomTenant.create(
+          {
+            room_id: room.id,
+            student_id: appointment.student_id,
+            status: 'ACTIVE',
+            rented_at: now,
+            ended_at: null,
+          },
+          { transaction }
+        );
+      }
     }
 
     await transaction.commit();
 
-    createNotification({
-      userId: appointment.student_id,
-      title: 'Xác nhận thuê phòng thành công',
-      body: `Chủ trọ đã xác nhận bạn thuê phòng "${room.title}" thành công.`,
-      type: 'APPOINTMENT',
-      referenceId: appointment.id,
-    });
+    if (!alreadyActive) {
+      createNotification({
+        userId: appointment.student_id,
+        title: 'Xác nhận thuê phòng thành công',
+        body: `Chủ trọ đã xác nhận bạn thuê phòng "${room.title}" thành công.`,
+        type: 'APPOINTMENT',
+        referenceId: appointment.id,
+      });
+    }
 
     return res.json({
       success: true,

@@ -48,6 +48,8 @@ const formatRoomInfo = (room) => {
     id: plain.id,
     title: plain.title,
     price: Math.round(Number(plain.price) || 0),
+    status: plain.room_status || 'AVAILABLE',
+    room_status: plain.room_status || 'AVAILABLE',
     area: plain.area_sqm != null ? Number(plain.area_sqm) : (plain.area != null ? Number(plain.area) : null),
     district: plain.district,
     city: plain.province,
