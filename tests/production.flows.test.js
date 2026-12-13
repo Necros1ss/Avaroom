@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
 
 const { sequelize } = require('../src/config/database');
-const { Room, Appointment, Notification, Review, StudentUser, Report } = require('../src/models');
+const { Room, Appointment, Notification, Review, StudentUser, Report, RoomTenant } = require('../src/models');
 const { createAppointment, rescheduleAppointment, parseAndValidateSlot } = require('../src/controllers/appointment.controller');
 const { uploadRoomImages, formatRoomForApp } = require('../src/controllers/room.controller');
 const env = require('../src/config/env');
@@ -369,9 +369,10 @@ test('completeAppointment: rejects non-CONFIRMED (400) and marks CONFIRMED -> CO
   }
 });
 
-test('createStudentReview: blocks unverified students (403) and allows students with CONFIRMED/COMPLETED appointment', async () => {
+test('createStudentReview: blocks unverified students (403) and allows students with RoomTenant or COMPLETED appointment', async () => {
   const orig = {
     roomFindByPk: Room.findByPk,
+    tenantFindOne: RoomTenant.findOne,
     apptFindOne: Appointment.findOne,
     reviewFindOne: Review.findOne,
     reviewCreate: Review.create,
@@ -382,7 +383,8 @@ test('createStudentReview: blocks unverified students (403) and allows students 
   try {
     Room.findByPk = async () => ({ id: 10, landlord_id: 22, title: 'Phong A' });
 
-    // No eligible appointment -> 403
+    // No tenant and no COMPLETED appointment -> 403
+    RoomTenant.findOne = async () => null;
     Appointment.findOne = async () => null;
     const blockedRes = createMockRes();
     await createStudentReview(
@@ -391,9 +393,9 @@ test('createStudentReview: blocks unverified students (403) and allows students 
       (e) => { throw e; }
     );
     assert.equal(blockedRes.statusCode, 403);
-    assert.match(blockedRes.body.message, /xác nhận xem phòng/);
+    assert.match(blockedRes.body.message, /hoàn thành xem phòng/);
 
-    // Has CONFIRMED/COMPLETED appointment -> 201
+    // Has COMPLETED appointment -> 201
     Appointment.findOne = async () => ({ id: 55 });
     Review.findOne = async () => null;
     Review.create = async (data) => ({ id: 300, ...data });
@@ -417,6 +419,7 @@ test('createStudentReview: blocks unverified students (403) and allows students 
     assert.equal(okRes.body.data.id, 300);
   } finally {
     Room.findByPk = orig.roomFindByPk;
+    RoomTenant.findOne = orig.tenantFindOne;
     Appointment.findOne = orig.apptFindOne;
     Review.findOne = orig.reviewFindOne;
     Review.create = orig.reviewCreate;

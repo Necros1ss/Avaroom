@@ -1,6 +1,6 @@
-const { Room, RoomImage, Amenity, User, SavedRoom, StudentUser, StudentPreference, University } = require('../models');
+const { Room, RoomImage, Amenity, User, SavedRoom, StudentUser, StudentPreference, University, RoomTenant } = require('../models');
 const { sequelize } = require('../config/database');
-const { formatRoomForApp } = require('./room.controller');
+const { formatRoomForApp, resolveImageUrl } = require('./room.controller');
 const { invalidateUserRecommendationCache, normalizeViText } = require('../services/recommendation.service');
 const { extractTextFromBuffer } = require('../services/ocr.service');
 
@@ -596,8 +596,59 @@ const verifyStudentEkyc = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/student/rented-rooms
+ * Lấy danh sách phòng mà sinh viên hiện đang thuê (RoomTenant.status = 'ACTIVE')
+ */
+const getRentedRooms = async (req, res, next) => {
+  try {
+    const studentId = req.user.id;
+    const records = await RoomTenant.findAll({
+      where: { student_id: studentId, status: 'ACTIVE' },
+      include: [
+        {
+          model: Room,
+          as: 'room',
+          include: [
+            {
+              model: RoomImage,
+              as: 'images',
+              attributes: ['image_url', 'is_cover', 'display_order'],
+            },
+          ],
+        },
+      ],
+      order: [['rented_at', 'DESC']],
+    });
+
+    const data = records
+      .filter((r) => r.room)
+      .map((r) => {
+        const room = r.room;
+        const imgs = Array.isArray(room.images) ? [...room.images] : [];
+        imgs.sort((a, b) => (b.is_cover ? 1 : 0) - (a.is_cover ? 1 : 0) || (a.display_order || 0) - (b.display_order || 0));
+        const address = [room.street_address, room.ward, room.district, room.province].filter(Boolean).join(', ');
+        return {
+          id: Number(room.id),
+          title: room.title,
+          address,
+          price: Math.round(Number(room.price) || 0),
+          room_status: room.room_status,
+          thumbnail_url: imgs.length > 0 ? resolveImageUrl(imgs[0].image_url) : null,
+          rented_at: r.rented_at,
+        };
+      });
+
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error('❌ [getRentedRooms Error]:', error);
+    next(error);
+  }
+};
+
 module.exports = {
   getSavedRooms,
+  getRentedRooms,
   saveRoom,
   removeSavedRoom,
   checkIsSaved,

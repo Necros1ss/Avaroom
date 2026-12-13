@@ -1,6 +1,28 @@
 const { Op } = require('sequelize');
-const { Review, Room, User, Appointment } = require('../models');
+const { Review, Room, User, Appointment, RoomTenant } = require('../models');
 const { createNotification } = require('../services/notification.service');
+
+const canStudentReviewRoom = async (studentId, roomId) => {
+  if (!studentId || !roomId) return false;
+  const tenant = await RoomTenant.findOne({
+    where: {
+      room_id: roomId,
+      student_id: studentId,
+      status: { [Op.in]: ['ACTIVE', 'ENDED'] },
+    },
+    attributes: ['id'],
+  });
+  if (tenant) return true;
+  const completedAppointment = await Appointment.findOne({
+    where: {
+      room_id: roomId,
+      student_id: studentId,
+      status: 'COMPLETED',
+    },
+    attributes: ['id'],
+  });
+  return Boolean(completedAppointment);
+};
 
 const formatReview = (review) => {
   const plain = review.toJSON ? review.toJSON() : review;
@@ -59,11 +81,15 @@ const getRoomReviews = async (req, res, next) => {
       offset,
     });
     const formatted = reviews.map(formatReview);
+    const canReview = req.user && req.user.id
+      ? await canStudentReviewRoom(req.user.id, roomId)
+      : false;
     return res.json({
       success: true,
       data: {
         reviews: formatted,
         summary: computeSummary(formatted),
+        can_review: canReview,
       },
     });
   } catch (error) {
@@ -87,18 +113,11 @@ const createStudentReview = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Phòng trọ không tồn tại' });
     }
 
-    const eligibleAppointment = await Appointment.findOne({
-      where: {
-        room_id: roomId,
-        student_id: studentId,
-        status: { [Op.in]: ['CONFIRMED', 'COMPLETED'] },
-      },
-      attributes: ['id'],
-    });
-    if (!eligibleAppointment) {
+    const eligible = await canStudentReviewRoom(studentId, roomId);
+    if (!eligible) {
       return res.status(403).json({
         success: false,
-        message: 'Bạn chỉ có thể đánh giá phòng sau khi đã đặt lịch và được xác nhận xem phòng',
+        message: 'Bạn chỉ có thể đánh giá phòng sau khi đã thuê hoặc hoàn thành xem phòng',
       });
     }
 
@@ -168,11 +187,15 @@ const getLandlordReviews = async (req, res, next) => {
       offset,
     });
     const formatted = reviews.map(formatReview);
+    const canReview = req.user && req.user.id
+      ? await canStudentReviewRoom(req.user.id, roomId)
+      : false;
     return res.json({
       success: true,
       data: {
         reviews: formatted,
         summary: computeSummary(formatted),
+        can_review: canReview,
       },
     });
   } catch (error) {

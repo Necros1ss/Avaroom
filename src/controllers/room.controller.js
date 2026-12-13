@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { Room, RoomImage, Amenity, User, LandlordUser, RoomView, Review } = require('../models');
+const { Room, RoomImage, Amenity, User, LandlordUser, RoomView, Review, RoomTenant } = require('../models');
 const { Op, Sequelize } = require('sequelize');
 const { sequelize } = require('../config/database');
 const env = require('../config/env');
@@ -794,6 +794,13 @@ const updateRoom = async (req, res, next) => {
     }
 
     await room.save({ transaction });
+
+    if (req.body.room_status === 'AVAILABLE' || req.body.room_status === 'HIDDEN') {
+      await RoomTenant.update(
+        { status: 'ENDED', ended_at: new Date() },
+        { where: { room_id: room.id, status: 'ACTIVE' }, transaction }
+      );
+    }
 
     let removedImageUrls = [];
     if (req.body.images !== undefined || req.body.image_urls !== undefined) {

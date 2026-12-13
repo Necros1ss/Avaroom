@@ -1,4 +1,4 @@
-const { RoommatePost, Room, User, StudentPreference } = require('../models');
+const { RoommatePost, Room, User, StudentPreference, RoomTenant } = require('../models');
 const { sequelize } = require('../config/database');
 
 const formatPost = (post) => {
@@ -122,6 +122,18 @@ const createRoommatePost = async (req, res, next) => {
     if (!room) {
       await transaction.rollback();
       return res.status(404).json({ success: false, message: 'Phòng trọ không tồn tại' });
+    }
+
+    const activeTenant = await RoomTenant.findOne({
+      where: { room_id: roomId, student_id: studentId, status: 'ACTIVE' },
+      transaction,
+    });
+    if (!activeTenant) {
+      await transaction.rollback();
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn chỉ có thể đăng tin tìm bạn ở ghép cho phòng bạn đang thuê',
+      });
     }
 
     const existingActive = await RoommatePost.findOne({

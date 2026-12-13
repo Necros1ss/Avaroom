@@ -1,4 +1,4 @@
-const { Appointment, Room, RoomImage, User, LandlordUser, Review } = require('../models');
+const { Appointment, Room, RoomImage, User, LandlordUser, Review, RoomTenant } = require('../models');
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
 const env = require('../config/env');
@@ -382,6 +382,143 @@ const completeAppointment = async (req, res, next) => {
 };
 
 /**
+ * PATCH /api/landlord/appointments/:id/mark-rented
+ * Chủ trọ xác nhận sinh viên trong lịch hẹn đã thuê phòng thành công
+ */
+const markAppointmentRented = async (req, res, next) => {
+  const transaction = await sequelize.transaction();
+  try {
+    const landlordId = req.user.id;
+    const { id } = req.params;
+
+    if (!isPositiveInt(id)) {
+      await transaction.rollback();
+      return res.status(400).json({
+        success: false,
+        message: 'ID lịch hẹn không hợp lệ',
+      });
+    }
+
+    const appointment = await Appointment.findOne({
+      where: { id, landlord_id: landlordId },
+      lock: transaction.LOCK.UPDATE,
+      transaction,
+    });
+
+    if (!appointment) {
+      await transaction.rollback();
+      return res.status(404).json({
+        success: false,
+        message: 'Lịch hẹn không tồn tại hoặc bạn không có quyền cập nhật',
+      });
+    }
+
+    if (!['CONFIRMED', 'COMPLETED'].includes(appointment.status)) {
+      await transaction.rollback();
+      return res.status(400).json({
+        success: false,
+        message: `Chỉ có thể xác nhận thuê từ lịch hẹn đã duyệt hoặc đã hoàn thành (hiện tại: ${appointment.status})`,
+      });
+    }
+
+    const room = await Room.findOne({
+      where: { id: appointment.room_id, landlord_id: landlordId },
+      lock: transaction.LOCK.UPDATE,
+      transaction,
+    });
+
+    if (!room) {
+      await transaction.rollback();
+      return res.status(404).json({
+        success: false,
+        message: 'Phòng trọ không tồn tại',
+      });
+    }
+
+    const isSharedType = ['SHARED_ROOM', 'DORMITORY'].includes(room.room_type);
+    if (!isSharedType) {
+      const otherTenant = await RoomTenant.findOne({
+        where: {
+          room_id: room.id,
+          status: 'ACTIVE',
+          student_id: { [Op.ne]: appointment.student_id },
+        },
+        transaction,
+      });
+      if (otherTenant) {
+        await transaction.rollback();
+        return res.status(409).json({
+          success: false,
+          message: 'Phòng này đã có sinh viên khác đang thuê',
+        });
+      }
+    }
+
+    appointment.status = 'COMPLETED';
+    await appointment.save({ transaction });
+
+    if (!isSharedType) {
+      room.room_status = 'RENTED';
+      await room.save({ transaction });
+    }
+
+    let tenant = await RoomTenant.findOne({
+      where: { room_id: room.id, student_id: appointment.student_id },
+      transaction,
+    });
+    const now = new Date();
+    if (tenant) {
+      tenant.status = 'ACTIVE';
+      tenant.rented_at = now;
+      tenant.ended_at = null;
+      await tenant.save({ transaction });
+    } else {
+      tenant = await RoomTenant.create(
+        {
+          room_id: room.id,
+          student_id: appointment.student_id,
+          status: 'ACTIVE',
+          rented_at: now,
+          ended_at: null,
+        },
+        { transaction }
+      );
+    }
+
+    await transaction.commit();
+
+    createNotification({
+      userId: appointment.student_id,
+      title: 'Xác nhận thuê phòng thành công',
+      body: `Chủ trọ đã xác nhận bạn thuê phòng "${room.title}" thành công.`,
+      type: 'APPOINTMENT',
+      referenceId: appointment.id,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Xác nhận đã cho thuê phòng thành công',
+      data: {
+        appointment_id: Number(appointment.id),
+        appointment_status: appointment.status,
+        room_id: Number(room.id),
+        room_status: room.room_status,
+        student_id: Number(appointment.student_id),
+        tenant_id: Number(tenant.id),
+        status: tenant.status,
+        rented_at: tenant.rented_at,
+      },
+    });
+  } catch (error) {
+    if (!transaction.finished) {
+      await transaction.rollback();
+    }
+    console.error('❌ [markAppointmentRented Error]:', error);
+    next(error);
+  }
+};
+
+/**
  * GET /api/landlord/profile
  * Lấy profile của chủ trọ
  */
@@ -406,6 +543,9 @@ const getLandlordProfile = async (req, res, next) => {
             'place_of_residence',
             'issue_date',
             'issue_place',
+            'bank_name',
+            'bank_account_number',
+            'bank_account_holder',
           ],
         },
       ],
@@ -437,7 +577,15 @@ const updateLandlordProfile = async (req, res, next) => {
   const transaction = await sequelize.transaction();
   try {
     const landlordId = req.user.id;
-    const { full_name, phone_number, avatar_url, contact_address } = req.body || {};
+    const {
+      full_name,
+      phone_number,
+      avatar_url,
+      contact_address,
+      bank_name,
+      bank_account_number,
+      bank_account_holder,
+    } = req.body || {};
 
     const landlord = await User.findOne({
       where: { id: landlordId, role: 'LANDLORD' },
@@ -460,13 +608,25 @@ const updateLandlordProfile = async (req, res, next) => {
       where: { user_id: landlordId },
       transaction,
     });
-    if (contact_address !== undefined) {
+    const hasProfileUpdates =
+      contact_address !== undefined ||
+      bank_name !== undefined ||
+      bank_account_number !== undefined ||
+      bank_account_holder !== undefined;
+
+    if (hasProfileUpdates) {
+      const profilePatch = {};
+      if (contact_address !== undefined) profilePatch.contact_address = contact_address;
+      if (bank_name !== undefined) profilePatch.bank_name = bank_name ? String(bank_name).trim() : null;
+      if (bank_account_number !== undefined) profilePatch.bank_account_number = bank_account_number ? String(bank_account_number).trim() : null;
+      if (bank_account_holder !== undefined) profilePatch.bank_account_holder = bank_account_holder ? String(bank_account_holder).trim() : null;
+
       if (landlordProfile) {
-        landlordProfile.contact_address = contact_address;
+        Object.assign(landlordProfile, profilePatch);
         await landlordProfile.save({ transaction });
       } else {
         landlordProfile = await LandlordUser.create(
-          { user_id: landlordId, contact_address },
+          { user_id: landlordId, ...profilePatch },
           { transaction }
         );
       }
@@ -480,6 +640,9 @@ const updateLandlordProfile = async (req, res, next) => {
       data: {
         ...landlord.toJSON(),
         contact_address: landlordProfile ? landlordProfile.contact_address : null,
+        bank_name: landlordProfile ? landlordProfile.bank_name : null,
+        bank_account_number: landlordProfile ? landlordProfile.bank_account_number : null,
+        bank_account_holder: landlordProfile ? landlordProfile.bank_account_holder : null,
       },
     });
   } catch (error) {
@@ -618,6 +781,7 @@ module.exports = {
   confirmAppointment,
   rejectAppointment,
   completeAppointment,
+  markAppointmentRented,
   getLandlordProfile,
   updateLandlordProfile,
   getPublicLandlordProfile,

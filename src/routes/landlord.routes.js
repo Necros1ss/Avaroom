@@ -13,6 +13,7 @@ const {
   confirmAppointment,
   rejectAppointment,
   completeAppointment,
+  markAppointmentRented,
   getLandlordProfile,
   updateLandlordProfile,
   getPublicLandlordProfile,
@@ -44,6 +45,9 @@ const updateProfileValidation = [
   body('full_name').optional().trim().notEmpty().withMessage('Họ và tên không được để trống'),
   body('phone_number').optional({ nullable: true }).matches(/^(0|\+84)[0-9]{9,10}$/).withMessage('Số điện thoại không hợp lệ'),
   body('avatar_url').optional({ nullable: true }).isURL().withMessage('avatar_url không hợp lệ'),
+  body('bank_name').optional({ nullable: true }).isString().isLength({ max: 150 }).withMessage('Tên ngân hàng tối đa 150 ký tự'),
+  body('bank_account_number').optional({ nullable: true }).isString().isLength({ max: 50 }).withMessage('Số tài khoản tối đa 50 ký tự'),
+  body('bank_account_holder').optional({ nullable: true }).isString().isLength({ max: 150 }).withMessage('Tên chủ tài khoản tối đa 150 ký tự'),
 ];
 
 // Profile
@@ -70,6 +74,7 @@ router.get('/appointments/:id', getLandlordAppointmentDetail);
 router.patch('/appointments/:id/confirm', confirmAppointment);
 router.patch('/appointments/:id/reject', rejectAppointment);
 router.patch('/appointments/:id/complete', completeAppointment);
+router.patch('/appointments/:id/mark-rented', markAppointmentRented);
 router.patch('/appointments/:id/reschedule', rescheduleAppointmentValidation, validate, rescheduleAppointment);
 
 module.exports = router;

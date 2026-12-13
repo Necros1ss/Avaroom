@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { User } = require('../src/models');
-const { getLandlordProfile } = require('../src/controllers/landlord.controller');
+const { User, LandlordUser } = require('../src/models');
+const { getLandlordProfile, updateLandlordProfile } = require('../src/controllers/landlord.controller');
 
 function createMockRes() {
   return {
@@ -136,5 +136,62 @@ test('rescheduleAppointment: allows LANDLORD to reschedule own appointment and s
     sequelize.transaction = origTx;
     Appointment.findOne = origFindOne;
     Room.findByPk = origFindRoom;
+  }
+});
+
+test('updateLandlordProfile: saves bank account fields on LandlordUser', async () => {
+  const { sequelize } = require('../src/config/database');
+  const origTx = sequelize.transaction;
+  const origUserFindOne = User.findOne;
+  const origLandlordFindOne = LandlordUser.findOne;
+  let savedProfile = null;
+  let committed = false;
+
+  try {
+    sequelize.transaction = async () => ({
+      finished: false,
+      async commit() { this.finished = true; committed = true; },
+      async rollback() { this.finished = true; },
+    });
+    const landlord = {
+      id: 12,
+      full_name: 'Chủ Trọ Demo',
+      phone_number: '0987654321',
+      avatar_url: null,
+      async save() {},
+      toJSON() { return { id: this.id, full_name: this.full_name, phone_number: this.phone_number }; },
+    };
+    const profile = {
+      user_id: 12,
+      contact_address: 'Q1',
+      bank_name: null,
+      bank_account_number: null,
+      bank_account_holder: null,
+      async save() { savedProfile = { ...this }; },
+    };
+    User.findOne = async () => landlord;
+    LandlordUser.findOne = async () => profile;
+
+    const req = {
+      user: { id: 12 },
+      body: {
+        bank_name: 'BIDV - Chi nhánh Hà Thành',
+        bank_account_number: '12210000123456',
+        bank_account_holder: 'HOANG THI ANH TUYET',
+      },
+    };
+    const res = createMockRes();
+    await updateLandlordProfile(req, res, (err) => { throw err; });
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(committed, true);
+    assert.equal(savedProfile.bank_name, 'BIDV - Chi nhánh Hà Thành');
+    assert.equal(savedProfile.bank_account_number, '12210000123456');
+    assert.equal(savedProfile.bank_account_holder, 'HOANG THI ANH TUYET');
+    assert.equal(res.body.data.bank_name, 'BIDV - Chi nhánh Hà Thành');
+  } finally {
+    sequelize.transaction = origTx;
+    User.findOne = origUserFindOne;
+    LandlordUser.findOne = origLandlordFindOne;
   }
 });

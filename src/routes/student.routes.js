@@ -7,6 +7,7 @@ const upload = require('../middleware/upload.middleware');
 const validate = require('../middleware/validate');
 const {
   getSavedRooms,
+  getRentedRooms,
   saveRoom,
   removeSavedRoom,
   checkIsSaved,
@@ -148,7 +149,8 @@ router.patch('/roommate-posts/:id/status', updateRoommateStatusValidation, valid
 router.get('/preferences', getPreferences);
 router.put('/preferences', updatePreferencesValidation, validate, updatePreferences);
 
-// Quản lý phòng đã lưu
+// Quản lý phòng đã lưu & đang thuê
+router.get('/rented-rooms', getRentedRooms);
 router.get('/saved-rooms', paginationQuery, validate, getSavedRooms);
 router.get('/saved-rooms/check/:roomId', roomIdParam, validate, checkIsSaved);
 router.post('/saved-rooms/:roomId', roomIdParam, validate, saveRoom);

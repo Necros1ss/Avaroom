@@ -69,6 +69,18 @@ LandlordUser.init(
       type: DataTypes.TEXT,
       allowNull: true,
     },
+    bank_name: {
+      type: DataTypes.STRING(150),
+      allowNull: true,
+    },
+    bank_account_number: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    bank_account_holder: {
+      type: DataTypes.STRING(150),
+      allowNull: true,
+    },
   },
   {
     sequelize,

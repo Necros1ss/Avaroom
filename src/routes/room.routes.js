@@ -115,7 +115,7 @@ router.post('/upload-images', auth, authorize('LANDLORD'), upload.array('images'
 router.get('/', listRoomsValidation, validate, getRooms);                      // GET /api/rooms
 router.get('/map', mapRoomsValidation, validate, getRoomsOnMap);               // GET /api/rooms/map (Map View)
 router.get('/compare', compareRooms);                                          // GET /api/rooms/compare?ids=1,2
-router.get('/:id/reviews', idParamValidation, validate, getRoomReviews);       // GET /api/rooms/:id/reviews
+router.get('/:id/reviews', optionalAuth, idParamValidation, validate, getRoomReviews);       // GET /api/rooms/:id/reviews
 router.get('/:id', optionalAuth, idParamValidation, validate, getRoomById);    // GET /api/rooms/:id
 
 // ─── LANDLORD ONLY (Cần đăng nhập + role LANDLORD) ────────────────────────────
