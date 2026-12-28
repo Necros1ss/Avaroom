@@ -1,0 +1,179 @@
+plugins {
+    id 'com.android.application'
+}
+
+def envFile = rootProject.file("scripts/.env")
+def envProps = new Properties()
+
+if (envFile.exists()) {
+    envFile.withReader('UTF-8') { reader ->
+        envProps.load(reader)
+    }
+}
+
+def localFile = rootProject.file("local.properties")
+def localProps = new Properties()
+
+if (localFile.exists()) {
+    localFile.withReader('UTF-8') { reader -> localProps.load(reader) }
+}
+def prodBaseUrl = System.getenv("PROD_BASE_URL")
+        ?: envProps.getProperty("PROD_BASE_URL")
+        ?: localProps.getProperty("PROD_BASE_URL")
+        ?: "https://api.avaroom.vn/"
+if (!prodBaseUrl.endsWith("/")) {
+    prodBaseUrl = prodBaseUrl + "/"
+}
+def privacyPolicyUrl = System.getenv("PRIVACY_POLICY_URL")
+        ?: envProps.getProperty("PRIVACY_POLICY_URL")
+        ?: localProps.getProperty("PRIVACY_POLICY_URL")
+        ?: "https://avaroom.vn/privacy-policy"
+def termsUrl = System.getenv("TERMS_URL")
+        ?: envProps.getProperty("TERMS_URL")
+        ?: localProps.getProperty("TERMS_URL")
+        ?: "https://avaroom.vn/terms"
+def devHost = envProps.getProperty("DEV_HOST", "192.168.1.5")
+def devPort = envProps.getProperty("DEV_PORT", "3000")
+def mapboxToken = localProps.getProperty("MAPBOX_ACCESS_TOKEN", "")
+
+def releaseStoreFilePath = System.getenv("RELEASE_STORE_FILE") ?: localProps.getProperty("RELEASE_STORE_FILE", "")
+def releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: localProps.getProperty("RELEASE_STORE_PASSWORD", "")
+def releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: localProps.getProperty("RELEASE_KEY_ALIAS", "")
+def releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: localProps.getProperty("RELEASE_KEY_PASSWORD", "")
+
+android {
+    namespace 'com.avaroom.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.avaroom.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        resValue "string", "mapbox_access_token", mapboxToken
+        buildConfigField "String", "PRIVACY_POLICY_URL", "\"${privacyPolicyUrl}\""
+        buildConfigField "String", "TERMS_URL", "\"${termsUrl}\""
+        vectorDrawables.useSupportLibrary = true
+        multiDexEnabled true
+    }
+
+    signingConfigs {
+        release {
+            if (releaseStoreFilePath != null && !releaseStoreFilePath.trim().isEmpty()) {
+                storeFile file(releaseStoreFilePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Môi trường phát triển: trỏ tới backend local qua DEV_HOST:DEV_PORT
+            buildConfigField "String", "BASE_URL", "\"http://${devHost}:${devPort}/\""
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseStoreFilePath != null && !releaseStoreFilePath.trim().isEmpty() && file(releaseStoreFilePath).exists()) {
+                signingConfig signingConfigs.release
+            }
+            // Môi trường production: cấu hình qua PROD_BASE_URL (HTTPS domain)
+            buildConfigField "String", "BASE_URL", "\"${prodBaseUrl}\""
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    aaptOptions {
+        cruncherEnabled = false
+        useNewCruncher = false
+    }
+
+    sourceSets {
+        main {
+            res.srcDirs = [
+                'src/main/res',
+                'src/main/res-auth',
+                'src/main/res-student',
+                'src/main/res-landlord'
+            ]
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.navigation:navigation-fragment:2.7.7'
+    implementation 'androidx.navigation:navigation-ui:2.7.7'
+
+    // Retrofit 2 & GSON Converter
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Socket.IO Realtime Chat
+    implementation('io.socket:socket.io-client:2.1.0') {
+        exclude group: 'org.json', module: 'json'
+    }
+
+    // Glide (hiển thị và xử lý ảnh)
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+
+    implementation 'com.mapbox.maps:android:11.9.0'
+    implementation 'androidx.exifinterface:exifinterface:1.3.7'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+    implementation 'com.google.firebase:firebase-messaging:24.0.3'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+
+}
+
+if (file("google-services.json").exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
+// Tự động map port local (adb reverse) cho mọi thiết bị/emulator đang kết nối khi build debug
+tasks.register('adbReverseDebug') {
+    doLast {
+        def adb = android.adbExecutable
+        if (adb == null || !adb.exists()) return
+        def out = new ByteArrayOutputStream()
+        exec {
+            commandLine adb.absolutePath, 'devices'
+            standardOutput = out
+            ignoreExitValue = true
+        }
+        out.toString().readLines().drop(1).each { line ->
+            def parts = line.trim().split(/\s+/)
+            if (parts.length >= 2 && parts[1] == 'device') {
+                exec {
+                    commandLine adb.absolutePath, '-s', parts[0], 'reverse', "tcp:${devPort}", "tcp:${devPort}"
+                    ignoreExitValue = true
+                }
+            }
+        }
+    }
+}
+
+tasks.matching { it.name == 'preDebugBuild' }.configureEach {
+    dependsOn('adbReverseDebug')
+}

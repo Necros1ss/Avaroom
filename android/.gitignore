@@ -1,0 +1,75 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+build/
+app/build/
+
+# Gradle files
+.gradle/
+buildOutputCleanup/
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+.shelf/
+out/
+captures/
+
+# Keystore files & credentials
+*.jks
+*.keystore
+signing.properties
+release-signing.properties
+
+# Local configuration file (SDK path, etc)
+local.properties
+
+# Log files
+*.log
+*.hprof
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Figma extraction temporary / dump files (optional/local scripts & dumps)
+figma_full.json
+
+# Environment variables
+.env
+*.env
+scripts/.env
+# Uncomment below if you also want to ignore other temporary JSON dumps:
+# analyzed_screens.json
+# all_screens.json
+
+# Firebase config (keep secret per environment)
+google-services.json
+app/google-services.json
+
+# AI agent tools & draft docs
+docs/
+docx/
+*.docx
+FEATURES_AND_FLOWS.md
+.agent/
+.gemini/
+.claude/
+.cursor/
+.impeccable/
+AGENTS.md
