@@ -61,11 +61,11 @@ jobs:
                 echo "Skipping invalid migration filename: $fname"
                 continue
               fi
-              applied=$(docker compose exec -T postgres sh -c 'psql -tAc "SELECT 1 FROM schema_migrations WHERE filename = :'\''fname'\''" -v fname="$1" -U "$POSTGRES_USER" -d "$POSTGRES_DB"' -- "$fname")
+              applied=$(docker compose exec -T postgres sh -c "psql -tAc \"SELECT 1 FROM schema_migrations WHERE filename = '$fname'\" -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"")
               if [ "$applied" != "1" ]; then
                 echo "Running $fname (single transaction)..."
                 docker compose exec -T postgres sh -c 'psql --single-transaction -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$f"
-                docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -v fname="$1" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "INSERT INTO schema_migrations (filename) VALUES (:'\''fname'\'') ON CONFLICT (filename) DO NOTHING;"' -- "$fname"
+                docker compose exec -T postgres sh -c "psql -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"INSERT INTO schema_migrations (filename) VALUES ('$fname') ON CONFLICT (filename) DO NOTHING;\""
               else
                 echo "Skipping already applied $fname"
               fi
