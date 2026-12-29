@@ -256,7 +256,11 @@ public interface ApiService {
 
     // Landlord Appointments
     @GET("api/landlord/appointments")
-    Call<ApiResponse<List<AppointmentResponse>>> getLandlordAppointments(@Header("Authorization") String token);
+    Call<ApiResponse<List<AppointmentResponse>>> getLandlordAppointments(
+            @Header("Authorization") String token,
+            @Query("page") int page,
+            @Query("limit") int limit
+    );
 
     @GET("api/landlord/appointments/{id}")
     Call<ApiResponse<AppointmentResponse>> getLandlordAppointmentDetail(@Header("Authorization") String token, @Path("id") long id);

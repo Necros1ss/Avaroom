@@ -427,3 +427,13 @@ test('changePassword: increments token_version and revokes refresh tokens', asyn
     RefreshToken.update = orig.rtUpdate;
   }
 });
+
+test('env.isWeakProductionSecret: rejects example/default/short secrets and accepts strong random hex', () => {
+  const { isWeakProductionSecret } = require('../src/config/env');
+  assert.equal(isWeakProductionSecret(''), true);
+  assert.equal(isWeakProductionSecret('short-secret'), true);
+  assert.equal(isWeakProductionSecret('avaroom-jwt-secret-key-32-chars-min'), true);
+  assert.equal(isWeakProductionSecret('avaroom-secret-key-change-this-in-production-64char-length'), true);
+  assert.equal(isWeakProductionSecret('change-this-dev-only-jwt-secret-generate-with-openssl-rand-hex-32'), true);
+  assert.equal(isWeakProductionSecret('9f3c1a9f68681b6b641b5f2665bfc671aba2909da9b9f9b0be7d7b7b3e4f8c12'), false);
+});

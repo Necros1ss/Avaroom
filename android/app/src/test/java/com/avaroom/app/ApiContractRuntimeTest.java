@@ -67,7 +67,7 @@ public class ApiContractRuntimeTest {
         Response<ApiResponse<Object>> deleteRes = api.deleteRoom(token, createdId).execute();
         assertTrue("deleteRoom failed: " + deleteRes.code(), deleteRes.isSuccessful() && deleteRes.body() != null && deleteRes.body().isSuccess());
 
-        Response<ApiResponse<List<AppointmentResponse>>> apptRes = api.getLandlordAppointments(token).execute();
+        Response<ApiResponse<List<AppointmentResponse>>> apptRes = api.getLandlordAppointments(token, 1, 50).execute();
         assertTrue("getLandlordAppointments failed: " + apptRes.code(), apptRes.isSuccessful() && apptRes.body() != null && apptRes.body().isSuccess());
 
         Response<ApiResponse<LandlordProfileResponse>> profileRes = api.getLandlordProfile(token).execute();

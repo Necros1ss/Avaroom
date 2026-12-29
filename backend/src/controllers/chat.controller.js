@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
 const {
@@ -5,8 +8,30 @@ const {
   Message,
   User,
   Room,
-  RoomImage
+  RoomImage,
+  Appointment,
+  RoommatePost,
 } = require('../models');
+
+const CHAT_UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads', 'chat');
+
+const detectChatImageMeta = (buf) => {
+  if (!buf || buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { ext: '.jpg', mime: 'image/jpeg' };
+  }
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return { ext: '.png', mime: 'image/png' };
+  }
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') {
+    return { ext: '.webp', mime: 'image/webp' };
+  }
+  const gifSig = buf.subarray(0, 6).toString('ascii');
+  if (gifSig === 'GIF87a' || gifSig === 'GIF89a') {
+    return { ext: '.gif', mime: 'image/gif' };
+  }
+  return null;
+};
 const { markUserPendingDelivered } = require('../socket/deliveryHelper');
 const {
   isPositiveInt,
@@ -75,7 +100,6 @@ const formatConversationForUser = (conversation, currentUserId, unreadCount = 0,
       id: partnerUser.id,
       full_name: partnerUser.full_name,
       avatar_url: partnerUser.avatar_url,
-      phone_number: partnerUser.phone_number,
       role: partnerUser.role,
     } : null,
     room: formatRoomInfo(plain.room),
@@ -115,7 +139,7 @@ const createOrGetConversation = async (req, res, next) => {
       });
     }
 
-    const { recipient_id, landlord_id, student_id, room_id } = req.body;
+    const { recipient_id, landlord_id, student_id, room_id, post_id } = req.body;
     const rawTargetId = recipient_id !== undefined && recipient_id !== null
       ? recipient_id
       : (isLandlordCaller ? student_id : landlord_id);
@@ -142,7 +166,7 @@ const createOrGetConversation = async (req, res, next) => {
 
     // 3. Xác minh người nhận có tồn tại và có role phù hợp
     const recipient = await User.findByPk(targetUserId, {
-      attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role', 'status'],
+      attributes: ['id', 'full_name', 'avatar_url', 'role', 'status'],
     });
 
     if (!recipient) {
@@ -201,6 +225,29 @@ const createOrGetConversation = async (req, res, next) => {
         });
       }
 
+      const isRoomPublic = roomInstance.approval_status === 'APPROVED' && roomInstance.room_status !== 'HIDDEN';
+      const isRoomOwner = Number(roomInstance.landlord_id) === Number(currentUserId);
+      if (!isRoomPublic && !isRoomOwner) {
+        const hasApptOnRoom = Appointment && typeof Appointment.findOne === 'function'
+          ? await Appointment.findOne({
+              where: {
+                room_id: parsedRoomId,
+                [Op.or]: [
+                  { student_id: currentUserId, landlord_id: targetUserId },
+                  { student_id: targetUserId, landlord_id: currentUserId },
+                ],
+              },
+              attributes: ['id'],
+            })
+          : null;
+        if (!hasApptOnRoom) {
+          return res.status(404).json({
+            success: false,
+            message: 'Phòng trọ không tồn tại hoặc chưa được duyệt',
+          });
+        }
+      }
+
       const expectedLandlordId = isLandlordCaller
         ? Number(currentUserId)
         : (recipient.role === 'LANDLORD' ? targetUserId : null);
@@ -238,12 +285,12 @@ const createOrGetConversation = async (req, res, next) => {
       {
         model: User,
         as: 'student',
-        attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role'],
+        attributes: ['id', 'full_name', 'avatar_url', 'role'],
       },
       {
         model: User,
         as: 'landlord',
-        attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role'],
+        attributes: ['id', 'full_name', 'avatar_url', 'role'],
       },
       {
         model: Room,
@@ -268,6 +315,48 @@ const createOrGetConversation = async (req, res, next) => {
         message: 'Lấy cuộc trò chuyện thành công',
         data: formatConversationForUser(conversation, currentUserId, unreadCount, latestMessage),
       });
+    }
+
+    // 5b. Khi tạo hội thoại mới không kèm room_id: yêu cầu có ngữ cảnh hợp lệ (post_id, lịch hẹn hoặc bài ở ghép)
+    if (targetRoomId === null) {
+      let hasContext = false;
+      if (post_id !== undefined && post_id !== null && post_id !== '') {
+        if (!isPositiveInt(post_id)) {
+          return res.status(400).json({ success: false, message: 'post_id không hợp lệ' });
+        }
+        const post = await RoommatePost.findOne({
+          where: { id: Number(post_id), author_id: targetUserId, status: 'ACTIVE' },
+          attributes: ['id'],
+        });
+        hasContext = Boolean(post);
+      } else {
+        const [relatedAppt, activePost] = await Promise.all([
+          Appointment && typeof Appointment.findOne === 'function'
+            ? Appointment.findOne({
+                where: {
+                  [Op.or]: [
+                    { student_id: currentUserId, landlord_id: targetUserId },
+                    { student_id: targetUserId, landlord_id: currentUserId },
+                  ],
+                },
+                attributes: ['id'],
+              })
+            : null,
+          RoommatePost && typeof RoommatePost.findOne === 'function'
+            ? RoommatePost.findOne({
+                where: { author_id: targetUserId, status: 'ACTIVE' },
+                attributes: ['id'],
+              })
+            : null,
+        ]);
+        hasContext = Boolean(relatedAppt || activePost);
+      }
+      if (!hasContext) {
+        return res.status(403).json({
+          success: false,
+          message: 'Cần có phòng trọ, bài tìm bạn ở ghép hoặc lịch hẹn liên quan để bắt đầu cuộc trò chuyện',
+        });
+      }
     }
 
     // 6. Nếu chưa có, tạo mới trong Transaction (Xử lý an toàn Race Condition)
@@ -343,12 +432,12 @@ const getConversations = async (req, res, next) => {
         {
           model: User,
           as: 'student',
-          attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role'],
+          attributes: ['id', 'full_name', 'avatar_url', 'role'],
         },
         {
           model: User,
           as: 'landlord',
-          attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role'],
+          attributes: ['id', 'full_name', 'avatar_url', 'role'],
         },
         {
           model: Room,
@@ -475,12 +564,12 @@ const getConversationDetail = async (req, res, next) => {
         {
           model: User,
           as: 'student',
-          attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role'],
+          attributes: ['id', 'full_name', 'avatar_url', 'role'],
         },
         {
           model: User,
           as: 'landlord',
-          attributes: ['id', 'full_name', 'avatar_url', 'phone_number', 'role'],
+          attributes: ['id', 'full_name', 'avatar_url', 'role'],
         },
         {
           model: Room,
@@ -748,21 +837,70 @@ const getTotalUnreadCount = async (req, res, next) => {
   }
 };
 
-const uploadChatMedia = (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ success: false, message: 'Vui lòng chọn ảnh hoặc video để gửi' });
+const uploadChatMedia = async (req, res, next) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ success: false, message: 'Vui lòng chọn ảnh hợp lệ để gửi' });
+    }
+    const meta = detectChatImageMeta(req.file.buffer);
+    if (!meta) {
+      return res.status(400).json({
+        success: false,
+        message: 'Định dạng tệp không hợp lệ (chỉ hỗ trợ ảnh JPEG, PNG, WEBP, GIF đúng chuẩn)',
+      });
+    }
+
+    await fs.promises.mkdir(CHAT_UPLOAD_DIR, { recursive: true });
+    const filename = `chat_${crypto.randomUUID()}${meta.ext}`;
+    await fs.promises.writeFile(path.join(CHAT_UPLOAD_DIR, filename), req.file.buffer);
+
+    const relativeUrl = `/api/chat/media/${filename}`;
+    return res.status(201).json({
+      success: true,
+      message: 'Tải tệp lên thành công',
+      data: {
+        url: relativeUrl,
+        full_url: relativeUrl,
+        media_type: 'IMAGE',
+      },
+    });
+  } catch (error) {
+    next(error);
   }
-  const isVideo = req.file.mimetype && req.file.mimetype.startsWith('video/');
-  const relativeUrl = `/uploads/chat/${req.file.filename}`;
-  return res.status(201).json({
-    success: true,
-    message: 'Tải tệp lên thành công',
-    data: {
-      url: relativeUrl,
-      full_url: resolveImageUrl(relativeUrl),
-      media_type: isVideo ? 'VIDEO' : 'IMAGE',
-    },
-  });
+};
+
+const getChatMedia = async (req, res, next) => {
+  try {
+    const filename = path.basename(String(req.params.filename || ''));
+    if (!/^chat_[0-9a-f-]{36}\.(jpg|png|webp|gif)$/i.test(filename)) {
+      return res.status(400).json({ success: false, message: 'Tên tệp không hợp lệ' });
+    }
+
+    const mediaPath = `/api/chat/media/${filename}`;
+    const msg = await Message.findOne({
+      where: { media_url: mediaPath },
+      attributes: ['id', 'conversation_id'],
+    });
+    if (!msg) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy tệp đính kèm' });
+    }
+
+    const conversation = await Conversation.findByPk(msg.conversation_id);
+    if (!conversation || !isParticipant(conversation, req.userId)) {
+      return res.status(403).json({ success: false, message: 'Bạn không có quyền xem tệp này' });
+    }
+
+    const absPath = path.join(CHAT_UPLOAD_DIR, filename);
+    if (!fs.existsSync(absPath)) {
+      return res.status(404).json({ success: false, message: 'Tệp không tồn tại trên máy chủ' });
+    }
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', 'inline');
+    return res.sendFile(absPath);
+  } catch (error) {
+    next(error);
+  }
 };
 
 module.exports = {
@@ -771,6 +909,8 @@ module.exports = {
   getConversationDetail,
   sendMessage,
   uploadChatMedia,
+  getChatMedia,
+  detectChatImageMeta,
   getMessages,
   markMessagesAsRead,
   getTotalUnreadCount,

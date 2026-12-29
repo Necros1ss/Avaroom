@@ -14,8 +14,16 @@ const { sendOtpMail } = require('../services/mail.service');
 
 // Giới hạn tối đa 5 lần nhập sai OTP 
 const OTP_MAX_ATTEMPTS = 5;
+const REFRESH_REUSE_GRACE_MS = 10_000;
 
-const issueAndSendOtp = async (email, transaction = null, purpose = 'RESET_PASSWORD') => {
+const disconnectUserSockets = (req, userId) => {
+  const io = req?.app?.get?.('io');
+  if (io && typeof io.in === 'function') {
+    io.in(`user_${Number(userId)}`).disconnectSockets(true);
+  }
+};
+
+const createOtpRecord = async (email, transaction = null) => {
   const otpCode = crypto.randomInt(100000, 1000000).toString();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -27,6 +35,11 @@ const issueAndSendOtp = async (email, transaction = null, purpose = 'RESET_PASSW
     { email, otp_code: otpCode, expires_at: expiresAt, is_used: false },
     { transaction }
   );
+  return otpCode;
+};
+
+const issueAndSendOtp = async (email, transaction = null, purpose = 'RESET_PASSWORD') => {
+  const otpCode = await createOtpRecord(email, transaction);
   await sendOtpMail(email, otpCode, purpose);
 };
 
@@ -115,9 +128,10 @@ const register = async (req, res, next) => {
         });
       }
 
-      // Chưa hoàn tất đăng ký: chỉ gửi lại OTP, không ghi đè mật khẩu hay vai trò khi chưa xác thực
-      await issueAndSendOtp(email, transaction, 'REGISTER');
+      // Chưa hoàn tất đăng ký: chỉ gửi lại OTP sau khi commit (không giữ DB transaction khi gọi SMTP)
+      const otpCode = await createOtpRecord(email, transaction);
       await transaction.commit();
+      await sendOtpMail(email, otpCode, 'REGISTER');
 
       return res.status(200).json({
         success: true,
@@ -173,10 +187,10 @@ const register = async (req, res, next) => {
       }
     }
 
-    // Sinh và gửi mã OTP
-    await issueAndSendOtp(email, transaction, 'REGISTER');
-
+    // Sinh mã OTP trong transaction, gửi SMTP sau khi commit để không giữ connection pool
+    const otpCode = await createOtpRecord(email, transaction);
     await transaction.commit();
+    await sendOtpMail(email, otpCode, 'REGISTER');
 
     return res.status(200).json({
       success: true,
@@ -284,14 +298,48 @@ const refreshToken = async (req, res, next) => {
     const storedToken = await RefreshToken.findOne({
       where: {
         token: hashToken(refresh_token),
-        is_revoked: false,
       },
       include: [{ model: User, as: 'user', required: true }],
       lock: transaction.LOCK.UPDATE,
       transaction,
     });
 
-    if (!storedToken || new Date() > new Date(storedToken.expires_at)) {
+    if (!storedToken) {
+      await transaction.rollback();
+      return res.status(401).json({
+        success: false,
+        message: 'Refresh token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.',
+      });
+    }
+
+    // Refresh Token Reuse Detection với grace window 10s để tránh 2 tab/retry đá văng user thật
+    if (storedToken.is_revoked) {
+      const revokedAtMs = storedToken.revoked_at ? new Date(storedToken.revoked_at).getTime() : 0;
+      const withinGrace = revokedAtMs > 0 && (Date.now() - revokedAtMs) <= REFRESH_REUSE_GRACE_MS;
+      if (withinGrace) {
+        await transaction.rollback();
+        return res.status(401).json({
+          success: false,
+          message: 'Refresh token vừa được làm mới từ yêu cầu song song. Vui lòng thử lại.',
+        });
+      }
+
+      await RefreshToken.update(
+        { is_revoked: true },
+        { where: { user_id: storedToken.user_id, is_revoked: false }, transaction }
+      );
+      if (User && typeof User.increment === 'function') {
+        await User.increment('token_version', { where: { id: storedToken.user_id }, transaction });
+      }
+      await transaction.commit();
+      disconnectUserSockets(req, storedToken.user_id);
+      return res.status(401).json({
+        success: false,
+        message: 'Phát hiện tái sử dụng refresh token. Toàn bộ phiên đăng nhập đã bị thu hồi.',
+      });
+    }
+
+    if (new Date() > new Date(storedToken.expires_at)) {
       await transaction.rollback();
       return res.status(401).json({
         success: false,
@@ -300,7 +348,8 @@ const refreshToken = async (req, res, next) => {
     }
 
     const user = storedToken.user;
-    if (!user || user.status !== 'ACTIVE') {
+    const isPendingLandlord = user && user.role === 'LANDLORD' && user.status === 'INACTIVE';
+    if (!user || (user.status !== 'ACTIVE' && !isPendingLandlord)) {
       await transaction.rollback();
       return res.status(403).json({
         success: false,
@@ -308,8 +357,8 @@ const refreshToken = async (req, res, next) => {
       });
     }
 
-    // Refresh Token Rotation: thu hồi token cũ và cấp cặp token mới
-    await storedToken.update({ is_revoked: true }, { transaction });
+    // Refresh Token Rotation: thu hồi token cũ (kèm revoked_at cho grace window) và cấp cặp token mới
+    await storedToken.update({ is_revoked: true, revoked_at: new Date() }, { transaction });
     const tokens = await issueTokens(user, req.headers['user-agent'], transaction);
     await transaction.commit();
 
@@ -338,6 +387,7 @@ const logout = async (req, res, next) => {
     await RefreshToken.update({ is_revoked: true }, { where });
     if (!refresh_token) {
       await User.increment('token_version', { where: { id: req.userId } });
+      disconnectUserSockets(req, req.userId);
     }
     await DeviceToken.destroy({
       where: fcm_token
@@ -401,6 +451,7 @@ const deleteAccount = async (req, res, next) => {
     }
 
     await transaction.commit();
+    disconnectUserSockets(req, user.id);
     return res.json({
       success: true,
       message: 'Tài khoản của bạn đã được xóa thành công',
@@ -509,13 +560,12 @@ const forgotPassword = async (req, res, next) => {
     }
     const { email } = req.body;
     const user = await User.findOne({ where: { email } });
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'Email này chưa được đăng ký tài khoản' });
+    if (user && user.status !== 'SUSPENDED' && user.status !== 'DELETED') {
+      await issueAndSendOtp(email);
     }
-    await issueAndSendOtp(email);
     res.json({
       success: true,
-      message: 'Mã xác thực OTP đã được gửi đến email của bạn',
+      message: 'Nếu email tồn tại trong hệ thống, mã xác thực OTP đã được gửi đến hộp thư của bạn.',
     });
   } catch (error) {
     next(error);
@@ -533,17 +583,13 @@ const resendOtp = async (req, res, next) => {
     }
     const { email, purpose } = req.body;
     const user = await User.findOne({ where: { email } });
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'Email này chưa được đăng ký tài khoản' });
+    if (user && user.status !== 'SUSPENDED' && user.status !== 'DELETED') {
+      const resolvedPurpose = purpose === 'REGISTER' || user.status === 'INACTIVE' ? 'REGISTER' : 'RESET_PASSWORD';
+      await issueAndSendOtp(email, null, resolvedPurpose);
     }
-    if (user.status === 'SUSPENDED' || user.status === 'DELETED') {
-      return res.status(403).json({ success: false, message: 'Tài khoản đã bị khóa' });
-    }
-    const resolvedPurpose = purpose === 'REGISTER' || user.status === 'INACTIVE' ? 'REGISTER' : 'RESET_PASSWORD';
-    await issueAndSendOtp(email, null, resolvedPurpose);
     res.json({
       success: true,
-      message: 'Mã xác thực OTP mới đã được gửi đến email của bạn',
+      message: 'Nếu email tồn tại trong hệ thống, mã xác thực OTP mới đã được gửi đến hộp thư của bạn.',
     });
   } catch (error) {
     next(error);
@@ -696,6 +742,7 @@ const resetPassword = async (req, res, next) => {
     // Thu hồi toàn bộ Refresh Token cũ để ép đăng nhập lại trên mọi thiết bị
     await RefreshToken.update({ is_revoked: true }, { where: { user_id: user.id }, transaction });
     await transaction.commit();
+    disconnectUserSockets(req, user.id);
     res.json({
       success: true,
       message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.',
@@ -734,6 +781,7 @@ const changePassword = async (req, res, next) => {
     await user.save();
 
     await RefreshToken.update({ is_revoked: true }, { where: { user_id: user.id } });
+    disconnectUserSockets(req, user.id);
 
     res.json({
       success: true,

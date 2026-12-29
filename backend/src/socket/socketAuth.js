@@ -85,6 +85,7 @@ const socketAuth = async (socket, next) => {
     // Lưu định danh đã xác thực vào socket.data
     socket.data.userId = user.id;
     socket.data.userRole = user.role;
+    socket.data.tokenVersion = user.token_version ?? 0;
     socket.data.user = {
       id: user.id,
       email: user.email,

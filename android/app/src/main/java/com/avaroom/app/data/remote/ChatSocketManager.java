@@ -401,6 +401,8 @@ public final class ChatSocketManager {
         map.put("conversation_id", convId);
         map.put("sender_id", senderId);
         map.put("content", obj.optString("content", ""));
+        map.put("message_type", obj.optString("message_type", "TEXT"));
+        map.put("media_url", obj.optString("media_url", ""));
         map.put("is_delivered", isDelivered);
         map.put("is_read", isRead);
         map.put("created_at", obj.optString("created_at", ""));

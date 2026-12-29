@@ -46,9 +46,10 @@ if ! command -v psql &> /dev/null; then
   systemctl start postgresql
   systemctl enable postgresql
 
-  # Tạo DB và User mặc định cho dự án
-  echo -e "${YELLOW}Khởi tạo database 'avaroom' và user 'postgres'...${NC}"
-  sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
+  # Tạo DB và User (bắt buộc truyền POSTGRES_PASSWORD qua biến môi trường, không dùng mật khẩu mặc định)
+  : "${POSTGRES_PASSWORD:?Vui lòng export POSTGRES_PASSWORD mạnh trước khi chạy setup-vps.sh}"
+  echo -e "${YELLOW}Khởi tạo database 'avaroom' và cập nhật mật khẩu user 'postgres'...${NC}"
+  sudo -u postgres psql -v ON_ERROR_STOP=1 -v pwd="${POSTGRES_PASSWORD}" -c "ALTER USER postgres WITH PASSWORD :'pwd';"
   sudo -u postgres psql -c "CREATE DATABASE avaroom;" || true
   echo -e "${GREEN}PostgreSQL đã được cài đặt và tạo DB avaroom thành công.${NC}"
 else
@@ -65,8 +66,6 @@ systemctl enable nginx
 echo -e "\n${YELLOW}[6/7] Cấu hình user deploy và thư mục ứng dụng...${NC}"
 if ! id "deploy" &>/dev/null; then
   useradd -m -s /bin/bash deploy
-  usermod -aG sudo deploy
-  echo "deploy ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/deploy
   mkdir -p /home/deploy/.ssh
   if [ -f /root/.ssh/authorized_keys ]; then
     cp /root/.ssh/authorized_keys /home/deploy/.ssh/

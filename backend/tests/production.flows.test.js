@@ -51,7 +51,13 @@ test('createAppointment: commits and dispatches notification with appointment.id
       commit: async function () { this.finished = true; committed += 1; },
       rollback: async function () { this.finished = true; rolledBack += 1; },
     });
-    Room.findByPk = async () => ({ id: 10, landlord_id: 22, title: 'Phong Test', room_status: 'AVAILABLE' });
+    Room.findByPk = async () => ({
+      id: 10,
+      landlord_id: 22,
+      title: 'Phong Test',
+      room_status: 'AVAILABLE',
+      approval_status: 'APPROVED',
+    });
     Appointment.findOne = async () => null;
     Appointment.create = async (data) => ({ id: 777, ...data });
     Notification.create = async (payload) => {
@@ -133,12 +139,19 @@ test('rescheduleAppointment: rejects past date (400) and overlapping slot (409)'
 
 test('rejectAppointment: sends rejection notification to student', async () => {
   const orig = {
+    tx: sequelize.transaction,
     apptFindOne: Appointment.findOne,
     notifCreate: Notification.create,
   };
 
   let capturedNotif = null;
   try {
+    sequelize.transaction = async () => ({
+      LOCK: { UPDATE: 'UPDATE' },
+      finished: false,
+      commit: async function () { this.finished = true; },
+      rollback: async function () { this.finished = true; },
+    });
     Appointment.findOne = async () => ({
       id: 88,
       student_id: 15,
@@ -163,6 +176,7 @@ test('rejectAppointment: sends rejection notification to student', async () => {
     assert.equal(capturedNotif?.reference_id, 88);
     assert.match(capturedNotif?.content || '', /Phong da coc/);
   } finally {
+    sequelize.transaction = orig.tx;
     Appointment.findOne = orig.apptFindOne;
     Notification.create = orig.notifCreate;
   }
@@ -327,11 +341,18 @@ test('migrations: 000_init_base_schema.sql and 002_add_otp_failed_attempts.sql d
 
 test('completeAppointment: rejects non-CONFIRMED (400) and marks CONFIRMED -> COMPLETED with student notification', async () => {
   const orig = {
+    tx: sequelize.transaction,
     apptFindOne: Appointment.findOne,
     notifCreate: Notification.create,
   };
   let capturedNotif = null;
   try {
+    sequelize.transaction = async () => ({
+      LOCK: { UPDATE: 'UPDATE' },
+      finished: false,
+      commit: async function () { this.finished = true; },
+      rollback: async function () { this.finished = true; },
+    });
     // PENDING cannot be completed
     Appointment.findOne = async () => ({ id: 90, status: 'PENDING', async save() {} });
     const pendingRes = createMockRes();
@@ -364,6 +385,7 @@ test('completeAppointment: rejects non-CONFIRMED (400) and marks CONFIRMED -> CO
     assert.equal(capturedNotif?.user_id, 15);
     assert.equal(capturedNotif?.reference_id, 91);
   } finally {
+    sequelize.transaction = orig.tx;
     Appointment.findOne = orig.apptFindOne;
     Notification.create = orig.notifCreate;
   }

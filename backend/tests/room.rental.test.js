@@ -357,6 +357,7 @@ test('updateRoom: AVAILABLE -> AVAILABLE on SHARED_ROOM does NOT end active tena
 test('updateRoommatePostStatus: returns 403 when former tenant tries to reopen CLOSED post to ACTIVE', async () => {
   const orig = {
     tx: sequelize.transaction,
+    roomFindByPk: Room.findByPk,
     postFindOne: RoommatePost.findOne,
     tenantFindOne: RoomTenant.findOne,
   };
@@ -364,6 +365,7 @@ test('updateRoommatePostStatus: returns 403 when former tenant tries to reopen C
 
   try {
     sequelize.transaction = async () => fakeTx;
+    Room.findByPk = async () => ({ id: 10 });
     RoommatePost.findOne = async () => ({ id: 88, room_id: 10, author_id: 101, status: 'CLOSED' });
     RoomTenant.findOne = async () => null;
 
@@ -374,6 +376,7 @@ test('updateRoommatePostStatus: returns 403 when former tenant tries to reopen C
     assert.equal(fakeTx.rolledBack, true);
   } finally {
     sequelize.transaction = orig.tx;
+    Room.findByPk = orig.roomFindByPk;
     RoommatePost.findOne = orig.postFindOne;
     RoomTenant.findOne = orig.tenantFindOne;
   }

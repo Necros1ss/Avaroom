@@ -232,10 +232,13 @@ test('createOrGetConversation: allows STUDENT-to-STUDENT chat and matches existi
 });
 
 test('createOrGetConversation: allows LANDLORD to initiate chat with STUDENT and rejects LANDLORD-to-LANDLORD', async () => {
+  const { Appointment, RoommatePost } = require('../src/models');
   const origFindUser = User.findByPk;
   const origFindConv = Conversation.findOne;
   const origCreateConv = Conversation.create;
   const origFindByPkConv = Conversation.findByPk;
+  const origApptFindOne = Appointment.findOne;
+  const origPostFindOne = RoommatePost.findOne;
   const origTx = sequelize.transaction;
   let capturedWhere = null;
   let createdPayload = null;
@@ -243,7 +246,7 @@ test('createOrGetConversation: allows LANDLORD to initiate chat with STUDENT and
   try {
     User.findByPk = async (id) => {
       if (Number(id) === 12) {
-        return { id: '12', full_name: 'Sinh viên A', phone_number: '0901234567', role: 'STUDENT', status: 'ACTIVE' };
+        return { id: '12', full_name: 'Sinh viên A', role: 'STUDENT', status: 'ACTIVE' };
       }
       return { id: String(id), full_name: 'Chủ trọ khác', role: 'LANDLORD', status: 'ACTIVE' };
     };
@@ -251,6 +254,8 @@ test('createOrGetConversation: allows LANDLORD to initiate chat with STUDENT and
       capturedWhere = where;
       return null;
     };
+    Appointment.findOne = async () => ({ id: 501 });
+    RoommatePost.findOne = async () => null;
     sequelize.transaction = async () => ({
       commit: async () => {},
       rollback: async () => {},
@@ -269,7 +274,7 @@ test('createOrGetConversation: allows LANDLORD to initiate chat with STUDENT and
       room: null,
     });
 
-    // 1. LANDLORD -> STUDENT succeeds (201)
+    // 1. LANDLORD -> STUDENT succeeds (201) and does NOT expose phone_number
     let statusCode = 0;
     let jsonBody = null;
     await createOrGetConversation(
@@ -282,6 +287,7 @@ test('createOrGetConversation: allows LANDLORD to initiate chat with STUDENT and
     assert.equal(jsonBody.success, true);
     assert.equal(jsonBody.data.id, '91');
     assert.equal(jsonBody.data.partner.id, '12');
+    assert.equal(jsonBody.data.partner.phone_number, undefined);
     assert.equal(createdPayload.student_id, 12);
     assert.equal(createdPayload.landlord_id, '20');
     const orSymbol = Object.getOwnPropertySymbols(capturedWhere)[0];
@@ -300,6 +306,8 @@ test('createOrGetConversation: allows LANDLORD to initiate chat with STUDENT and
     Conversation.findOne = origFindConv;
     Conversation.create = origCreateConv;
     Conversation.findByPk = origFindByPkConv;
+    Appointment.findOne = origApptFindOne;
+    RoommatePost.findOne = origPostFindOne;
     sequelize.transaction = origTx;
   }
 });

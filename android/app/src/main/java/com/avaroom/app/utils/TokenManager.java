@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.util.Base64;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -16,6 +17,7 @@ import androidx.fragment.app.Fragment;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
 
+import com.avaroom.app.BuildConfig;
 import com.avaroom.app.MainActivity;
 import com.avaroom.app.data.model.response.ApiResponse;
 import com.avaroom.app.data.remote.ChatSocketManager;
@@ -61,11 +63,66 @@ public class TokenManager {
                     migrateLegacyPrefsIfNeeded(appCtx, recreated);
                     cachedPrefs = recreated;
                 } catch (Throwable fallbackError) {
-                    cachedPrefs = appCtx.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE);
+                    if (BuildConfig.DEBUG) {
+                        Log.w("TokenManager", "EncryptedSharedPreferences unavailable in DEBUG build; using fallback prefs", fallbackError);
+                        cachedPrefs = appCtx.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE);
+                    } else {
+                        Log.e("TokenManager", "EncryptedSharedPreferences failed in release; clearing corrupted keystore state", fallbackError);
+                        try {
+                            appCtx.deleteSharedPreferences(SECURE_PREF_NAME);
+                            appCtx.deleteSharedPreferences(LEGACY_PREF_NAME);
+                        } catch (Throwable ignored) {}
+                        cachedPrefs = new InMemorySharedPreferences();
+                    }
                 }
             }
             return cachedPrefs;
         }
+    }
+
+    /** Fallback bộ nhớ tạm (không ghi plaintext ra đĩa) khi Keystore lỗi ở bản release. */
+    private static final class InMemorySharedPreferences implements SharedPreferences {
+        private final java.util.concurrent.ConcurrentHashMap<String, Object> store = new java.util.concurrent.ConcurrentHashMap<>();
+
+        @Override public Map<String, ?> getAll() { return new java.util.HashMap<>(store); }
+        @Nullable @Override public String getString(String key, @Nullable String defValue) {
+            Object v = store.get(key);
+            return v instanceof String ? (String) v : defValue;
+        }
+        @Nullable @Override public java.util.Set<String> getStringSet(String key, @Nullable java.util.Set<String> defValues) { return defValues; }
+        @Override public int getInt(String key, int defValue) {
+            Object v = store.get(key);
+            return v instanceof Integer ? (Integer) v : defValue;
+        }
+        @Override public long getLong(String key, long defValue) {
+            Object v = store.get(key);
+            return v instanceof Long ? (Long) v : defValue;
+        }
+        @Override public float getFloat(String key, float defValue) {
+            Object v = store.get(key);
+            return v instanceof Float ? (Float) v : defValue;
+        }
+        @Override public boolean getBoolean(String key, boolean defValue) {
+            Object v = store.get(key);
+            return v instanceof Boolean ? (Boolean) v : defValue;
+        }
+        @Override public boolean contains(String key) { return store.containsKey(key); }
+        @Override public Editor edit() {
+            return new Editor() {
+                @Override public Editor putString(String key, @Nullable String value) { if (value == null) store.remove(key); else store.put(key, value); return this; }
+                @Override public Editor putStringSet(String key, @Nullable java.util.Set<String> values) { return this; }
+                @Override public Editor putInt(String key, int value) { store.put(key, value); return this; }
+                @Override public Editor putLong(String key, long value) { store.put(key, value); return this; }
+                @Override public Editor putFloat(String key, float value) { store.put(key, value); return this; }
+                @Override public Editor putBoolean(String key, boolean value) { store.put(key, value); return this; }
+                @Override public Editor remove(String key) { store.remove(key); return this; }
+                @Override public Editor clear() { store.clear(); return this; }
+                @Override public boolean commit() { return true; }
+                @Override public void apply() {}
+            };
+        }
+        @Override public void registerOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {}
+        @Override public void unregisterOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {}
     }
 
     private static SharedPreferences createEncryptedPrefs(Context appCtx) throws Exception {

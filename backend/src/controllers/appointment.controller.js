@@ -193,11 +193,11 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    if (room.room_status !== 'AVAILABLE') {
+    if (room.room_status !== 'AVAILABLE' || room.approval_status !== 'APPROVED') {
       await transaction.rollback();
       return res.status(400).json({
         success: false,
-        message: 'Phòng trọ hiện không khả dụng để đặt lịch xem',
+        message: 'Phòng trọ hiện chưa được duyệt hoặc không khả dụng để đặt lịch xem',
       });
     }
 
@@ -456,6 +456,7 @@ const getAppointmentDetail = async (req, res, next) => {
  * Body: { cancellation_reason }
  */
 const cancelAppointment = async (req, res, next) => {
+  const transaction = await sequelize.transaction();
   try {
     const studentId = req.user.id;
     const { id } = req.params;
@@ -463,9 +464,12 @@ const cancelAppointment = async (req, res, next) => {
 
     const appointment = await Appointment.findOne({
       where: { id, student_id: studentId },
+      lock: transaction.LOCK.UPDATE,
+      transaction,
     });
 
     if (!appointment) {
+      await transaction.rollback();
       return res.status(404).json({
         success: false,
         message: 'Lịch hẹn không tồn tại hoặc bạn không có quyền hủy',
@@ -473,6 +477,7 @@ const cancelAppointment = async (req, res, next) => {
     }
 
     if (['COMPLETED', 'CANCELLED', 'REJECTED'].includes(appointment.status)) {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message: `Không thể hủy lịch hẹn đã ở trạng thái ${appointment.status}`,
@@ -481,7 +486,8 @@ const cancelAppointment = async (req, res, next) => {
 
     appointment.status = 'CANCELLED';
     appointment.cancellation_reason = cancellation_reason || 'Sinh viên hủy lịch hẹn';
-    await appointment.save();
+    await appointment.save({ transaction });
+    await transaction.commit();
 
     createNotification({
       userId: appointment.landlord_id,
@@ -501,6 +507,7 @@ const cancelAppointment = async (req, res, next) => {
       },
     });
   } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
     console.error('❌ [cancelAppointment Error]:', error);
     next(error);
   }
@@ -556,6 +563,7 @@ const rescheduleAppointment = async (req, res, next) => {
 
     const appointment = await Appointment.findOne({
       where: isLandlord ? { id, landlord_id: req.user.id } : { id, student_id: req.user.id },
+      lock: transaction.LOCK.UPDATE,
       transaction,
     });
     if (!appointment) {

@@ -249,9 +249,7 @@ const getModeWeights = (mode) => {
 
 const getActiveRoomWhere = () => ({
   room_status: 'AVAILABLE',
-  approval_status: env.NODE_ENV === 'production'
-    ? 'APPROVED'
-    : { [Op.in]: ['APPROVED', 'PENDING'] },
+  approval_status: 'APPROVED',
 });
 
 const scoreCandidateRoom = (roomPlain, context, mode = 'all') => {

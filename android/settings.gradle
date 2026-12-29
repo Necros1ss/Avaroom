@@ -11,6 +11,16 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+def localProps = new Properties()
+def localPropsFile = new File(rootDir, "local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withReader('UTF-8') { reader -> localProps.load(reader) }
+}
+def mapboxDownloadsToken = providers.gradleProperty("MAPBOX_DOWNLOADS_TOKEN").orNull
+        ?: localProps.getProperty("MAPBOX_DOWNLOADS_TOKEN")
+        ?: System.getenv("MAPBOX_DOWNLOADS_TOKEN")
+        ?: ""
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -23,7 +33,7 @@ dependencyResolutionManagement {
             }
             credentials {
                 username = 'mapbox'
-                password = providers.gradleProperty("MAPBOX_DOWNLOADS_TOKEN").getOrElse("")
+                password = mapboxDownloadsToken
             }
         }
     }

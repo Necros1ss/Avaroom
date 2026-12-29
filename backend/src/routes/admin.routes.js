@@ -15,6 +15,7 @@ router.patch('/rooms/:id/reject', adminController.rejectRoom);
 
 // eKYC moderation
 router.get('/ekyc', adminController.getEkycList);
+router.get('/kyc/:userId/image/:side', adminController.getLandlordKycImage);
 router.patch('/ekyc/landlord/:userId/approve', adminController.approveLandlordEkyc);
 router.patch('/ekyc/landlord/:userId/reject', adminController.rejectLandlordEkyc);
 router.patch('/ekyc/student/:userId/approve', adminController.approveStudentEkyc);

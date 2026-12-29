@@ -1,4 +1,4 @@
-﻿-- Migration 005: Đồng bộ enum notification_type và bổ sung các cột cho roommate_posts
+-- Migration 005: Đồng bộ enum notification_type và bổ sung các cột cho roommate_posts
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'notification_type') THEN
     ALTER TYPE notification_type ADD VALUE IF NOT EXISTS 'REVIEW';

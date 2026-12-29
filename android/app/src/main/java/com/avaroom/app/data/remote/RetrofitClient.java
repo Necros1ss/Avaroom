@@ -182,7 +182,7 @@ public class RetrofitClient {
             }
 
             int code = refreshRes.code();
-            if (code == 401 || code == 403 || refreshRes.isSuccessful()) {
+            if (code == 401 || refreshRes.isSuccessful() || (code == 403 && isAccountLockedError(refreshRes))) {
                 store.clearSession();
                 if (onForceLogout != null) onForceLogout.run();
             }
@@ -192,6 +192,23 @@ public class RetrofitClient {
             return null;
         } catch (Exception ex) {
             return null;
+        }
+    }
+
+    private static boolean isAccountLockedError(retrofit2.Response<?> response) {
+        try {
+            if (response.errorBody() == null) return false;
+            String body = response.errorBody().string();
+            if (body == null || body.isEmpty()) return false;
+            String upper = body.toUpperCase(java.util.Locale.ROOT);
+            return upper.contains("ACCOUNT_LOCKED")
+                    || upper.contains("ACCOUNT_SUSPENDED")
+                    || upper.contains("BANNED")
+                    || upper.contains("SUSPENDED")
+                    || body.toLowerCase(java.util.Locale.ROOT).contains("bị khóa")
+                    || body.toLowerCase(java.util.Locale.ROOT).contains("bị đình chỉ");
+        } catch (Exception ignored) {
+            return false;
         }
     }
 

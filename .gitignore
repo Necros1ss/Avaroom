@@ -1,0 +1,37 @@
+# Environment & local secrets
+.env
+*.env
+!.env.example
+!backend/.env.example
+!admin-web/.env.example
+!android/scripts/.env.example
+local.properties
+google-services.json
+**/google-services.json
+*.jks
+*.keystore
+signing.properties
+release-signing.properties
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.gradle/
+uploads/
+*.apk
+*.aab
+*.log
+
+# IDE & AI tool directories
+.vscode/
+.idea/
+.kilo/
+.agent/
+.agent-context/
+.gemini/
+.claude/
+.cursor/
+.impeccable/
+.DS_Store
+Thumbs.db

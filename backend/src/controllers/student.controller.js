@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { Room, RoomImage, Amenity, User, SavedRoom, StudentUser, StudentPreference, University, RoomTenant } = require('../models');
 const { sequelize } = require('../config/database');
 const { formatRoomForApp, resolveImageUrl } = require('./room.controller');
@@ -23,6 +24,11 @@ const getSavedRooms = async (req, res, next) => {
         {
           model: Room,
           as: 'room',
+          where: {
+            approval_status: 'APPROVED',
+            room_status: { [Op.ne]: 'HIDDEN' },
+          },
+          required: true,
           include: [
             {
               model: RoomImage,
@@ -82,12 +88,18 @@ const saveRoom = async (req, res, next) => {
     const studentId = req.user.id;
     const { roomId } = req.params;
 
-    // Kiểm tra phòng có tồn tại không
-    const room = await Room.findByPk(roomId);
+    // Chỉ cho lưu phòng đã duyệt và không bị ẩn
+    const room = await Room.findOne({
+      where: {
+        id: roomId,
+        approval_status: 'APPROVED',
+        room_status: { [Op.ne]: 'HIDDEN' },
+      },
+    });
     if (!room) {
       return res.status(404).json({
         success: false,
-        message: 'Phòng trọ không tồn tại',
+        message: 'Phòng trọ không tồn tại hoặc chưa được duyệt',
       });
     }
 
@@ -363,7 +375,10 @@ const updateStudentProfile = async (req, res, next) => {
       if (!profile) {
         profile = await StudentUser.create({ user_id: studentId }, { transaction });
       }
-      if (student_code !== undefined) profile.student_code = student_code ? String(student_code).trim() : null;
+      if (student_code !== undefined) {
+        const cleanedCode = student_code ? String(student_code).replace(/\s+/g, '').trim().toUpperCase() : null;
+        profile.student_code = cleanedCode || null;
+      }
       if (academic_year !== undefined) profile.academic_year = academic_year ? String(academic_year).trim() : null;
       if (university_id !== undefined) profile.university_id = university_id || null;
       await profile.save({ transaction });
@@ -385,7 +400,15 @@ const updateStudentProfile = async (req, res, next) => {
   } catch (error) {
     if (!transaction.finished) await transaction.rollback();
     if (error.name === 'SequelizeUniqueConstraintError') {
-      return res.status(409).json({ success: false, message: 'Số điện thoại đã được sử dụng' });
+      const constraint = String(error.parent?.constraint || '');
+      const fields = Array.isArray(error.errors) ? error.errors.map((e) => e.path) : [];
+      const isStudentCode = constraint.includes('student_code') || fields.includes('student_code');
+      return res.status(409).json({
+        success: false,
+        message: isStudentCode
+          ? 'Mã số sinh viên này đã được sử dụng cho tài khoản khác'
+          : 'Số điện thoại đã được sử dụng',
+      });
     }
     console.error('❌ [updateStudentProfile Error]:', error);
     next(error);
@@ -471,6 +494,10 @@ const parseStudentCardText = (rawText) => {
   const clean = (rawText || '').replace(/\r/g, '');
   const hasStudentCardContext = /(?:thẻ\s*sinh\s*viên|the\s*sinh\s*vien|student\s*(?:id|card)|đại\s*học|dai\s*hoc|trường\s*đh|truong\s*dh|học\s*viện|hoc\s*vien|cao\s*đẳng|cao\s*dang|university|college|mssv|msv|mã\s*(?:số\s*)?(?:sv|sinh\s*viên))/i.test(clean);
 
+  if (!hasStudentCardContext) {
+    return { student_code: null, full_name: null, university: null, academic_year: null };
+  }
+
   const labeledCodeMatch = clean.match(
     /(?:MSSV|MSV|Mã\s*(?:số\s*)?(?:SV|sinh\s*viên)|Ma\s*(?:so\s*)?(?:SV|sinh\s*vien)|Student\s*ID)[^\S\n]*[:.#-]*\s*([A-Z0-9l][A-Z0-9l \t]{4,16})/i
   );
@@ -545,14 +572,28 @@ const verifyStudentEkyc = async (req, res, next) => {
     const parsed = parseStudentCardText(rawText);
     const body = req.body || {};
 
-    if (!parsed.student_code) {
+    if (!parsed.student_code || (!parsed.university && !parsed.full_name)) {
       return res.status(422).json({
         success: false,
-        message: 'Không thể nhận diện mã số sinh viên từ ảnh thẻ. Vui lòng chụp lại ảnh rõ nét hơn.',
+        message: 'Không thể nhận diện đầy đủ thông tin thẻ sinh viên (MSSV và tên/trường). Vui lòng chụp lại ảnh rõ nét hơn.',
       });
     }
 
     const studentCode = parsed.student_code;
+    const { Op } = require('sequelize');
+    const duplicateStudent = await StudentUser.findOne({
+      where: {
+        student_code: studentCode,
+        user_id: { [Op.ne]: studentId },
+      },
+      attributes: ['id'],
+    });
+    if (duplicateStudent) {
+      return res.status(409).json({
+        success: false,
+        message: 'Mã số sinh viên này đã được sử dụng cho tài khoản khác.',
+      });
+    }
     const matchedUniversityId = await matchUniversityId(parsed.university).catch(() => null);
 
     let profile = await StudentUser.findOne({ where: { user_id: studentId } });
@@ -591,6 +632,12 @@ const verifyStudentEkyc = async (req, res, next) => {
       },
     });
   } catch (error) {
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({
+        success: false,
+        message: 'Mã số sinh viên này đã được sử dụng cho tài khoản khác.',
+      });
+    }
     console.error('❌ [verifyStudentEkyc Error]:', error);
     next(error);
   }
@@ -609,6 +656,11 @@ const getRentedRooms = async (req, res, next) => {
         {
           model: Room,
           as: 'room',
+          where: {
+            approval_status: 'APPROVED',
+            room_status: { [Op.ne]: 'HIDDEN' },
+          },
+          required: true,
           include: [
             {
               model: RoomImage,

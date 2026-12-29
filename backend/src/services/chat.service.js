@@ -95,7 +95,7 @@ const sendChatMessage = async ({ io, conversationId, senderId, content, messageT
     await conversation.update({ last_message_at: createdMessage.created_at }, { transaction });
     await transaction.commit();
   } catch (txError) {
-    await transaction.rollback();
+    if (!transaction.finished) await transaction.rollback();
     console.error('❌ [sendChatMessage DB Transaction Error]:', txError);
     return { ok: false, status: 500, error: 'DATABASE_ERROR', message: 'Không thể lưu tin nhắn vào cơ sở dữ liệu' };
   }

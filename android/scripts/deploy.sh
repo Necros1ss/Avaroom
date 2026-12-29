@@ -29,13 +29,14 @@ set -a
 source <(sed 's/\r$//' "${ENV_FILE}" | grep -v '^[[:space:]]*#' | grep -v '^[[:space:]]*$')
 set +a
 
-# Map các biến từ file .env
-VPS_HOST="${VPS_HOST:-card.nekos.work}"
+# Map các biến bắt buộc từ file .env (không hardcode host/user cá nhân)
+: "${VPS_HOST:?Thiếu biến VPS_HOST trong scripts/.env}"
+: "${VPS_USER:?Thiếu biến VPS_USER trong scripts/.env}"
+: "${VPS_REMOTE_DIR:?Thiếu biến VPS_REMOTE_DIR trong scripts/.env}"
 VPS_PORT="${VPS_PORT:-22}"
-VPS_USER="${VPS_USER:-zenith}"
-REMOTE_PATH="${VPS_REMOTE_DIR:-/home/zenith/avaroom}"
+REMOTE_PATH="${VPS_REMOTE_DIR}"
 
-BACKEND_LOCAL_DIR="${ROOT_DIR}/backend"
+BACKEND_LOCAL_DIR="${ROOT_DIR}/../backend"
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 ARCHIVE_NAME="avaroom_backend_${TIMESTAMP}.tar.gz"
 
@@ -76,7 +77,7 @@ ssh -p "${VPS_PORT}" -tt "${VPS_USER}@${VPS_HOST}" << EOF
 
   # Cài đặt production dependencies
   cd ${REMOTE_PATH}/releases/${TIMESTAMP}
-  npm install --omit=dev
+  npm ci --omit=dev
 
   # Cập nhật symlink current
   ln -sfn ${REMOTE_PATH}/releases/${TIMESTAMP} ${REMOTE_PATH}/current
@@ -90,15 +91,20 @@ ssh -p "${VPS_PORT}" -tt "${VPS_USER}@${VPS_HOST}" << EOF
   cd ${REMOTE_PATH}/releases && ls -1dt * | tail -n +6 | xargs -I {} rm -rf {} || true
 EOF
 
-# 4. Kiểm tra Health check
+# 4. Kiểm tra Health check (kiểm tra loopback trên VPS hoặc PUBLIC_BASE_URL, không dùng https://<IP>)
 echo -e "\n${YELLOW}[4/4] Kiểm tra trạng thái API...${NC}"
 sleep 3
-HEALTH_URL="http://${VPS_HOST}/api/health"
-echo "Kiểm tra: ${HEALTH_URL}"
-if curl -sf "${HEALTH_URL}" > /dev/null; then
+if [ -n "${PUBLIC_BASE_URL:-}" ]; then
+  HEALTH_URL="${PUBLIC_BASE_URL%/}/api/health"
+  echo "Kiểm tra: ${HEALTH_URL}"
+  CHECK_CMD=(curl -sf "${HEALTH_URL}")
+else
+  echo "Kiểm tra loopback 127.0.0.1:3000/api/health trên VPS..."
+  CHECK_CMD=(ssh -p "${VPS_PORT}" "${VPS_USER}@${VPS_HOST}" "curl -sf http://127.0.0.1:3000/api/health")
+fi
+if "${CHECK_CMD[@]}" > /dev/null; then
   echo -e "\n${GREEN}======================================================${NC}"
-  echo -e "${GREEN}   🎉 DEPLOY THÀNH CÔNG RỰC RỠ!                     ${NC}"
-  echo -e "${GREEN}   API Endpoint: http://${VPS_HOST}/api/            ${NC}"
+  echo -e "${GREEN}   🎉 DEPLOY THÀNH CÔNG!                              ${NC}"
   echo -e "${GREEN}======================================================${NC}"
 else
   echo -e "${YELLOW}⚠️ API chưa phản hồi ngay hoặc đang khởi động, vui lòng ssh vào VPS kiểm tra: pm2 logs avaroom${NC}"

@@ -36,10 +36,13 @@ public class RoommateFeedFragment extends Fragment {
 
     private final List<RoommatePost> posts = new ArrayList<>();
     private String selectedGender = null;
+    private String lastQuery = "";
     private EditText etSearch;
     private TextView chipAll, chipMale, chipFemale, tvEmpty;
     private View progressBar;
     private PostAdapter adapter;
+    @Nullable
+    private Call<ApiResponse<List<RoommatePost>>> activeCall;
 
     @Nullable
     @Override
@@ -96,6 +99,16 @@ public class RoommateFeedFragment extends Fragment {
             }
             return false;
         });
+        etSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (s != null && s.toString().trim().isEmpty() && !lastQuery.isEmpty()) {
+                    loadPosts();
+                }
+            }
+        });
 
         loadPosts();
     }
@@ -114,19 +127,28 @@ public class RoommateFeedFragment extends Fragment {
     }
 
     private void loadPosts() {
+        if (etSearch == null || progressBar == null || tvEmpty == null) return;
         String token = TokenManager.getToken(requireContext());
-        String query = etSearch.getText() != null ? etSearch.getText().toString().trim() : "";
-        if (query.isEmpty()) query = null;
+        String rawQuery = etSearch.getText() != null ? etSearch.getText().toString().trim() : "";
+        lastQuery = rawQuery;
+        String query = rawQuery.isEmpty() ? null : rawQuery;
 
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
 
-        RetrofitClient.getApiService().getRoommatePosts(token, query, selectedGender, null)
-                .enqueue(new Callback<ApiResponse<List<RoommatePost>>>() {
+        if (activeCall != null) {
+            activeCall.cancel();
+            activeCall = null;
+        }
+        Call<ApiResponse<List<RoommatePost>>> call = RetrofitClient.getApiService()
+                .getRoommatePosts(token, query, selectedGender, null);
+        activeCall = call;
+        call.enqueue(new Callback<ApiResponse<List<RoommatePost>>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<List<RoommatePost>>> call,
                                            @NonNull Response<ApiResponse<List<RoommatePost>>> response) {
-                        if (!isAdded()) return;
+                        if (call != activeCall || !isAdded() || progressBar == null || tvEmpty == null || adapter == null) return;
+                        activeCall = null;
                         progressBar.setVisibility(View.GONE);
                         posts.clear();
                         if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
@@ -138,7 +160,8 @@ public class RoommateFeedFragment extends Fragment {
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<List<RoommatePost>>> call, @NonNull Throwable t) {
-                        if (!isAdded()) return;
+                        if (call.isCanceled() || call != activeCall || !isAdded() || progressBar == null || tvEmpty == null) return;
+                        activeCall = null;
                         progressBar.setVisibility(View.GONE);
                         tvEmpty.setVisibility(posts.isEmpty() ? View.VISIBLE : View.GONE);
                         Toast.makeText(requireContext(), "Không thể tải danh sách ở ghép", Toast.LENGTH_SHORT).show();
@@ -202,6 +225,10 @@ public class RoommateFeedFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (activeCall != null) {
+            activeCall.cancel();
+            activeCall = null;
+        }
         etSearch = null;
         chipAll = null;
         chipMale = null;

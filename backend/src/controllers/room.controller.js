@@ -18,16 +18,40 @@ const resolveImageUrl = (url) => {
   return trimmed;
 };
 
-const deleteLocalUploadFiles = async (urls) => {
+const extractRoomUploadFilename = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const idx = rawUrl.indexOf('/uploads/rooms/');
+  if (idx === -1) return null;
+  const tail = rawUrl.slice(idx + '/uploads/rooms/'.length).split('?')[0];
+  const filename = path.basename(tail);
+  if (!filename || filename === '.' || filename === '..') return null;
+  return filename;
+};
+
+const isOwnedRoomUploadUrl = (rawUrl, landlordId, allowedExistingUrls = null) => {
+  const filename = extractRoomUploadFilename(rawUrl);
+  if (!filename) return true; // external https:// URL
+  if (allowedExistingUrls && allowedExistingUrls.has(String(rawUrl).trim())) return true;
+  return filename.startsWith(`room_${Number(landlordId)}_`);
+};
+
+const deleteLocalUploadFiles = async (urls, landlordId) => {
   if (!Array.isArray(urls) || urls.length === 0) return;
+  const uniqueFilenames = Array.from(
+    new Set(urls.map(extractRoomUploadFilename).filter(Boolean))
+  );
   await Promise.all(
-    urls.map(async (rawUrl) => {
-      if (!rawUrl || typeof rawUrl !== 'string') return;
-      const idx = rawUrl.indexOf('/uploads/rooms/');
-      if (idx === -1) return;
-      const tail = rawUrl.slice(idx + '/uploads/rooms/'.length).split('?')[0];
-      const filename = path.basename(tail);
-      if (!filename || filename === '.' || filename === '..') return;
+    uniqueFilenames.map(async (filename) => {
+      if (landlordId != null && !filename.startsWith(`room_${Number(landlordId)}_`)) return;
+      if (RoomImage && typeof RoomImage.count === 'function') {
+        // Match by normalized filename so host/query variants (?v=1) cannot bypass ref-count
+        const refCount = await RoomImage.count({
+          where: {
+            image_url: { [Op.iLike]: `%/uploads/rooms/${filename}%` },
+          },
+        }).catch(() => 0);
+        if (refCount > 0) return;
+      }
       await fs.promises.unlink(path.join(UPLOAD_ROOMS_DIR, filename)).catch(() => {});
     })
   );
@@ -106,9 +130,7 @@ const buildRoomSearchQuery = async (query) => {
 
   const where = {
     room_status: 'AVAILABLE',
-    approval_status: env.NODE_ENV === 'production'
-      ? 'APPROVED'
-      : { [Op.in]: ['APPROVED', 'PENDING'] },
+    approval_status: 'APPROVED',
   };
   const andConditions = [];
 
@@ -519,9 +541,7 @@ const getRoomById = async (req, res, next) => {
       where: {
         id: req.params.id,
         room_status: { [Op.ne]: 'HIDDEN' },
-        approval_status: env.NODE_ENV === 'production'
-          ? 'APPROVED'
-          : { [Op.in]: ['APPROVED', 'PENDING'] },
+        approval_status: 'APPROVED',
       },
       include: [
         {
@@ -614,7 +634,7 @@ const uploadRoomImages = async (req, res, next) => {
           message: 'Định dạng ảnh không hợp lệ (chỉ hỗ trợ JPG, PNG, WEBP)',
         });
       }
-      const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+      const filename = `room_${Number(req.user?.id || 0)}_${crypto.randomUUID()}${ext}`;
       await fs.promises.writeFile(path.join(UPLOAD_ROOMS_DIR, filename), file.buffer);
       urls.push(`/uploads/rooms/${filename}`);
     }
@@ -715,7 +735,15 @@ const createRoom = async (req, res, next) => {
     const rawImages = Array.isArray(images) ? images : (Array.isArray(image_urls) ? image_urls : []);
     const validImages = rawImages
       .filter((u) => typeof u === 'string' && /^(https?:\/\/|\/uploads\/)/i.test(u.trim()))
+      .map((u) => u.trim())
       .slice(0, 10);
+
+    if (validImages.some((u) => !isOwnedRoomUploadUrl(u, req.user.id))) {
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn không có quyền sử dụng đường dẫn ảnh thuộc tài khoản khác',
+      });
+    }
 
     const { slots: validSlots, error: slotsError } = normalizeAvailableSlots(available_slots);
     if (slotsError) {
@@ -748,8 +776,7 @@ const createRoom = async (req, res, next) => {
         gender_requirement: normalizeGenderRequirement(gender_requirement),
         lifestyle_tags: normalizeLifestyleTags(lifestyle_tags),
         room_status: 'AVAILABLE',
-        // shortcut: auto-approve rooms until an admin moderation flow exists
-        approval_status: 'APPROVED',
+        approval_status: 'PENDING',
       }, { transaction });
 
       if (validImages.length > 0) {
@@ -771,7 +798,7 @@ const createRoom = async (req, res, next) => {
 
       await transaction.commit();
     } catch (txError) {
-      await transaction.rollback();
+      if (!transaction.finished) await transaction.rollback();
       throw txError;
     }
 
@@ -806,19 +833,25 @@ const updateRoom = async (req, res, next) => {
     }
 
     const previousStatus = room.room_status;
-    const fields = [
+    const contentFields = [
       'title', 'description', 'price', 'deposit',
       'electricity_cost', 'water_cost', 'internet_cost', 'parking_fee',
       'area_sqm', 'max_occupants',
       'province', 'district', 'ward', 'street_address', 'latitude', 'longitude',
-      'room_type', 'room_status',
+      'room_type',
     ];
+    const fields = [...contentFields, 'room_status'];
 
     const addressFields = new Set(['province', 'district', 'ward', 'street_address']);
+    let contentChanged = false;
     fields.forEach((f) => {
       if (req.body[f] !== undefined) {
         const val = req.body[f];
-        room[f] = addressFields.has(f) && typeof val === 'string' ? val.trim() : val;
+        const nextVal = addressFields.has(f) && typeof val === 'string' ? val.trim() : val;
+        if (contentFields.includes(f) && String(room[f] ?? '') !== String(nextVal ?? '')) {
+          contentChanged = true;
+        }
+        room[f] = nextVal;
       }
     });
     if (req.body.available_slots !== undefined) {
@@ -828,12 +861,30 @@ const updateRoom = async (req, res, next) => {
         return res.status(400).json({ success: false, message: slotsError });
       }
       room.available_slots = validSlots;
+      contentChanged = true;
     }
     if (req.body.gender_requirement !== undefined) {
       room.gender_requirement = normalizeGenderRequirement(req.body.gender_requirement);
+      contentChanged = true;
     }
     if (req.body.lifestyle_tags !== undefined) {
       room.lifestyle_tags = normalizeLifestyleTags(req.body.lifestyle_tags);
+      contentChanged = true;
+    }
+
+    const hasImagesUpdate = req.body.images !== undefined || req.body.image_urls !== undefined;
+    const hasAmenityFlags = AMENITY_RULES.some((r) => req.body[r.key] !== undefined);
+    const hasAmenityUpdate = req.body.amenity_ids !== undefined || hasAmenityFlags;
+    if (hasImagesUpdate || hasAmenityUpdate) {
+      contentChanged = true;
+    }
+
+    // Re-queue for admin moderation whenever visible listing content changes (status-only toggles keep APPROVED)
+    if (contentChanged && room.approval_status !== 'PENDING') {
+      room.approval_status = 'PENDING';
+      room.moderated_by = null;
+      room.moderated_at = null;
+      room.rejection_reason = null;
     }
 
     await room.save({ transaction });
@@ -865,6 +916,14 @@ const updateRoom = async (req, res, next) => {
         attributes: ['image_url'],
         transaction,
       });
+      const existingUrlSet = new Set(existingImages.map((img) => String(img.image_url || '').trim()));
+      if (validImages.some((u) => !isOwnedRoomUploadUrl(u, req.user.id, existingUrlSet))) {
+        await transaction.rollback();
+        return res.status(403).json({
+          success: false,
+          message: 'Bạn không có quyền sử dụng đường dẫn ảnh thuộc tài khoản khác',
+        });
+      }
       removedImageUrls = existingImages
         .map((img) => img.image_url)
         .filter((url) => !validImages.includes(url));
@@ -881,8 +940,7 @@ const updateRoom = async (req, res, next) => {
       }
     }
 
-    const hasAmenityFlags = AMENITY_RULES.some((r) => req.body[r.key] !== undefined);
-    if (req.body.amenity_ids !== undefined || hasAmenityFlags) {
+    if (hasAmenityUpdate) {
       const combinedAmenityIds = new Set(Array.isArray(req.body.amenity_ids) ? req.body.amenity_ids : []);
       const boolAmenityIds = await resolveBooleanAmenityIds(req.body, transaction);
       boolAmenityIds.forEach((id) => combinedAmenityIds.add(id));
@@ -890,7 +948,7 @@ const updateRoom = async (req, res, next) => {
     }
 
     await transaction.commit();
-    await deleteLocalUploadFiles(removedImageUrls);
+    await deleteLocalUploadFiles(removedImageUrls, req.user.id);
 
     return res.json({
       success: true,
@@ -927,7 +985,7 @@ const deleteRoom = async (req, res, next) => {
     const imageUrlsToDelete = existingImages.map((img) => img.image_url);
 
     await room.destroy();
-    await deleteLocalUploadFiles(imageUrlsToDelete);
+    await deleteLocalUploadFiles(imageUrlsToDelete, req.user.id);
     return res.json({
       success: true,
       message: 'Xóa bài đăng phòng trọ thành công',
@@ -1007,9 +1065,7 @@ const compareRooms = async (req, res, next) => {
       where: {
         id: { [Op.in]: ids },
         room_status: { [Op.ne]: 'HIDDEN' },
-        approval_status: env.NODE_ENV === 'production'
-          ? 'APPROVED'
-          : { [Op.in]: ['APPROVED', 'PENDING'] },
+        approval_status: 'APPROVED',
       },
       include: [
         {
@@ -1108,6 +1164,8 @@ const compareRooms = async (req, res, next) => {
 };
 
 module.exports = {
+  isOwnedRoomUploadUrl,
+  deleteLocalUploadFiles,
   resolveImageUrl,
   formatRoomForApp,
   buildRoomSearchQuery,

@@ -164,10 +164,15 @@ function parseFrontCCCD(rawText) {
   }
 
   const cleanText = rawText.replace(/\r/g, '');
+  const hasCccdFrontContext = /(?:CĂN\s*CƯỚC|CÔNG\s*DÂN|CITIZEN|IDENTITY\s*CARD|CỘNG\s*HÒA|ĐỘC\s*LẬP|Số\s*định\s*danh|Số\s*\/\s*No\.?|Họ,?\s*chữ\s*đệm|Ngày,?\s*tháng,?\s*năm\s*sinh|Date\s*of\s*birth)/i.test(cleanText);
 
-  // 1. Số CCCD (12 chữ số)
-  const cccdMatch = cleanText.match(/\b\d{12}\b/)
-    || cleanText.match(/(?:Số\s*định\s*danh\s*cá\s*nhân|Số|No\.?|Số\s*\/\s*No\.?)[\s:.]*([0-9\s]{12,16})/i);
+  if (!hasCccdFrontContext) {
+    return result;
+  }
+
+  // 1. Số CCCD (12 chữ số — chỉ nhận khi có ngữ cảnh CCCD hợp lệ)
+  const cccdMatch = cleanText.match(/(?:Số\s*định\s*danh\s*cá\s*nhân|Số\s*\/\s*No\.?|No\.?)[\s:.]*([0-9\s]{12,16})/i)
+    || cleanText.match(/\b\d{12}\b/);
 
   if (cccdMatch) {
     const cleanDigits = (cccdMatch[1] || cccdMatch[0]).replace(/\s+/g, '');
@@ -293,6 +298,11 @@ function parseBackCCCD(rawText) {
   }
 
   const cleanText = rawText.replace(/\r/g, '');
+  const hasCccdBackContext = /(?:Cục\s+Cảnh\s+sát|Bộ\s+Công\s+an|Đặc\s*điểm\s*nhận\s*dạng|Date\s*of\s*issue|Ngày,?\s*tháng,?\s*năm|IDVNM|<<<)/i.test(cleanText);
+  if (!hasCccdBackContext) {
+    return result;
+  }
+
   const dateMatch = cleanText.match(/(?:Ngày,?\s*tháng,?\s*năm|Date of issue)[\s:.]*(\d{2}[\/\.-]\d{2}[\/\.-]\d{4})/i)
     || cleanText.match(/(\d{2}[\/\.-]\d{2}[\/\.-]\d{4})/);
   if (dateMatch) {
@@ -309,6 +319,7 @@ function parseBackCCCD(rawText) {
 }
 
 module.exports = {
+  detectImageMeta,
   extractTextFromBuffer,
   parseFrontCCCD,
   parseBackCCCD,

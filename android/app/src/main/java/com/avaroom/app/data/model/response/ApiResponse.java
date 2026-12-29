@@ -1,9 +1,15 @@
 package com.avaroom.app.data.model.response;
 
+import com.google.gson.annotations.SerializedName;
+
 public class ApiResponse<T> {
     private boolean success;
     private String message;
     private T data;
+    @SerializedName("total")
+    private Integer total;
+    @SerializedName("totalPages")
+    private Integer totalPages;
 
     public ApiResponse() {}
 
@@ -35,5 +41,21 @@ public class ApiResponse<T> {
 
     public void setData(T data) {
         this.data = data;
+    }
+
+    public Integer getTotal() {
+        return total;
+    }
+
+    public void setTotal(Integer total) {
+        this.total = total;
+    }
+
+    public Integer getTotalPages() {
+        return totalPages;
+    }
+
+    public void setTotalPages(Integer totalPages) {
+        this.totalPages = totalPages;
     }
 }

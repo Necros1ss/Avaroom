@@ -10,6 +10,7 @@ const { connectDB, sequelize } = require('./config/database');
 const { Op } = require('sequelize');
 const RefreshToken = require('./models/RefreshToken');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
+const { globalApiLimiter } = require('./middleware/rateLimiter');
 const initSocket = require('./socket');
 
 // Routes
@@ -41,7 +42,12 @@ if (env.NODE_ENV === 'production' && corsOrigins === '*') {
 
 // Middleware
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+// Chỉ serve công khai ảnh phòng; uploads/chat và uploads/kyc đi qua endpoint có xác thực
+app.use('/uploads/rooms', express.static(path.join(__dirname, '..', 'uploads', 'rooms'), {
+  setHeaders: (res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+  },
+}));
 app.use(cors({
   origin: corsOrigins,
   credentials: corsOrigins !== '*',
@@ -50,19 +56,32 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/api', globalApiLimiter);
 
 if (env.NODE_ENV !== 'test') {
   app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 }
 
-// Health Check
-app.get('/api/health', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Avaroom Auth API (PostgreSQL) đang hoạt động bình thường!',
-    environment: env.NODE_ENV,
-    timestamp: new Date().toISOString(),
-  });
+// Health Check (kiểm tra kết nối PostgreSQL thật qua SELECT 1)
+app.get('/api/health', async (req, res) => {
+  try {
+    await sequelize.query('SELECT 1');
+    return res.json({
+      success: true,
+      message: 'Avaroom API (PostgreSQL) đang hoạt động bình thường!',
+      database: 'up',
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database unavailable',
+      database: 'down',
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // Mount Routes
@@ -124,7 +143,9 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
 
 const gracefulShutdown = (signal) => {
   console.log(`\n🛑 Nhận tín hiệu ${signal}, đang đóng server...`);

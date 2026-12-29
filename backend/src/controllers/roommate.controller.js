@@ -80,11 +80,38 @@ const formatPost = (post) => {
  */
 const listActiveRoommatePosts = async (req, res, next) => {
   try {
+    const { search, gender, max_price } = req.query || {};
+    const where = { status: 'ACTIVE' };
+
+    if (gender && ['MALE', 'FEMALE', 'ANY'].includes(String(gender).toUpperCase())) {
+      const normalizedGender = String(gender).toUpperCase();
+      if (normalizedGender !== 'ANY') {
+        where.gender_preference = { [Op.in]: [normalizedGender, 'ANY'] };
+      }
+    }
+
+    if (max_price !== undefined && max_price !== null && String(max_price).trim() !== '') {
+      const maxPriceNum = Number(max_price);
+      if (Number.isFinite(maxPriceNum) && maxPriceNum > 0) {
+        where.price_per_person = { [Op.lte]: maxPriceNum };
+      }
+    }
+
+    const keyword = typeof search === 'string' ? search.trim() : '';
+    if (keyword) {
+      where[Op.or] = [
+        { title: { [Op.iLike]: `%${keyword}%` } },
+        { description: { [Op.iLike]: `%${keyword}%` } },
+        { '$room.title$': { [Op.iLike]: `%${keyword}%` } },
+        { '$room.district$': { [Op.iLike]: `%${keyword}%` } },
+      ];
+    }
+
     const posts = await RoommatePost.findAll({
-      where: { status: 'ACTIVE' },
+      where,
       include: [
         { model: User, as: 'author', attributes: ['id', 'full_name', 'avatar_url'] },
-        { model: Room, as: 'room', attributes: ['id', 'title', 'district', 'province', 'price'] },
+        { model: Room, as: 'room', attributes: ['id', 'title', 'district', 'province', 'price'], required: false },
       ],
       order: [['created_at', 'DESC']],
       limit: 50,
@@ -325,6 +352,10 @@ const updateRoommatePostStatus = async (req, res, next) => {
     }
 
     if (status === 'ACTIVE' && post.room_id) {
+      await Room.findByPk(post.room_id, {
+        lock: transaction.LOCK.UPDATE,
+        transaction,
+      });
       const activeTenant = await RoomTenant.findOne({
         where: { room_id: post.room_id, student_id: studentId, status: 'ACTIVE' },
         transaction,

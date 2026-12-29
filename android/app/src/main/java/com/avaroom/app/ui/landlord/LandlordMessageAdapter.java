@@ -194,11 +194,29 @@ public class LandlordMessageAdapter extends RecyclerView.Adapter<LandlordMessage
             container.setVisibility(View.VISIBLE);
             boolean isVideo = "VIDEO".equalsIgnoreCase(type);
             if (videoBadge != null) videoBadge.setVisibility(isVideo ? View.VISIBLE : View.GONE);
+            boolean isProtectedChatMedia = url.contains("/api/chat/media/");
+            Object glideModel = url;
+            if (isProtectedChatMedia) {
+                String bearer = com.avaroom.app.utils.TokenManager.getToken(iv.getContext());
+                if (bearer != null && !bearer.isEmpty()) {
+                    glideModel = new com.bumptech.glide.load.model.GlideUrl(
+                            url,
+                            new com.bumptech.glide.load.model.LazyHeaders.Builder()
+                                    .addHeader("Authorization", bearer)
+                                    .build()
+                    );
+                }
+            }
             com.bumptech.glide.Glide.with(iv.getContext())
-                    .load(url)
+                    .load(glideModel)
                     .centerCrop()
                     .into(iv);
+            final Object clickGlideModel = glideModel;
             container.setOnClickListener(v -> {
+                if (isProtectedChatMedia) {
+                    showProtectedImagePreview(v.getContext(), clickGlideModel);
+                    return;
+                }
                 try {
                     android.content.Intent intent = new android.content.Intent(
                             android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
@@ -213,6 +231,20 @@ public class LandlordMessageAdapter extends RecyclerView.Adapter<LandlordMessage
             container.setVisibility(View.GONE);
             container.setOnClickListener(null);
         }
+    }
+
+    private void showProtectedImagePreview(@NonNull android.content.Context context, @NonNull Object glideModel) {
+        android.app.Dialog dialog = new android.app.Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        android.widget.ImageView fullView = new android.widget.ImageView(context);
+        fullView.setBackgroundColor(Color.BLACK);
+        fullView.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        fullView.setOnClickListener(v -> dialog.dismiss());
+        dialog.setContentView(fullView, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        com.bumptech.glide.Glide.with(context).load(glideModel).into(fullView);
+        dialog.show();
     }
 
     @Override

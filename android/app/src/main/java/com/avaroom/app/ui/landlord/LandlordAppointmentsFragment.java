@@ -45,6 +45,8 @@ public class LandlordAppointmentsFragment extends Fragment {
     private TextView tvKpiViewing, tvKpiHold, btnToggleDay, btnToggleWeek;
     private RecyclerView rvAppointments;
     private LandlordAppointmentAdapter adapter;
+    @Nullable
+    private Call<ApiResponse<List<AppointmentResponse>>> activeAppointmentsCall;
 
     @Nullable
     @Override
@@ -196,20 +198,42 @@ public class LandlordAppointmentsFragment extends Fragment {
         }
 
         showLoading(true);
-        RetrofitClient.getApiService().getLandlordAppointments(token).enqueue(new Callback<ApiResponse<List<AppointmentResponse>>>() {
+        fetchAppointmentsPage(token, 1, new ArrayList<>());
+    }
+
+    private void fetchAppointmentsPage(String token, int page, List<AppointmentResponse> accumulated) {
+        final int pageLimit = 50;
+        final int maxPages = 5;
+        if (page == 1 && activeAppointmentsCall != null) {
+            activeAppointmentsCall.cancel();
+            activeAppointmentsCall = null;
+        }
+        Call<ApiResponse<List<AppointmentResponse>>> call = RetrofitClient.getApiService()
+                .getLandlordAppointments(token, page, pageLimit);
+        activeAppointmentsCall = call;
+        call.enqueue(new Callback<ApiResponse<List<AppointmentResponse>>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<List<AppointmentResponse>>> call,
                                    @NonNull Response<ApiResponse<List<AppointmentResponse>>> response) {
-                if (!isAdded()) return;
-                showLoading(false);
+                if (call != activeAppointmentsCall || !isAdded() || getView() == null || adapter == null) return;
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    allAppointments.clear();
                     List<AppointmentResponse> data = response.body().getData();
-                    if (data != null) allAppointments.addAll(data);
+                    if (data != null) accumulated.addAll(data);
+                    Integer totalPages = response.body().getTotalPages();
+                    if (totalPages != null && page < totalPages && page < maxPages) {
+                        fetchAppointmentsPage(token, page + 1, accumulated);
+                        return;
+                    }
+                    activeAppointmentsCall = null;
+                    showLoading(false);
+                    allAppointments.clear();
+                    allAppointments.addAll(accumulated);
                     syncWeekToAppointments();
                     renderWeekStrip();
                     applyDateFilter();
                 } else {
+                    activeAppointmentsCall = null;
+                    showLoading(false);
                     showEmpty(adapter.getItemCount() == 0);
                     Toast.makeText(requireContext(), "Không thể tải lịch hẹn (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                 }
@@ -217,7 +241,8 @@ public class LandlordAppointmentsFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<List<AppointmentResponse>>> call, @NonNull Throwable t) {
-                if (!isAdded()) return;
+                if (call.isCanceled() || call != activeAppointmentsCall || !isAdded() || getView() == null || adapter == null) return;
+                activeAppointmentsCall = null;
                 showLoading(false);
                 showEmpty(adapter.getItemCount() == 0);
                 Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
@@ -415,6 +440,10 @@ public class LandlordAppointmentsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (activeAppointmentsCall != null) {
+            activeAppointmentsCall.cancel();
+            activeAppointmentsCall = null;
+        }
         dayLayouts = null;
         progressAppointments = null;
         layoutEmptyAppts = null;

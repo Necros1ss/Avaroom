@@ -224,22 +224,25 @@ const getLandlordAppointmentDetail = async (req, res, next) => {
  * Chủ trọ xác nhận lịch hẹn
  */
 const confirmAppointment = async (req, res, next) => {
+  const { id } = req.params;
+  if (!isPositiveInt(id)) {
+    return res.status(400).json({
+      success: false,
+      message: 'ID lịch hẹn không hợp lệ',
+    });
+  }
+
+  const transaction = await sequelize.transaction();
   try {
     const landlordId = req.user.id;
-    const { id } = req.params;
-
-    if (!isPositiveInt(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'ID lịch hẹn không hợp lệ',
-      });
-    }
-
     const appointment = await Appointment.findOne({
       where: { id, landlord_id: landlordId },
+      lock: transaction.LOCK.UPDATE,
+      transaction,
     });
 
     if (!appointment) {
+      await transaction.rollback();
       return res.status(404).json({
         success: false,
         message: 'Lịch hẹn không tồn tại hoặc bạn không có quyền xác nhận',
@@ -247,6 +250,7 @@ const confirmAppointment = async (req, res, next) => {
     }
 
     if (appointment.status !== 'PENDING') {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message: `Không thể xác nhận lịch hẹn ở trạng thái ${appointment.status}`,
@@ -254,7 +258,8 @@ const confirmAppointment = async (req, res, next) => {
     }
 
     appointment.status = 'CONFIRMED';
-    await appointment.save();
+    await appointment.save({ transaction });
+    await transaction.commit();
 
     createNotification({
       userId: appointment.student_id,
@@ -270,6 +275,7 @@ const confirmAppointment = async (req, res, next) => {
       data: { id: appointment.id, status: appointment.status },
     });
   } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
     console.error('❌ [confirmAppointment Error]:', error);
     next(error);
   }
@@ -281,23 +287,27 @@ const confirmAppointment = async (req, res, next) => {
  * Body: { rejection_reason }
  */
 const rejectAppointment = async (req, res, next) => {
+  const { id } = req.params;
+  if (!isPositiveInt(id)) {
+    return res.status(400).json({
+      success: false,
+      message: 'ID lịch hẹn không hợp lệ',
+    });
+  }
+
+  const transaction = await sequelize.transaction();
   try {
     const landlordId = req.user.id;
-    const { id } = req.params;
     const { rejection_reason } = req.body || {};
-
-    if (!isPositiveInt(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'ID lịch hẹn không hợp lệ',
-      });
-    }
 
     const appointment = await Appointment.findOne({
       where: { id, landlord_id: landlordId },
+      lock: transaction.LOCK.UPDATE,
+      transaction,
     });
 
     if (!appointment) {
+      await transaction.rollback();
       return res.status(404).json({
         success: false,
         message: 'Lịch hẹn không tồn tại hoặc bạn không có quyền từ chối',
@@ -305,6 +315,7 @@ const rejectAppointment = async (req, res, next) => {
     }
 
     if (appointment.status !== 'PENDING') {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message: `Không thể từ chối lịch hẹn ở trạng thái ${appointment.status}`,
@@ -313,7 +324,8 @@ const rejectAppointment = async (req, res, next) => {
 
     appointment.status = 'REJECTED';
     appointment.rejection_reason = rejection_reason || 'Chủ trọ từ chối lịch hẹn';
-    await appointment.save();
+    await appointment.save({ transaction });
+    await transaction.commit();
 
     createNotification({
       userId: appointment.student_id,
@@ -329,6 +341,7 @@ const rejectAppointment = async (req, res, next) => {
       data: { id: appointment.id, status: appointment.status, rejection_reason: appointment.rejection_reason },
     });
   } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
     console.error('❌ [rejectAppointment Error]:', error);
     next(error);
   }
@@ -339,22 +352,25 @@ const rejectAppointment = async (req, res, next) => {
  * Chủ trọ đánh dấu lịch hẹn đã xem / hoàn thành
  */
 const completeAppointment = async (req, res, next) => {
+  const { id } = req.params;
+  if (!isPositiveInt(id)) {
+    return res.status(400).json({
+      success: false,
+      message: 'ID lịch hẹn không hợp lệ',
+    });
+  }
+
+  const transaction = await sequelize.transaction();
   try {
     const landlordId = req.user.id;
-    const { id } = req.params;
-
-    if (!isPositiveInt(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'ID lịch hẹn không hợp lệ',
-      });
-    }
-
     const appointment = await Appointment.findOne({
       where: { id, landlord_id: landlordId },
+      lock: transaction.LOCK.UPDATE,
+      transaction,
     });
 
     if (!appointment) {
+      await transaction.rollback();
       return res.status(404).json({
         success: false,
         message: 'Lịch hẹn không tồn tại hoặc bạn không có quyền cập nhật',
@@ -362,6 +378,7 @@ const completeAppointment = async (req, res, next) => {
     }
 
     if (appointment.status !== 'CONFIRMED') {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message: `Chỉ có thể hoàn thành lịch hẹn đã xác nhận (hiện tại: ${appointment.status})`,
@@ -369,7 +386,8 @@ const completeAppointment = async (req, res, next) => {
     }
 
     appointment.status = 'COMPLETED';
-    await appointment.save();
+    await appointment.save({ transaction });
+    await transaction.commit();
 
     createNotification({
       userId: appointment.student_id,
@@ -385,6 +403,7 @@ const completeAppointment = async (req, res, next) => {
       data: { id: appointment.id, status: appointment.status },
     });
   } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
     console.error('❌ [completeAppointment Error]:', error);
     next(error);
   }
@@ -707,9 +726,7 @@ const getPublicLandlordProfile = async (req, res, next) => {
         where: {
           landlord_id: landlordId,
           room_status: 'AVAILABLE',
-          approval_status: env.NODE_ENV === 'production'
-            ? 'APPROVED'
-            : { [Op.in]: ['APPROVED', 'PENDING'] },
+          approval_status: 'APPROVED',
         },
         include: [{ model: RoomImage, as: 'images', attributes: ['id', 'image_url', 'is_cover', 'display_order'] }],
         order: [['created_at', 'DESC']],
@@ -733,7 +750,7 @@ const getPublicLandlordProfile = async (req, res, next) => {
         full_name: landlord.full_name,
         avatar_url: landlord.avatar_url || null,
         phone_number: landlord.phone_number || null,
-        is_verified: Boolean(profile && profile.identity_card_number),
+        is_verified: Boolean(landlord.status === 'ACTIVE' && profile && profile.identity_card_number),
         contact_address: profile ? profile.contact_address : null,
         created_at: landlord.created_at,
         total_rooms: rooms.length,

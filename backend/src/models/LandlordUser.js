@@ -81,6 +81,10 @@ LandlordUser.init(
       type: DataTypes.STRING(150),
       allowNull: true,
     },
+    kyc_rejection_reason: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   },
   {
     sequelize,

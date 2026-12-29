@@ -85,30 +85,36 @@ test('getLandlordProfile: returns 200 safely when landlordProfile is null', asyn
 });
 
 test('rescheduleAppointment: allows LANDLORD to reschedule own appointment and sets CONFIRMED', async () => {
-  const { Appointment, Room } = require('../src/models');
+  const { Appointment, Room, Notification } = require('../src/models');
   const { sequelize } = require('../src/config/database');
   const { rescheduleAppointment } = require('../src/controllers/appointment.controller');
 
   const origTx = sequelize.transaction;
   const origFindOne = Appointment.findOne;
   const origFindRoom = Room.findByPk;
+  const origNotifCreate = Notification.create;
   let saved = false;
   let callCount = 0;
 
   try {
+    Notification.create = async () => ({ id: 1 });
     sequelize.transaction = async () => ({
       LOCK: { UPDATE: 'UPDATE' },
       finished: false,
       commit: async () => {},
       rollback: async () => {},
     });
+    const futureDate = (daysAhead) => new Date(Date.now() + daysAhead * 86_400_000).toISOString().slice(0, 10);
+    const initialDate = futureDate(25);
+    const rescheduledDate = futureDate(30);
+
     const fakeAppt = {
       id: 99,
       room_id: 10,
       student_id: 5,
       landlord_id: 12,
       status: 'PENDING',
-      appointment_date: '2026-12-20',
+      appointment_date: initialDate,
       start_time: '09:00:00',
       end_time: '10:00:00',
       save: async () => { saved = true; },
@@ -121,7 +127,7 @@ test('rescheduleAppointment: allows LANDLORD to reschedule own appointment and s
       {
         user: { id: 12, role: 'LANDLORD' },
         params: { id: '99' },
-        body: { appointment_date: '2026-12-25', start_time: '14:00', end_time: '15:00', landlord_note: 'Đổi sang chiều' },
+        body: { appointment_date: rescheduledDate, start_time: '14:00', end_time: '15:00', landlord_note: 'Đổi sang chiều' },
       },
       res,
       (err) => { throw err; }
@@ -131,11 +137,12 @@ test('rescheduleAppointment: allows LANDLORD to reschedule own appointment and s
     assert.equal(res.body.success, true);
     assert.equal(saved, true);
     assert.equal(fakeAppt.status, 'CONFIRMED');
-    assert.equal(fakeAppt.appointment_date, '2026-12-25');
+    assert.equal(fakeAppt.appointment_date, rescheduledDate);
   } finally {
     sequelize.transaction = origTx;
     Appointment.findOne = origFindOne;
     Room.findByPk = origFindRoom;
+    Notification.create = origNotifCreate;
   }
 });
 

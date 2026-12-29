@@ -170,23 +170,31 @@ public class StudentAccountFragment extends Fragment {
         String token = com.avaroom.app.utils.TokenManager.getToken(requireContext());
         if (token == null) return;
 
-        RetrofitClient.getApiService().getSavedRooms(token, 1, 50)
+        RetrofitClient.getApiService().getSavedRooms(token, 1, 1)
                 .enqueue(new Callback<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> call,
                                            @NonNull Response<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> response) {
                         if (binding == null || !isAdded()) return;
-                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                            int count = response.body().getData().size();
+                        if (response.isSuccessful() && response.body() != null) {
+                            Integer total = response.body().getTotal();
+                            int count = total != null
+                                    ? total
+                                    : (response.body().getData() != null ? response.body().getData().size() : 0);
                             binding.tvStatSavedCount.setText(String.format(java.util.Locale.getDefault(), "%02d", count));
                         }
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> call, @NonNull Throwable t) {}
+                    public void onFailure(@NonNull Call<ApiResponse<java.util.List<com.avaroom.app.data.model.response.RoomResponse>>> call, @NonNull Throwable t) {
+                        android.util.Log.w("StudentAccountFragment", "loadSavedCount failed", t);
+                        if (binding != null && isAdded() && binding.tvStatSavedCount.getText().length() == 0) {
+                            binding.tvStatSavedCount.setText("--");
+                        }
+                    }
                 });
 
-        RetrofitClient.getApiService().getStudentAppointments(token, null, 1, 50)
+        RetrofitClient.getApiService().getStudentAppointments(token, null, 1, 1)
                 .enqueue(new Callback<AppointmentResponse.AppointmentsListData>() {
                     @Override
                     public void onResponse(@NonNull Call<AppointmentResponse.AppointmentsListData> call,
@@ -194,13 +202,19 @@ public class StudentAccountFragment extends Fragment {
                         if (binding == null || !isAdded()) return;
                         if (response.isSuccessful() && response.body() != null) {
                             List<AppointmentResponse> list = response.body().getData();
-                            int count = list != null ? list.size() : 0;
+                            int listSize = list != null ? list.size() : 0;
+                            int count = Math.max(response.body().getTotal(), listSize);
                             binding.tvStatAppointmentsCount.setText(String.format(Locale.getDefault(), "%02d", count));
                         }
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<AppointmentResponse.AppointmentsListData> call, @NonNull Throwable t) {}
+                    public void onFailure(@NonNull Call<AppointmentResponse.AppointmentsListData> call, @NonNull Throwable t) {
+                        android.util.Log.w("StudentAccountFragment", "loadAppointmentsCount failed", t);
+                        if (binding != null && isAdded() && binding.tvStatAppointmentsCount.getText().length() == 0) {
+                            binding.tvStatAppointmentsCount.setText("--");
+                        }
+                    }
                 });
 
         RetrofitClient.getApiService().getStudentRentedRooms(token)
@@ -213,13 +227,21 @@ public class StudentAccountFragment extends Fragment {
                             rentedRooms.clear();
                             rentedRooms.addAll(response.body().getData());
                             if (binding.tvStatRentingCount != null) {
-                                binding.tvStatRentingCount.setText(String.format(Locale.getDefault(), "%02d", rentedRooms.size()));
+                                Integer total = response.body().getTotal();
+                                int count = total != null ? total : rentedRooms.size();
+                                binding.tvStatRentingCount.setText(String.format(Locale.getDefault(), "%02d", count));
                             }
                         }
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<ApiResponse<List<AppointmentResponse.AppointmentRoom>>> call, @NonNull Throwable t) {}
+                    public void onFailure(@NonNull Call<ApiResponse<List<AppointmentResponse.AppointmentRoom>>> call, @NonNull Throwable t) {
+                        android.util.Log.w("StudentAccountFragment", "loadRentedRooms failed", t);
+                        if (binding != null && isAdded() && binding.tvStatRentingCount != null
+                                && binding.tvStatRentingCount.getText().length() == 0) {
+                            binding.tvStatRentingCount.setText("--");
+                        }
+                    }
                 });
     }
 

@@ -37,6 +37,10 @@ RefreshToken.init(
       allowNull: false,
       defaultValue: false,
     },
+    revoked_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     sequelize,

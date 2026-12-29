@@ -1,4 +1,4 @@
-const { Conversation } = require('../models');
+const { Conversation, User } = require('../models');
 const { markConversationDelivered } = require('./deliveryHelper');
 const {
   isPositiveInt,
@@ -110,6 +110,22 @@ const registerChatHandlers = (io, socket) => {
           error: 'BAD_REQUEST',
           message: 'Payload không hợp lệ',
         });
+      }
+
+      // Kiểm tra lại trạng thái tài khoản & token_version để chặn ngay user bị khóa
+      if (User && typeof User.findByPk === 'function') {
+        const currentUser = await User.findByPk(currentUserId, {
+          attributes: ['id', 'status', 'token_version'],
+        });
+        const expectedVersion = socket.data.tokenVersion ?? 0;
+        if (!currentUser || currentUser.status !== 'ACTIVE' || (currentUser.token_version ?? 0) !== expectedVersion) {
+          socket.disconnect(true);
+          return safeAck(ack, {
+            success: false,
+            error: 'FORBIDDEN',
+            message: 'Tài khoản đã bị khóa hoặc phiên đăng nhập đã bị thu hồi',
+          });
+        }
       }
 
       const result = await sendChatMessage({

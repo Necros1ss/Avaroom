@@ -148,4 +148,42 @@ public class RetrofitTokenRefreshTest {
         assertEquals(1, logoutCount.get());
         assertEquals(1, store.clearCount);
     }
+
+    @Test
+    public void on401_whenRefreshReturns403PendingEkyc_doesNotClearSession() throws Exception {
+        InMemoryTokenStore store = new InMemoryTokenStore("old-access", "old-refresh");
+        AtomicInteger logoutCount = new AtomicInteger(0);
+        ApiService api = createAuthedApi(store, logoutCount);
+
+        server.enqueue(new MockResponse().setResponseCode(401).setBody("{\"success\":false}"));
+        server.enqueue(new MockResponse().setResponseCode(403).setBody(
+                "{\"success\":false,\"code\":\"EKYC_PENDING\",\"message\":\"Tài khoản đang chờ duyệt eKYC\"}"));
+
+        Response<ApiResponse<Map<String, Object>>> res = api.getMe("Bearer old-access").execute();
+
+        assertEquals(401, res.code());
+        assertEquals("old-access", store.accessToken);
+        assertEquals("old-refresh", store.refreshToken);
+        assertEquals(0, logoutCount.get());
+        assertEquals(0, store.clearCount);
+    }
+
+    @Test
+    public void on401_whenRefreshReturns403AccountLocked_clearsSessionAndLogsOut() throws Exception {
+        InMemoryTokenStore store = new InMemoryTokenStore("old-access", "old-refresh");
+        AtomicInteger logoutCount = new AtomicInteger(0);
+        ApiService api = createAuthedApi(store, logoutCount);
+
+        server.enqueue(new MockResponse().setResponseCode(401).setBody("{\"success\":false}"));
+        server.enqueue(new MockResponse().setResponseCode(403).setBody(
+                "{\"success\":false,\"code\":\"ACCOUNT_LOCKED\",\"message\":\"Tài khoản đã bị khóa\"}"));
+
+        Response<ApiResponse<Map<String, Object>>> res = api.getMe("Bearer old-access").execute();
+
+        assertEquals(401, res.code());
+        assertEquals(null, store.accessToken);
+        assertEquals(null, store.refreshToken);
+        assertEquals(1, logoutCount.get());
+        assertEquals(1, store.clearCount);
+    }
 }

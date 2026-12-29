@@ -4,10 +4,24 @@ const path = require('path');
 const envFile = process.env.ENV_FILE || (process.env.NODE_ENV === 'test' ? '.env.test.local' : '.env');
 dotenv.config({ path: path.resolve(process.cwd(), envFile) });
 
+const WEAK_SECRET_RE = /(change[-_]?this|example|default|placeholder|secret[-_]?key|123456)/i;
+
+const isWeakProductionSecret = (secret) => {
+  const s = String(secret || '').trim();
+  return (
+    s.length < 32 ||
+    s === 'avaroom-jwt-secret-key-32-chars-min' ||
+    s === 'avaroom-secret-key-change-this-in-production-64char-length' ||
+    WEAK_SECRET_RE.test(s)
+  );
+};
+
 if (process.env.NODE_ENV === 'production') {
-  const secret = process.env.JWT_SECRET || '';
-  if (!secret || secret.length < 32 || secret === 'avaroom-jwt-secret-key-32-chars-min') {
-    throw new Error('FATAL: JWT_SECRET in production must be set, >= 32 chars, and not the default dev secret');
+  if (isWeakProductionSecret(process.env.JWT_SECRET)) {
+    throw new Error('FATAL: JWT_SECRET in production must be set, >= 32 chars, and not a default/example value');
+  }
+  if (process.env.JWT_REFRESH_SECRET !== undefined && isWeakProductionSecret(process.env.JWT_REFRESH_SECRET)) {
+    throw new Error('FATAL: JWT_REFRESH_SECRET in production must be >= 32 chars and not a default/example value');
   }
 }
 
@@ -50,9 +64,7 @@ module.exports = {
   OCR_SPACE_API_KEYS: ocrApiKeys,
   OCR_MAX_FILE_SIZE_KB: parseInt(process.env.OCR_MAX_FILE_SIZE_KB, 10) || 1024,
 
-  // AI Recommendation (Gemini API)
-  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-  AI_TIMEOUT_MS: parseInt(process.env.AI_TIMEOUT_MS, 10) || 6000,
+  // Recommendation cache
   AI_CACHE_TTL_SEC: parseInt(process.env.AI_CACHE_TTL_SEC, 10) || 900,
+  isWeakProductionSecret,
 };

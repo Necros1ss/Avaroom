@@ -2,7 +2,7 @@ plugins {
     id 'com.android.application'
 }
 
-def envFile = rootProject.file("scripts/.env")
+def envFile = rootProject.file(".env").exists() ? rootProject.file(".env") : rootProject.file("scripts/.env")
 def envProps = new Properties()
 
 if (envFile.exists()) {
@@ -34,12 +34,28 @@ def termsUrl = System.getenv("TERMS_URL")
         ?: "https://avaroom.vn/terms"
 def devHost = envProps.getProperty("DEV_HOST", "192.168.1.5")
 def devPort = envProps.getProperty("DEV_PORT", "3000")
-def mapboxToken = localProps.getProperty("MAPBOX_ACCESS_TOKEN", "")
+def mapboxToken = localProps.getProperty("MAPBOX_ACCESS_TOKEN")
+        ?: envProps.getProperty("MAPBOX_ACCESS_TOKEN")
+        ?: System.getenv("MAPBOX_ACCESS_TOKEN")
+        ?: ""
 
 def releaseStoreFilePath = System.getenv("RELEASE_STORE_FILE") ?: localProps.getProperty("RELEASE_STORE_FILE", "")
 def releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: localProps.getProperty("RELEASE_STORE_PASSWORD", "")
 def releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: localProps.getProperty("RELEASE_KEY_ALIAS", "")
 def releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: localProps.getProperty("RELEASE_KEY_PASSWORD", "")
+
+def hasValidReleaseKeystore = releaseStoreFilePath != null && !releaseStoreFilePath.trim().isEmpty() && file(releaseStoreFilePath).exists()
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def buildingRelease = taskGraph.allTasks.any { t ->
+        t.name.endsWith("Release") && (t.name.startsWith("assemble") || t.name.startsWith("bundle") || t.name.startsWith("package"))
+    }
+    if (buildingRelease && !hasValidReleaseKeystore) {
+        throw new GradleException(
+                "Release build requires a valid keystore. Set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD via env or local.properties."
+        )
+    }
+}
 
 android {
     namespace 'com.avaroom.app'
@@ -80,7 +96,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (releaseStoreFilePath != null && !releaseStoreFilePath.trim().isEmpty() && file(releaseStoreFilePath).exists()) {
+            if (hasValidReleaseKeystore) {
                 signingConfig signingConfigs.release
             }
             // Môi trường production: cấu hình qua PROD_BASE_URL (HTTPS domain)
@@ -135,6 +151,7 @@ dependencies {
 
     // Glide (hiển thị và xử lý ảnh)
     implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'com.github.bumptech.glide:okhttp3-integration:4.16.0'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
 
     implementation 'com.mapbox.maps:android:11.9.0'
