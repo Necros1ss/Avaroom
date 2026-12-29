@@ -108,16 +108,3 @@ npm run lint && npm run build
 
 ---
 
-## Screenshots
-
-> Đặt ảnh chụp thật vào thư mục `docs/screenshots/` để hiển thị trực tiếp trên GitHub.
-
-### Android App
-| Home & Recommender | Room Compare | Map & Room Detail |
-| :---: | :---: | :---: |
-| ![Android Home](docs/screenshots/android-home-recommender.png) | ![Android Compare](docs/screenshots/android-room-compare.png) | ![Android Map Detail](docs/screenshots/android-map-detail.png) |
-
-### Admin Web Dashboard
-| System Overview Dashboard | Room & eKYC Moderation |
-| :---: | :---: |
-| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Admin Moderation](docs/screenshots/admin-moderation-ekyc.png) |
