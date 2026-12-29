@@ -41,11 +41,13 @@ jobs:
             cd "${{ secrets.VPS_PATH }}"
             if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
               git pull --ff-only origin main
-            elif [ -z "$(ls -A)" ]; then
-              git clone --branch main --depth 1 https://github.com/Necros1ss/Avaroom.git .
             else
-              echo "VPS_PATH is not a Git checkout and is not empty: $PWD"
-              exit 1
+              echo "Initializing Git checkout in $PWD (preserving untracked files like .env and uploads/)..."
+              git init
+              git remote remove origin >/dev/null 2>&1 || true
+              git remote add origin "https://github.com/${{ github.repository }}.git"
+              git fetch --depth 1 origin main
+              git checkout -f -B main origin/main
             fi
             cd backend
             docker compose up -d postgres
