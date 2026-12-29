@@ -37,8 +37,16 @@ jobs:
           password: ${{ secrets.VPS_PASSWORD }}
           script: |
             set -euo pipefail
+            mkdir -p "${{ secrets.VPS_PATH }}"
             cd "${{ secrets.VPS_PATH }}"
-            git pull origin main
+            if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+              git pull --ff-only origin main
+            elif [ -z "$(ls -A)" ]; then
+              git clone --branch main --depth 1 https://github.com/Necros1ss/Avaroom.git .
+            else
+              echo "VPS_PATH is not a Git checkout and is not empty: $PWD"
+              exit 1
+            fi
             cd backend
             docker compose up -d postgres
             until docker compose exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null 2>&1; do
